@@ -849,6 +849,7 @@ ki.addEventListener('focus',()=>{if(ki.value!==' ')ki.value=' ';try{ki.setSelect
 ki.addEventListener('input',e=>{
  if(e.inputType&&e.inputType.startsWith('history')){}
  else if(e.inputType&&e.inputType.startsWith('delete'))back();
+ else if(e.data===' ')toggleDir();
  else{const ch=norm(((e.data||ki.value.trim()).slice(-1)||'').toUpperCase());if(/^[A-ZÑ]$/.test(ch))type(ch)}
  ki.value=' ';try{ki.setSelectionRange(1,1)}catch(_){}});
 function resize(){const b=$('stage');bw=b.clientWidth;bh=b.clientHeight;dpr=Math.min(window.devicePixelRatio||1,2);cv.width=Math.max(1,Math.round(bw*dpr));cv.height=Math.max(1,Math.round(bh*dpr));tiles.clear();dirty=1}

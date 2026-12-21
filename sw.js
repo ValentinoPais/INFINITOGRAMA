@@ -1,6 +1,6 @@
 // Guarda los archivos del Infinitograma para que abra rápido y funcione sin conexión.
 // Muestra lo guardado al instante y lo actualiza por detrás para la próxima vez.
-const CACHE='infinitograma-v13';
+const CACHE='infinitograma-v14';
 const FILES=['./','index.html','clues.json','worlds/01.txt','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','icon-180.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
