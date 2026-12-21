@@ -17,7 +17,7 @@ Abrí la dirección en el navegador del celu y elegí **Agregar a la pantalla de
 - `worlds/01.txt`: el crucigrama (104 × 104 casillas, `#` es negra).
 - `clues.json`: la pista de cada palabra.
 - `manifest.webmanifest` e `icon*.png`/`icon.svg`: nombre e ícono para instalarlo en el celu.
-- `sw.js`: guarda los archivos en el celu para que abra al toque y funcione sin conexión. Si subís cambios y no aparecen, cambiá `infinitograma-v1` por `-v2` adentro de ese archivo.
+- `sw.js`: guarda los archivos en el celu para que abra al toque y funcione sin conexión. Si subís cambios y no aparecen, subí el número de `infinitograma-v6` (por ejemplo a `-v7`) adentro de ese archivo.
 
 ## Créditos
 

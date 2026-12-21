@@ -43,17 +43,51 @@ body.tienda #stars{z-index:11}
 #stars svg{width:23px;height:23px;flex:none;display:block}
 /* deshacer en el celu (en la compu está Ctrl+Z) */
 #undo{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;width:46px;height:42px;display:none;align-items:center;justify-content:center;padding:0;border:2.5px solid #1a1a1a;border-radius:21px;background:var(--paper);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 #1a1a1a;transform:rotate(2deg)}
-#undo svg{width:22px;height:22px}
+#undo svg,#menu svg{width:22px;height:22px}
+#menu{position:fixed;left:calc(14px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));z-index:5;width:46px;height:42px;display:flex;align-items:center;justify-content:center;padding:0;border:2.5px solid #1a1a1a;border-radius:21px;background:var(--paper);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 #1a1a1a;transform:rotate(-2deg)}
+#menu[hidden]{display:none}#menu:active{transform:rotate(-2deg) translateY(2px);box-shadow:0 1px 0 #1a1a1a}
 @media (pointer:coarse){#undo:not([hidden]){display:flex}}
 /* llegada de cada estrella: el contador se sacude, su estrella gira y sale un +1 */
 #stars.arr{animation:shake .35s}@keyframes shake{20%{transform:rotate(-2deg) translateX(-4px) rotate(-3deg)}50%{transform:rotate(-2deg) translateX(4px) rotate(3deg)}80%{transform:rotate(-2deg) translateX(-2px)}}
 #stars.arr svg{animation:spin .5s ease-out}@keyframes spin{50%{transform:scale(1.35) rotate(144deg)}100%{transform:rotate(360deg)}}
 .plus{position:fixed;z-index:6;font:700 16px Outfit,sans-serif;color:#fff;pointer-events:none;text-shadow:1.5px 0 #1a1a1a,-1.5px 0 #1a1a1a,0 1.5px #1a1a1a,0 -1.5px #1a1a1a,1px 1px #1a1a1a,-1px -1px #1a1a1a,1px -1px #1a1a1a,-1px 1px #1a1a1a;animation:up .7s ease-out forwards}
 @keyframes up{to{transform:translateY(-34px);opacity:0}}
+.burst{position:fixed;inset:0;width:100%;height:100%;z-index:12;pointer-events:none}
 /* tienda: marco negro con el título en blanco, cuerpo crema y botones con borde grueso y sombra corrida */
 #shop{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(72px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:rgba(0,0,0,.6)}
-#shop[hidden]{display:none}
-#shopC{width:min(540px,100%);max-height:100%;display:flex;flex-direction:column;padding:0 5px 5px;background:#1a1a1a;border-radius:24px;box-shadow:5px 7px 0 rgba(0,0,0,.55)}
+#shop[hidden],#home[hidden]{display:none}
+/* pantalla de inicio: el título manda el ancho; el botón y la semilla miden lo mismo */
+#home{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.3)}
+#homeC{display:inline-grid;gap:14px;padding:26px 26px 28px;background:#fffaf0;border:3px solid #1a1a1a;border-radius:28px;box-shadow:0 8px 0 #1a1a1a}
+#homeT{margin:0;color:#1a1a1a;font:700 clamp(30px,9vw,66px)/1 Fredoka,Outfit,sans-serif;letter-spacing:.02em;text-align:center}
+#play{height:clamp(54px,8vw,68px);border:0;border-radius:18px;background:#1a1a1a;color:#fffaf0;font:700 clamp(23px,4.4vw,32px)/1 Fredoka,Outfit,sans-serif;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.3);transition:transform .1s}
+#play:hover{background:#333}#play:active{transform:translateY(3px)}
+#seedW{position:relative}
+#seed{width:100%;height:56px;padding:0 52px;border:3px solid #1a1a1a;border-radius:16px;background:#fff;color:#1a1a1a;font:600 22px Fredoka,Outfit,sans-serif;text-align:center}
+#seed:focus{outline:3px dashed #1a1a1a;outline-offset:3px}
+#dice{position:absolute;right:7px;top:50%;width:42px;height:42px;margin-top:-21px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:12px;background:none;color:#1a1a1a;cursor:pointer}#dice:hover{background:rgba(26,26,26,.08)}#dice svg{width:26px;height:26px}
+#dice.roll svg{animation:roll .45s ease-out}
+#seedL{position:absolute;left:16px;top:-11px;z-index:1;padding:0 7px;border-radius:6px;background:linear-gradient(#fffaf0 50%,#fff 50%);color:#1a1a1a;font:600 14px/20px Fredoka,Outfit,sans-serif;pointer-events:none}
+#best{width:0;min-width:100%;margin-top:2px}
+#bestH{display:flex;justify-content:space-between;padding:0 50px 3px 6px;color:#6b6457;font:500 13px/1.2 Outfit,sans-serif}#best:has(#saves:empty){display:none}
+#saves{list-style:none;margin:0;padding:0 2px 0 0;max-height:183px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}#saves:empty{display:none}
+#saves li{display:flex;align-items:center;gap:6px;height:40px;padding-right:4px;border-top:2px dotted #1a1a1a;border-radius:8px;overflow:hidden;transition:height .25s ease,opacity .2s ease,background .15s}#saves li.gone{height:0!important;opacity:0}#saves li:last-child{border-bottom:2px dotted #1a1a1a}
+#saves .pick{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:100%;padding:0 6px;border:0;background:none;color:#1a1a1a;font:600 16px Fredoka,Outfit,sans-serif;cursor:pointer;text-align:left}
+#saves .sd{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#saves .tot{flex:none;font-weight:500;color:#6b6457;font-variant-numeric:tabular-nums}
+#saves li:hover:not(.on){background:#f2ece0}#saves li.on{background:#1a1a1a}#saves li.on .pick{color:#fffaf0}#saves li.on .tot{color:#cfc6b4}
+/* borrar: botón negro con el tachito blanco; hay que mantenerlo apretado y se llena de rojo */
+#saves .del{position:relative;isolation:isolate;overflow:hidden;flex:none;width:32px;height:28px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:14px;background:#1a1a1a;color:#fff;cursor:pointer;transform:rotate(-4deg);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none}
+#saves .del svg{width:16px;height:16px}#saves li.on .del{box-shadow:0 0 0 2px #fffaf0}
+#saves .del::before{content:'';position:absolute;inset:0;z-index:-1;background:#d4202c;transform:scaleX(0);transform-origin:left;transition:transform .15s ease}
+#saves .del.hold::before{transform:scaleX(1);transition:transform .8s linear}@keyframes roll{to{transform:rotate(360deg)}}
+/* los modales entran y salen con un saltito */
+#shop,#home{transition:opacity .24s ease}
+#shop:not(.show),#home:not(.show){opacity:0;pointer-events:none}
+#shopC,#homeC{transition:transform .34s cubic-bezier(.2,1.3,.4,1),opacity .24s ease}
+#shop:not(.show)>#shopC,#home:not(.show)>#homeC{transform:translateY(26px) scale(.92);opacity:0}
+@media (prefers-reduced-motion:reduce){#shop,#home,#shopC,#homeC{transition:none}}
+#shopC{width:min(700px,100%);max-height:100%;display:flex;flex-direction:column;padding:0 5px 5px;background:#1a1a1a;border-radius:24px;box-shadow:5px 7px 0 rgba(0,0,0,.55)}
 #shopH{display:flex;align-items:center;gap:12px;padding:11px 8px 11px 15px}
 #shopH h2{flex:1;margin:0;color:#fffaf0;font:700 27px/1.2 Fredoka,Outfit,sans-serif}
 #shopX{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:none;color:#fffaf0;cursor:pointer}#shopX svg{width:26px;height:26px}#shopX:hover{background:rgba(255,255,255,.12)}
@@ -63,21 +97,35 @@ body.tienda #stars{z-index:11}
 #prevW::after{content:"";position:absolute;inset:0;border-radius:13px;pointer-events:none;box-shadow:inset 0 7px 0 rgba(0,0,0,.42),inset 0 0 16px rgba(0,0,0,.45)}
 #prev{display:block;width:100%;height:100%}
 #shopS{overflow:auto;padding:4px 20px 6px;overscroll-behavior:contain}
-#shopS hr{height:0;margin:6px 0 18px;border:0;border-top:2px solid rgba(26,26,26,.12)}
-.pal{display:grid;grid-template-columns:repeat(5,1fr);justify-items:center;gap:14px 10px;padding:0 0 10px}
-.sw,.ic{width:min(100%,66px);aspect-ratio:1;padding:0;border:3px solid #1a1a1a;border-radius:50%;box-shadow:0 4px 0 #1a1a1a;cursor:pointer;display:flex;align-items:center;justify-content:center;background-size:cover;background-position:center;transition:transform .12s,box-shadow .12s}
+#shopS hr{height:0;margin:14px 0 22px;border:0;border-top:3px dotted rgba(26,26,26,.4)}
+#cols{padding-bottom:16px}
+.pal{display:grid;grid-template-columns:repeat(5,1fr);justify-items:center;gap:16px 10px;padding:0 0 6px}
+.sw,.ic{position:relative;width:min(100%,70px);aspect-ratio:1;padding:0;border:3px solid #1a1a1a;border-radius:50%;box-shadow:0 4px 0 #1a1a1a;cursor:pointer;display:flex;align-items:center;justify-content:center;background-size:cover;background-position:center;transition:transform .12s,box-shadow .12s}
 .sw:hover,.ic:hover{transform:translateY(-2px);box-shadow:0 6px 0 #1a1a1a}
 .sw:active,.ic:active{transform:translateY(3px);box-shadow:0 1px 0 #1a1a1a}
 /* el elegido queda hundido (sin sombra), así el anillo lo rodea parejo y no se pega a la sombra de abajo */
 .sw.on,.ic.on,.sw.on:hover,.ic.on:hover{transform:translateY(4px);box-shadow:none;outline:3px solid #1a1a1a;outline-offset:4px}
-.sw svg{width:52%;height:52%}.sw.fx svg{filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}.ic svg{width:60%;height:60%}
+.sw>svg{width:52%;height:52%}.sw.fx>svg{filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}.ic>svg{width:46%;height:46%}
+/* el que está puesto: tilde (en los íconos, chiquito arriba a la derecha); lo que falta comprar: precio abajo */
+.ic .ok{position:absolute;right:-7px;top:-7px;width:24px;height:24px;border-radius:50%;background:#1a1a1a;color:#fffaf0;display:flex;align-items:center;justify-content:center}.ic .ok svg{width:15px;height:15px}
+.tag{position:absolute;right:-14px;bottom:-5px;display:flex;align-items:center;gap:3px;padding:3px 8px 3px 6px;border-radius:12px;background:#1a1a1a;color:#fff;font:700 12.5px/1 Fredoka,Outfit,sans-serif;white-space:nowrap;transform:rotate(-7deg);pointer-events:none}.tag svg{width:12px;height:12px;display:block}
+/* fondos especiales: se mueven adentro del círculo */
+.sw .anim{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;display:block}.sw>svg{position:relative}
 #shopF{padding:8px 20px 20px}
-#shopOk{width:100%;height:56px;border:0;border-radius:16px;background:#1a1a1a;color:#fffaf0;font:700 19px Fredoka,Outfit,sans-serif;cursor:pointer}
+#shopOk{--p:0;position:relative;overflow:hidden;width:100%;height:56px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:16px;background:#1a1a1a;color:#fffaf0;font:700 19px Fredoka,Outfit,sans-serif;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 #shopOk:hover{background:#333}
+/* desbloquear: se va llenando de izquierda a derecha mientras lo mantenés apretado */
+#shopOk.buy{background:linear-gradient(90deg,var(--fill,#ffc53d) calc(var(--p)*100%),#1a1a1a calc(var(--p)*100%))}
+#shopOk.buy .lbl,#shopOk.buy .sep,#shopOk.buy .cost{color:#fff;-webkit-text-stroke:4px #1a1a1a;paint-order:stroke fill}
+#shopOk.buy.hold{transform:scale(.98)}
+#shopOk.done{background:var(--fill,#ffc53d);color:#fff;-webkit-text-stroke:4px #1a1a1a;paint-order:stroke fill}
+#shopOk.poor{background:#6a6a6a}
+#shopOk.shake{animation:nope .35s,nof .35s}@keyframes nof{30%{background:#d4202c}}@keyframes nope{20%{transform:translateX(-6px)}50%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
+#shopOk .cost{display:inline-flex;align-items:center;gap:4px}#shopOk .cost svg{width:21px;height:21px}
 #shop button:focus-visible{outline:3px dashed #1a1a1a;outline-offset:3px}
 #shopX:focus-visible{outline-color:#fffaf0!important}
 #shop .on:focus-visible{outline-style:solid}
-@media (max-height:900px){.sw,.ic{width:min(100%,58px)}#prevW{height:116px}}
+@media (max-height:900px){.sw,.ic{width:min(100%,58px)}#prevW{height:100px}#shopS hr{margin:12px 0 18px}}
 @media (max-height:820px){.sw,.ic{width:min(100%,52px)}#shopH{padding-top:8px;padding-bottom:8px}#prevW{height:90px;margin:12px 20px 12px}.pal{gap:9px 10px;padding-bottom:6px}#shopS hr{margin:2px 0 11px}#shopF{padding-top:6px}}
 @media (max-width:420px){#shop{padding:10px 10px calc(68px + env(safe-area-inset-bottom))}#prevW{margin-left:14px;margin-right:14px}#shopS{padding:4px 14px 6px}#shopF{padding:8px 14px 14px}.pal{gap:12px 9px}}
 </style>
@@ -92,15 +140,25 @@ body.tienda #stars{z-index:11}
 <div id="ptxt" role="status" aria-live="polite"></div>
 <p id="boot">Armando el Infinitograma…</p>
 </main>
+<button type="button" id="menu" hidden aria-label="Volver al menú principal" title="Menú principal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4.5 20 11M6.5 9.5V19h11V9.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <button type="button" id="undo" hidden aria-label="Deshacer la última letra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4.5 9.5 9 14M5 9.5h9.5a5 5 0 0 1 0 10H11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <button type="button" id="stars" aria-haspopup="dialog" aria-controls="shop"><span id="sicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.00 2.60 L15.64 7.98 L21.89 9.79 L17.90 14.92 L18.11 21.41 L12.00 19.20 L5.89 21.41 L6.10 14.92 L2.11 9.79 L8.36 7.98Z" fill="#ffc53d" stroke="#1a1a1a" stroke-width="2.2" stroke-linejoin="round" paint-order="stroke"/></svg></span><span id="scount" aria-live="polite">0</span></button>
+<div id="home" hidden role="dialog" aria-modal="true" aria-labelledby="homeT">
+<div id="homeC">
+<h2 id="homeT">INFINITOGRAMA</h2>
+<button type="button" id="play">Jugar</button>
+<div id="seedW"><label for="seed" id="seedL">Semilla</label><input id="seed" type="text" maxlength="24" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button type="button" id="dice" aria-label="Otra semilla al azar" title="Otra al azar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="8.5" cy="8.5" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.7" fill="currentColor"/></svg></button></div>
+<section id="best" aria-label="Mejores partidas"><div id="bestH" aria-hidden="true"><span>Semilla</span><span>Palabras</span></div><ol id="saves"></ol></section>
+</div>
+</div>
 <div id="shop" hidden role="dialog" aria-modal="true" aria-labelledby="shopT">
 <div id="shopC">
 <div id="shopH"><h2 id="shopT">Tienda</h2><button type="button" id="shopX" aria-label="Cerrar la tienda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="5.2" stroke-linecap="round"/></svg></button></div>
 <div id="shopB">
 <div id="prevW"><canvas id="prev" aria-label="Vista previa de cómo queda"></canvas></div>
 <div id="shopS">
-<div class="pal" id="cols" role="group" aria-label="Colores y fondos especiales"></div>
+<div class="pal" id="cols" role="group" aria-label="Colores"></div>
+<div class="pal" id="fxs" role="group" aria-label="Fondos especiales"></div>
 <hr>
 <div class="pal" id="icos" role="group" aria-label="Íconos"></div>
 </div>
@@ -111,6 +169,45 @@ body.tienda #stars{z-index:11}
 <script>
 {
 const $=i=>document.getElementById(i);
+/* ---------- Sonidos ----------
+   Todos se arman en el momento con osciladores y ruido (no hay archivos). Cada vez suenan un poquito más agudos o más graves.
+   El audio arranca recién con el primer toque o tecla: antes el navegador no deja sonar nada. */
+let AUD=null,AOUT=null,ANZ=null;
+function audOn(){try{if(!AUD){AUD=new (window.AudioContext||window.webkitAudioContext)();AOUT=AUD.createGain();AOUT.gain.value=.7;AOUT.connect(AUD.destination);
+ ANZ=AUD.createBuffer(1,AUD.sampleRate,AUD.sampleRate);const d=ANZ.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ if(AUD.state==='suspended')AUD.resume()}catch(_){}}
+for(const ev of ['pointerdown','keydown','touchend'])addEventListener(ev,audOn,{capture:true,passive:true});
+// nota: frecuencia, cuándo empieza, cuánto dura; o = onda, volumen, glissando hasta "to", ataque
+function aN(f,t,d,o={}){const T=AUD.currentTime+t,os=AUD.createOscillator(),g=AUD.createGain();os.type=o.w||'sine';os.frequency.setValueAtTime(f,T);
+ if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,T+(o.gl||d));const v=o.v||.3;g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(v,T+(o.a||.004));g.gain.exponentialRampToValueAtTime(.0001,T+d);
+ os.connect(g);g.connect(AOUT);os.start(T);os.stop(T+d+.02)}
+// ruido filtrado
+function aZ(t,d,o={}){const T=AUD.currentTime+t,sr=AUD.createBufferSource(),f=AUD.createBiquadFilter(),g=AUD.createGain();sr.buffer=ANZ;f.type=o.ft||'bandpass';f.frequency.setValueAtTime(o.f||2000,T);f.Q.value=o.q||1;
+ const v=o.v||.3;g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(v,T+.002);g.gain.exponentialRampToValueAtTime(.0001,T+d);sr.connect(f);f.connect(g);g.connect(AOUT);sr.start(T,Math.random()*.5);sr.stop(T+d+.02)}
+const aVar=st=>Math.pow(2,(Math.random()*2-1)*st/12);// hasta "st" semitonos arriba o abajo
+const aWood=(f,t,v)=>{aZ(t,.06,{f,q:6,v});aN(f*.7,t,.07,{v:v*.6})},aBub=(f,t,v)=>aN(f,t,.13,{to:f*2.6,gl:.1,v}),
+ aMar=(f,t,v)=>{aN(f,t,.35,{v});aN(f*4,t,.08,{v:v*.35})},aBell=(f,t,v)=>{aN(f,t,1.1,{v});aN(f*2.76,t,.5,{v:v*.35});aN(f*5.4,t,.25,{v:v*.15})};
+const SND={
+ tap(){const r=aVar(2);aN(700*r,0,.06,{to:300*r,gl:.05,v:.3})},
+ dir(){const r=aVar(2);aN(600*r,0,.05,{to:300*r,v:.25});aN(800*r,.07,.05,{to:400*r,v:.25})},
+ type(){aBub(250+Math.random()*250,0,.2)},
+ del(){const r=aVar(2);aZ(0,.05,{f:400*r,q:1.5,v:.35});aN(90*r,0,.06,{v:.2})},
+ word(){const r=aVar(3);[523,659,784,1047].forEach((f,i)=>aMar(f*r,i*.07,.24))},
+ appear(i){const f=(500+Math.min(i,10)*120)*aVar(1);aN(f,0,.05,{to:f/2,v:.18})},
+ arrive(i){const f=900*Math.pow(2,Math.min(i,12)/12)*aVar(.5);aN(f,0,.12,{to:f*2,gl:.05,v:.2})},
+ undo(){const r=aVar(2);aN(900*r,0,.14,{to:300*r,gl:.13,v:.18,w:'sawtooth'})},
+ redo(){const r=aVar(2);aN(300*r,0,.14,{to:900*r,gl:.13,v:.18,w:'sawtooth'})},
+ open(){const r=aVar(2);aN(300*r,0,.09,{to:700*r,gl:.06,v:.3})},
+ close(){const r=aVar(2);aN(700*r,0,.09,{to:300*r,gl:.06,v:.3})},
+ pick(){const r=aVar(3);aN(400*r,0,.1,{to:900*r,gl:.08,v:.25})},
+ tick(q){aWood((1500+q*800)*aVar(1),0,.2)},
+ buy(){const r=aVar(2);aWood(2000*r,0,.3);aBell(2637*r,.05,.12);aBell(3136*r,.12,.1)},
+ nope(){const r=aVar(2);aN(440*r,0,.12,{w:'triangle',v:.22});aN(330*r,.14,.18,{w:'triangle',v:.22})},
+ play(){const r=aVar(2);[262,330,392,523].forEach((f,i)=>aN(f*r,i*.02,1,{w:'triangle',v:.09}))},
+ dice(){for(let i=0;i<4;i++)aBub(300+Math.random()*400,i*.06,.15)}};
+function sfx(k,a){if(!AUD||AUD.state!=='running'||document.hidden)return;window.__snd&&__snd.push(k);try{SND[k](a)}catch(_){}}
+// las estrellitas que salen o llegan seguidas van subiendo de tono
+const combo={};function aStep(k){const now=performance.now(),c=combo[k]||(combo[k]={n:0,t:0});c.n=now-c.t<450?c.n+1:0;c.t=now;return c.n}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fl=Math.floor,cl=(v,a,b)=>Math.min(Math.max(v,a),Math.max(a,b)),md=(a,n)=>((a%n)+n)%n;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -119,7 +216,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
    El crucigrama es un cuadrado de N×N casillas cuyos bordes se conectan (al llegar al final vuelve a empezar),
    partido en tandas de K×K. Los crucigramas ya armados están en worlds/ y sus pistas en clues.json; la semilla
    elige cuál y queda guardada en el navegador, así siempre es el mismo. */
-const MINL=4,WORLDS=1;let K=13,WN=8,N=K*WN,SEED=1;
+const MINL=4;let K=13,WN=8,N=K*WN,SEED='';
 
 /* ---------- Mundo: tandas con sus letras ('#' es negra) ---------- */
 const world=new Map();
@@ -158,13 +255,18 @@ const isOpen=(x,y,d)=>{const w=wordAt(x,y,d);return !!w&&!isSolved(w)};
 function setSel(x,y,d){if(!ready(x,y))return false;if(!isOpen(x,y,d))d=1-d;if(!isOpen(x,y,d))return false;sel={x,y,d};texts();dirty=1;return true}
 // si la palabra del otro sentido ya está resuelta no se puede elegir: titila un momento para que se vea por qué no cambió
 let flash=null;
-function toggleDir(){if(!sel)return;const nd=1-sel.d;if(isOpen(sel.x,sel.y,nd)){sel.d=nd;texts();return}const w=wordAt(sel.x,sel.y,nd);if(w&&isSolved(w)){flash={w,t:performance.now()};dirty=1}}
+function toggleDir(){if(!sel)return;const nd=1-sel.d;if(isOpen(sel.x,sel.y,nd)){sel.d=nd;texts();sfx('dir');return}const w=wordAt(sel.x,sel.y,nd);if(w&&isSolved(w)){flash={w,t:performance.now()};dirty=1;sfx('nope')}}
 function move(dx,dy){if(!sel)return;for(let s=1;s<=20;s++){const x=sel.x+dx*s,y=sel.y+dy*s;if(ready(x,y)&&setSel(x,y,dx?0:1)){const k=cur();k&&showWord(k);return}}}
-function nextWord(dir){const k=cur();if(!k)return;const d=k.o.d;
- // siguiente comienzo de palabra en la misma dirección, recorriendo en orden de lectura
- for(let line=0;line<25;line++)for(let t=(line?-20:1);t<45;t++){
-  const off=line*dir,x=d?k.sx+off:k.sx+(line?t:dir*(k.o.L-1+t)),y=d?k.sy+(line?t:dir*(k.o.L-1+t)):k.sy+off;
-  if(!ready(x,y))continue;const w=wordAt(x,y,d);if(w&&w.sx===x&&w.sy===y&&!isSolved(w)&&!(x===k.sx&&y===k.sy)){sel={x,y,d};texts();showWord(cur());return}}}
+/* Tab: a la casilla vacía más cercana de otra palabra sin resolver. Mayús+Tab vuelve a donde estabas.
+   Las palabras de las que se salió con Tab no se vuelven a elegir hasta que escribís o tocás otra casilla. */
+let tabTrail=[];
+function nextWord(dir){
+ if(dir<0){const p=tabTrail.pop();if(p){sel={x:p.x,y:p.y,d:p.d};texts();const k=cur();k&&showWord(k);sfx('tap')}return}
+ const k=cur(),ox=sel?sel.x:fl(cam.x),oy=sel?sel.y:fl(cam.y),skip=new Set(tabTrail.map(t=>t.key));if(k)skip.add(k.key);
+ for(const [dx,dy,d2] of SPIRAL){if(d2>1600)break;const x=ox+dx,y=oy+dy,c=cell(x,y);if(!ready(x,y)||A.has(c)||locked.has(c))continue;
+  for(const d of (sel?[sel.d,1-sel.d]:[0,1])){const w=wordAt(x,y,d);if(!w||isSolved(w)||skip.has(w.sx+','+w.sy+','+d))continue;
+   if(k)tabTrail.push({x:sel.x,y:sel.y,d:sel.d,key:k.key});
+   sel={x,y,d};texts();showWord(cur());sfx('tap');return}}}
 /* deshacer: Ctrl+Z vuelve atrás letra por letra (Ctrl+Y o Ctrl+Mayús+Z rehace).
    Las casillas de palabras ya resueltas no se tocan nunca, así que esos pasos se saltean. */
 const undoS=[],redoS=[];
@@ -176,9 +278,9 @@ function histStep(from,to,back){
   if(setSel(x,y,h.d)){const k=cur();k&&showWord(k)}
   checkSolved(x,y);if(sel&&!isOpen(sel.x,sel.y,sel.d)&&!setSel(x,y,1-sel.d)){sel=null;texts()}
   saveSoon();dirty=1;return}}
-const undo=()=>{histStep(undoS,redoS,true);updUndo()},redo=()=>{histStep(redoS,undoS,false);updUndo()};
+const undo=()=>{const n=redoS.length;histStep(undoS,redoS,true);updUndo();if(redoS.length>n)sfx('undo')},redo=()=>{const n=undoS.length;histStep(redoS,undoS,false);updUndo();if(undoS.length>n)sfx('redo')};
 function updUndo(){const u=$('undo');if(u)u.hidden=!undoS.some(h=>!locked.has(h.c))}
-function type(ch){const k=cur();if(!k)return;const adv=()=>{if(sel.d)sel.y++;else sel.x++};let i=k.i;
+function type(ch){const k=cur();if(!k)return;sfx('type');tabTrail.length=0;const adv=()=>{if(sel.d)sel.y++;else sel.x++};let i=k.i;
  // las casillas de palabras resueltas se saltean
  while(locked.has(cell(sel.x,sel.y))&&i<k.o.L-1){adv();i++}
  if(locked.has(cell(sel.x,sel.y)))return;
@@ -188,13 +290,19 @@ function type(ch){const k=cur();if(!k)return;const adv=()=>{if(sel.d)sel.y++;els
  // si la palabra quedó resuelta, se pasa a la que la cruza (si hay una sin resolver) o se suelta
  if(sel&&!isOpen(sel.x,sel.y,sel.d)&&!setSel(x,y,1-k.o.d)){sel=null;texts()}
  dirty=1}
-function back(){const k=cur();if(!k)return;const c=cell(sel.x,sel.y);
+function back(){const k=cur();if(!k)return;sfx('del');const c=cell(sel.x,sel.y);
  if(A.has(c)&&!locked.has(c))put(c);
  else{const x0=sel.x,y0=sel.y;let i=k.i;while(i>0){if(sel.d)sel.y--;else sel.x--;i--;const c2=cell(sel.x,sel.y);if(!locked.has(c2)){put(c2);break}}if(locked.has(cell(sel.x,sel.y))){sel.x=x0;sel.y=y0}}
  saveSoon();dirty=1}
 /* lo jugado se guarda en el navegador, aparte para cada semilla: letras, palabras resueltas y dónde estabas */
-let saveT=0;const store=(k,v)=>{try{localStorage.setItem(k+'-v2-'+SEED,JSON.stringify(v))}catch(_){}},stored=k=>{try{return JSON.parse(localStorage.getItem(k+'-v2-'+SEED)||'null')}catch(_){return null}};
-function saveSoon(){clearTimeout(saveT);saveT=setTimeout(()=>{store('cruci-letras',Object.fromEntries(A));store('cruci-resueltas',[...solved]);store('cruci-vista',{x:+cam.x.toFixed(2),y:+cam.y.toFixed(2)});store('cruci-pendientes',pend.map(p=>p.c))},400)}
+// versión del crucigrama guardado: cambia cuando cambia el mundo, así no se mezclan letras viejas con casillas nuevas
+const VER='v3';
+let saveT=0;const store=(k,v)=>{try{localStorage.setItem(k+'-'+VER+'-'+SEED,JSON.stringify(v))}catch(_){}},stored=k=>{try{return JSON.parse(localStorage.getItem(k+'-'+VER+'-'+SEED)||'null')}catch(_){return null}};
+// cuántas palabras resolviste en cada semilla (para mostrarlas en el inicio)
+const games=()=>{const g={},pre='cruci-resueltas-'+VER+'-';try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(pre)){const a=JSON.parse(localStorage.getItem(k)||'[]');if(Array.isArray(a)&&a.length)g[k.slice(pre.length)]=a.length}}}catch(_){}return g};
+function saveSoon(){clearTimeout(saveT);saveT=setTimeout(saveNow,400)}
+// guarda ya mismo (antes de cambiar de semilla o volver al menú, para no perder lo último)
+function saveNow(){clearTimeout(saveT);saveT=0;if(!SEED)return;{store('cruci-letras',Object.fromEntries(A));store('cruci-resueltas',[...solved]);store('cruci-vista',{x:+cam.x.toFixed(2),y:+cam.y.toFixed(2)});store('cruci-pendientes',pend.map(p=>p.c));}}
 const norm=ch=>ch==='Ñ'?ch:ch.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 
 /* ---------- Estrellas: una por letra de cada palabra bien resuelta ----------
@@ -207,7 +315,7 @@ let pend=[];const flying=[],fxs=[];
 function checkSolved(x,y){
  for(const d of [0,1]){const w=wordAt(x,y,d);if(!w)continue;const id=cell(w.sx,w.sy)*2+d;if(solved.has(id))continue;const cs=wordCells(w);
   if(cs.every(([a,b])=>{const s=solAt(a,b);return s&&s!=='#'&&A.get(cell(a,b))===s})){solved.add(id);lockWord(id);award(cs)}}}
-function award(cs){const now=performance.now();try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}cs.forEach(([x,y],i)=>pend.push({c:cell(x,y),t:now+i*90}));saveSoon();dirty=1;
+function award(cs){const now=performance.now();sfx('word');try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}cs.forEach(([x,y],i)=>pend.push({c:cell(x,y),t:now+i*90}));saveSoon();dirty=1;
  starBox.setAttribute('aria-label',`Palabra resuelta: ${cs.length} estrellas para juntar. Tenés ${stars}.`);if(reduce)pend.slice().forEach(collect)}
 const SPIN=320,HOLD=0,FLY=700,starSz=()=>cam.z*.8;
 // dónde se ve una estrella guardada (la copia más cercana de su casilla)
@@ -215,7 +323,7 @@ function starPos(p){const wx=p.c%N,wy=fl(p.c/N),ux=wx+N*Math.round((cam.x-wx-.5)
 function collect(p){const now=performance.now(),[x,y]=starPos(p);pend=pend.filter(q=>q!==p);saveSoon();
  if(reduce){arrive();return}
  fxs.push({k:'rays',x,y,t:now});flying.push({x,y,t:now,trail:[]});dirty=1}
-function arrive(){setStars(stars+1);
+function arrive(){setStars(stars+1);sfx('arrive',aStep('ar'));
  starBox.classList.remove('arr');void starBox.offsetWidth;starBox.classList.add('arr');
  const r=starBox.getBoundingClientRect(),el=document.createElement('div');el.className='plus';el.textContent='+1';el.style.left=(r.left+r.width/2-9)+'px';el.style.top=(r.top-24)+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),750)}
 function drawStar(g,x,y,sc,rot,a){if(sc<=0)return;g.save();g.globalAlpha=a??1;g.translate(x,y);if(rot)g.rotate(rot);const S=sc*starSz();
@@ -223,7 +331,7 @@ function drawStar(g,x,y,sc,rot,a){if(sc<=0)return;g.save();g.globalAlpha=a??1;g.
 // dibujo de estrellas y efectos, encima del tablero; devuelve true si algo se sigue moviendo
 function drawStars(g,now){let busy=false;
  // después de aparecer girando, cada una se junta sola
- for(const p of pend.slice()){const q=(now-p.t)/SPIN;busy=true;if(q<0)continue;if(now>p.t+SPIN+HOLD){collect(p);continue}const e=1-Math.pow(1-Math.min(q,1),3),[x,y]=starPos(p);drawStar(g,x,y,e,(1-e)*Math.PI*4)}
+ for(const p of pend.slice()){const q=(now-p.t)/SPIN;busy=true;if(q<0)continue;if(!p.s){p.s=1;sfx('appear',aStep('ap'))}if(now>p.t+SPIN+HOLD){collect(p);continue}const e=1-Math.pow(1-Math.min(q,1),3),[x,y]=starPos(p);drawStar(g,x,y,e,(1-e)*Math.PI*4)}
  const r=starBox.getBoundingClientRect(),tx=r.left+22,ty=r.top+r.height/2;
  for(const f of flying.slice()){const q=Math.min(1,(now-f.t)/FLY),e=q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2,mx=(f.x+tx)/2,my=Math.min(f.y,ty)-90;
   const x=(1-e)*(1-e)*f.x+2*(1-e)*e*mx+e*e*tx,y=(1-e)*(1-e)*f.y+2*(1-e)*e*my+e*e*ty;
@@ -289,8 +397,11 @@ function paintWells(g,T,o){const {z,W,PX,PY,x0,x1,y0,y1,C0,C1}=o,dmax=WMAX*z,A=a
  const wall=(n,ax,ay,bx,by)=>{const a2x=ax+sx(ax),a2y=ay+sy(ay),b2x=bx+sx(bx),b2y=by+sy(by);
   const gr=n<2?g.createLinearGradient(ax,0,a2x,0):g.createLinearGradient(0,ay,0,a2y);gr.addColorStop(0,col(n,1));gr.addColorStop(.22,col(n,.66));gr.addColorStop(.55,col(n,.24));gr.addColorStop(1,col(n,0));
   g.fillStyle=gr;g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.lineTo(b2x,b2y);g.lineTo(a2x,a2y);g.closePath();g.fill()};
+ // donde dos paredes se pisan queda la que está más arriba (la más clara, o la más oscura si el tema oscurece las paredes), sin mezclas
+ if(!T.fx)g.globalCompositeOperation=WU[0]+WU[1]+WU[2]>=T.fl[0]+T.fl[1]+T.fl[2]?'lighten':'darken';
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(W(x,y))continue;const L=W(x-1,y),R=W(x+1,y),U=W(x,y-1),D=W(x,y+1);if(!(L|R|U|D))continue;const X=PX(x),Y=PY(y),X2=PX(x+1),Y2=PY(y+1);
-  if(L&&C0>X)wall(0,X,Y,X,Y2);if(R&&C0<X2)wall(1,X2,Y,X2,Y2);if(U&&C1>Y)wall(2,X,Y,X2,Y);if(D&&C1<Y2)wall(3,X,Y2,X2,Y2)}}
+  if(L&&C0>X)wall(0,X,Y,X,Y2);if(R&&C0<X2)wall(1,X2,Y,X2,Y2);if(U&&C1>Y)wall(2,X,Y,X2,Y);if(D&&C1<Y2)wall(3,X,Y2,X2,Y2)}
+ g.globalCompositeOperation='source-over'}
 /* ---------- Fondos especiales: shaders de WebGL ---------- */
 const FXHEAD=`#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
@@ -309,7 +420,7 @@ vec2 P(){return (FC()-.5*u_res)/min(u_res.x,u_res.y);}
 vec3 pal(float x){x=clamp(x,0.,1.)*3.;vec3 c=mix(u_c[0],u_c[1],smoothstep(0.,1.,clamp(x,0.,1.)));c=mix(c,u_c[2],smoothstep(0.,1.,clamp(x-1.,0.,1.)));return mix(c,u_c[3],smoothstep(0.,1.,clamp(x-2.,0.,1.)));}
 float grain(float a){return (grainHash(gl_FragCoord.xy)-.5)*a;}
 `;
-const FXBODY={aurora:`void main(){vec2 p=P();p.y=mir(p,vec2(2.6)).y;float t=u_time*.12;
+const FXBODY={flat:`void main(){gl_FragColor=vec4(u_c[0],1.);}`,aurora:`void main(){vec2 p=P();p.y=mir(p,vec2(2.6)).y;float t=u_time*.12;
  float n=fbm(vec2(p.x*1.3+t,p.y*.45-t*.6));
  float band=.25+.75*pow(.5+.5*sin(p.x*3.+n*6.+t*3.),1.5);
  float h=smoothstep(-1.,.55,p.y+n*.8-.1)*(1.-smoothstep(.55,1.1,p.y+n*.3));
@@ -337,17 +448,34 @@ const FXMESH={k:[1.16,.34,1.158,.091],seed:1453,ts:.727};
 const FX=[{"num": 2, "id": "fx-atardecer", "n": "Atardecer", "fx": "mesh", "c": [[0.1098, 0.0196, 0.149], [0.549, 0.0549, 0.4471], [0.9804, 0.4157, 0.2], [1.0, 0.851, 0.6039]], "fl": [140, 14, 114], "paper": "#fff3f8", "ink": "#4a0a3d", "d": "El mismo degradé en violeta, fucsia, naranja y durazno.", "k": [1.16, 0.34, 1.158, 0.091], "seed": 211, "ts": 0.727}, {"num": 6, "id": "fx-aurora", "n": "Aurora", "fx": "aurora", "c": [[0.0118, 0.0235, 0.0588], [0.0, 0.6275, 0.5333], [0.298, 0.949, 0.4784], [0.6078, 0.298, 0.949]], "fl": [0, 160, 136], "paper": "#f0fffb", "ink": "#06302a", "d": "Cortinas de luz verde y violeta que ondulan sobre el cielo de noche."}, {"num": 11, "id": "fx-galaxia", "n": "Galaxia", "fx": "galaxia", "c": [[0.0196, 0.0078, 0.0627], [0.2275, 0.0471, 0.3608], [0.102, 0.3529, 0.702], [1.0, 0.949, 0.851]], "fl": [58, 12, 92], "paper": "#f8f2ff", "ink": "#2a0a45", "d": "Nebulosa violeta y azul con estrellitas que titilan."}, {"num": 12, "id": "fx-lampara", "n": "Lámpara de lava", "fx": "lampara", "c": [[0.1804, 0.0392, 0.302], [0.451, 0.0784, 0.451], [1.0, 0.451, 0.098], [1.0, 0.851, 0.302]], "fl": [115, 20, 115], "paper": "#fff3fb", "ink": "#4a0d4a", "d": "Burbujas naranjas que se juntan y se separan, como la lámpara."}, {"num": 17, "id": "fx-holo", "n": "Holográfico", "fx": "holo", "c": [[1.0, 1.0, 1.0], [1.0, 1.0, 1.0], [1.0, 1.0, 1.0], [1.0, 1.0, 1.0]], "fl": [180, 140, 255], "paper": "#ffffff", "ink": "#3a2a66", "d": "Brillo tornasolado de calcomanía, con destellos.", "lite": 1}];
 FX.forEach(o=>{o.k=o.k||[1,0,1,0];o.seed=o.seed||0;o.ts=o.ts||1});
 const FXVERT='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
-// un lienzo de WebGL que dibuja cualquiera de los fondos; compila cada shader la primera vez que se usa
+/* Paredes de los pozos, píxel por píxel: desde cada punto del piso se camina hacia afuera del centro de la pantalla
+   y se busca la casilla blanca más cercana. Más cerca del borde, más color de pared. Así en cada punto se ve
+   solo la pared que está más arriba: no hay paredes que se pisen ni esquinas con líneas raras. */
+const FXWALL=`uniform sampler2D u_mask;uniform vec4 u_m;uniform vec4 u_v;uniform vec4 u_w;vec4 fxOut;
+float wallD(){vec2 p=vec2(gl_FragCoord.x/u_v.z,u_v.y-gl_FragCoord.y/u_v.z),C=.5*u_v.xy;float prev=0.;
+ for(int i=0;i<=24;i++){float t=float(i)/24.;vec2 q=C+(p-C)/(1.-u_v.w*t);float v=texture2D(u_mask,(q+u_m.x)*u_m.y/u_m.zw).r;
+  if(v>.2){if(i==0)return 1.;return 1.-(float(i)-1.+clamp((.2-prev)/max(v-prev,.001),0.,1.))/24.;}prev=v;}
+ return 0.;}
+void main(){fxMain();float d=u_w.a>0.?wallD():0.;gl_FragColor=vec4(mix(fxOut.rgb,u_w.rgb,d*d*(3.-2.*d)*u_w.a),1.);}`;
+// un lienzo de WebGL que dibuja cualquiera de los fondos (y las paredes encima); compila cada shader la primera vez que se usa
 function makeGL(canvas,opaque){const gl=canvas.getContext('webgl',{antialias:false,alpha:!opaque,premultipliedAlpha:false});if(!gl)return null;
  const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));
+ for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
  const progs=new Map();
  function prog(b){if(progs.has(b))return progs.get(b);const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x};
-  const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,FXVERT));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FXHEAD+FXBODY[b]));gl.linkProgram(p);
-  const ok=gl.getProgramParameter(p,gl.LINK_STATUS);const u={};for(const k of ['u_res','u_time','u_pan','u_c','u_k','u_seed','u_px','u_zoom'])u[k]=gl.getUniformLocation(p,k);
+  const src=FXHEAD+FXWALL.split('void main()')[0]+FXBODY[b].replace(/gl_FragColor/g,'fxOut').replace('void main()','void fxMain()')+'\n'+FXWALL.slice(FXWALL.indexOf('void main()'));
+  const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,FXVERT));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,src));gl.linkProgram(p);
+  const ok=gl.getProgramParameter(p,gl.LINK_STATUS);const u={};for(const k of ['u_res','u_time','u_pan','u_c','u_k','u_seed','u_px','u_zoom','u_mask','u_m','u_v','u_w'])u[k]=gl.getUniformLocation(p,k);
   const P=ok?{p,u,a:gl.getAttribLocation(p,'a')}:null;progs.set(b,P);return P}
- function draw(o,t,pan,px,zoom){const P=prog(o.fx);if(!P)return false;gl.useProgram(P.p);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.enableVertexAttribArray(P.a);gl.vertexAttribPointer(P.a,2,gl.FLOAT,false,0,0);
-  gl.uniform2f(P.u.u_res,gl.drawingBufferWidth,gl.drawingBufferHeight);gl.uniform1f(P.u.u_time,t*o.ts);gl.uniform2f(P.u.u_pan,pan[0],pan[1]);gl.uniform3fv(P.u.u_c,new Float32Array(o.c.flat()));
-  gl.uniform4f(P.u.u_k,o.k[0],o.k[1],o.k[2],o.k[3]);gl.uniform1f(P.u.u_seed,o.seed);gl.uniform1f(P.u.u_px,px);gl.uniform1f(P.u.u_zoom,zoom||1);gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);gl.drawArrays(gl.TRIANGLES,0,3);return true}
+ // W (opcional): máscara de casillas blancas y datos de la pared
+ function draw(o,t,pan,px,zoom,W){const P=prog(o.fx||'flat');if(!P)return false;gl.useProgram(P.p);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.enableVertexAttribArray(P.a);gl.vertexAttribPointer(P.a,2,gl.FLOAT,false,0,0);
+  gl.uniform2f(P.u.u_res,gl.drawingBufferWidth,gl.drawingBufferHeight);gl.uniform1f(P.u.u_time,t*(o.ts||1));gl.uniform2f(P.u.u_pan,pan[0],pan[1]);gl.uniform3fv(P.u.u_c,new Float32Array(o.c.flat()));
+  const k=o.k||[1,0,1,0];gl.uniform4f(P.u.u_k,k[0],k[1],k[2],k[3]);gl.uniform1f(P.u.u_seed,o.seed||0);gl.uniform1f(P.u.u_px,px);gl.uniform1f(P.u.u_zoom,zoom||1);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(P.u.u_mask,0);
+  if(W){if(W.up)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,W.mask);gl.uniform4f(P.u.u_m,W.mg,W.q,W.mask.width,W.mask.height);gl.uniform4f(P.u.u_v,W.w,W.h,px,W.s);gl.uniform4f(P.u.u_w,W.col[0]/255,W.col[1]/255,W.col[2]/255,W.k)}
+  else gl.uniform4f(P.u.u_w,0,0,0,0);
+  gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);gl.drawArrays(gl.TRIANGLES,0,3);return true}
  return {gl,draw}}
 
 /* ---------- Tienda: colores, fondos especiales e íconos (por ahora todo gratis) ---------- */
@@ -371,25 +499,29 @@ function tema(t){if(t.line)return t;const P=hexC(t.paper),I=hexC(t.ink);
  return Object.assign(t,{line:rgbC(mixC(P,I,t.dark?.3:.88)),hlw:rgbC(mixC(P,I,t.dark?.12:.07)),hlc:rgbC(mixC(P,I,t.dark?.26:.18)),len:rgbC(mixC(P,I,.55)),
   wall:WLIT.map(k=>mixC(t.fl,lum(t.fl)>.6?[0,0,0]:[255,255,255],k*(t.dark?.8:1)))})}
 TEMAS.forEach(tema);
-const COLORS=TEMAS.map(t=>Object.assign(t,{p:0}));
-ICONS.forEach(k=>k.p=0);
+const COLORS=TEMAS.map((t,i)=>Object.assign(t,{p:i===0?0:t.fx?60:15}));
+ICONS.forEach((k,i)=>k.p=i===0?0:40);
 const own={bg:['clasico'],skin:['estrella']},wear={bg:'clasico',skin:'estrella'};let THM=TEMAS[0],FL=THM.fl,skinImg=null;
-try{for(const k of ['bg','skin']){const o=JSON.parse(localStorage.getItem('cruci-tienda-'+k)||'null');if(Array.isArray(o))own[k]=[...new Set([own[k][0],...o])];wear[k]=localStorage.getItem('cruci-usa-'+k)||wear[k]}}catch(_){}
+// lo comprado se guarda aparte de la época en que todo era gratis; si lo que estaba puesto no está comprado, vuelve a lo de fábrica
+try{for(const k of ['bg','skin']){const o=JSON.parse(localStorage.getItem('cruci-compras-'+k)||'null');if(Array.isArray(o))own[k]=[...new Set([own[k][0],...o])];const u=localStorage.getItem('cruci-usa-'+k);if(u&&own[k].includes(u))wear[k]=u}}catch(_){}
 const LIST={bg:COLORS,skin:ICONS},find=(k,id)=>LIST[k].find(i=>i.id===id)||LIST[k][0];
 // cada ícono se pinta con el color del tema; para el tablero se guarda una imagen por ícono y tema
 const imgs=new Map();
-function iconImg(ic,T){const key=ic.id+'|'+T.id;let i=imgs.get(key);if(!i){i=new Image();i.onload=()=>{dirty=1;if(!shop.hidden)drawPrev()};i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(iconSvg(ic,T.fl,96));imgs.set(key,i)}return i}
+function iconImg(ic,T){const key=ic.id+'|'+T.id;let i=imgs.get(key);if(!i){i=new Image();i.onload=()=>{dirty=1;if(shopOn())drawPrev()};i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(iconSvg(ic,T.fl,96));imgs.set(key,i)}return i}
 const curIcon=()=>iconSvg(find('skin',wear.skin),THM.fl);
 function apply(k,id){wear[k]=find(k,id).id;try{localStorage.setItem('cruci-usa-'+k,wear[k])}catch(_){}
- if(k==='bg'){THM=find('bg',wear.bg);FL=THM.fl;const r=document.documentElement.style;r.setProperty('--paper',THM.paper);r.setProperty('--ink',THM.ink);r.setProperty('--len',THM.len);r.setProperty('--floor',rgbC(THM.fl));$('bgl').style.display=THM.fx?'block':'none';fxLast='';tiles.clear();lastArm=''}
+ if(k==='bg'){THM=find('bg',wear.bg);FL=THM.fl;const r=document.documentElement.style;r.setProperty('--paper',THM.paper);r.setProperty('--ink',THM.ink);r.setProperty('--len',THM.len);r.setProperty('--floor',rgbC(THM.fl));tiles.clear();lastArm='';dirty=1}
  $('sicon').innerHTML=curIcon();skinImg=iconImg(find('skin',wear.skin),THM);dirty=1}
-const shop=$('shop');
-function setStars(n){stars=n;try{localStorage.setItem('cruci-estrellas',String(stars))}catch(_){}scount.textContent=stars;starBox.setAttribute('aria-label',`Tienda: ${stars} estrellas`);if(!shop.hidden)shopList()}
+const shop=$('shop'),home=$('home'),shopOn=()=>shop.classList.contains('show'),homeOn=()=>home.classList.contains('show');
+// abrir y cerrar modales con animación (al cerrar se oculta cuando termina)
+function showM(m){clearTimeout(m._t);m.hidden=false;void m.offsetWidth;m.classList.add('show')}
+function hideM(m){m.classList.remove('show');clearTimeout(m._t);m._t=setTimeout(()=>{m.hidden=true},reduce?0:260)}
+function setStars(n){stars=n;try{localStorage.setItem('cruci-estrellas',String(stars))}catch(_){}scount.textContent=stars;starBox.setAttribute('aria-label',`Tienda: ${stars} estrellas`);if(shopOn())shopList()}
 /* vista previa: un pedacito de tablero con el color y el ícono que se están mirando */
 const PV=['..#...#....#..','.....##..#....','#..#.....#...#','...##...#.....','.#.....#...#..'],PVW='SOLER';
-let peek=null;
+let pv={bg:'clasico',skin:'estrella'},pick=null,hold=null;
 function drawPrev(){
- const bgId=peek&&peek.k==='bg'?peek.id:wear.bg,skId=peek&&peek.k==='skin'?peek.id:wear.skin;
+ const bgId=pv.bg,skId=pv.skin;
  const c=$('prev'),r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),w=r.width,h=r.height;if(w<=0)return;c.width=Math.round(w*d);c.height=Math.round(h*d);
  const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);const T0=find('bg',bgId),z=Math.ceil(h/4.4),cols=Math.ceil(w/z)+1,ox=(w-cols*z)/2,oy=(h-5*z)/2;
  const isW=(x,y)=>y>=0&&y<5&&PV[y][((x%14)+14)%14]!=='#',X=x=>ox+x*z,Y=y=>oy+y*z;
@@ -404,25 +536,65 @@ function drawPrev(){
 // miniaturas de los fondos especiales: se dibujan una sola vez, en un lienzo aparte, cuando se abre la tienda
 let fxThumbsDone=false;
 function fxThumbs(){if(fxThumbsDone)return;fxThumbsDone=true;const c=document.createElement('canvas');c.width=c.height=320;const T=makeGL(c,true);if(!T)return;
- for(const t of FX){if(!T.draw(t,6,[0,0],.8,1))continue;t.img=new Image();t.img.onload=()=>{if(shop.hidden)return;const b=$('cols').querySelector(`[data-id="${t.id}"]`);if(b)b.style.backgroundImage=`url(${t.img.src})`;drawPrev()};t.img.src=c.toDataURL('image/jpeg',.88)}
+ for(const t of FX){if(!T.draw(t,6,[0,0],.8,1))continue;t.img=new Image();t.img.onload=()=>{if(!shopOn())return;const b=$('fxs').querySelector(`[data-id="${t.id}"]`);if(b)b.style.backgroundImage=`url(${t.img.src})`;drawPrev()};t.img.src=c.toDataURL('image/jpeg',.88)}
  const lose=T.gl.getExtension('WEBGL_lose_context');lose&&lose.loseContext()}
+// el ícono de las estrellas en blanco (con borde oscuro si va sobre colores)
+const mono=edge=>{const ic=find('skin',wear.skin);return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ic.d}" fill="#fff"${ic.rule?` fill-rule="${ic.rule}"`:''}${edge?' stroke="#1a1a1a" stroke-width="5" stroke-linejoin="round" paint-order="stroke"':''}/></svg>`};
 const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.6l4.3 4.3 8.7-9.3" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// tocar algo lo muestra en la vista previa; si ya es tuyo se pone, si no el botón de abajo pasa a "Mantené para desbloquear"
 function shopList(){
- for(const k of ['bg','skin']){const box=$(k==='bg'?'cols':'icos');box.innerHTML='';
-  for(const it of LIST[k]){const on=wear[k]===it.id,b=document.createElement('button');b.type='button';b.className=(k==='bg'?'sw':'ic')+(on?' on':'');b.dataset.id=it.id;
-   b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',it.n);b.title=it.n;
-   if(k==='bg'){b.style.backgroundColor=`rgb(${it.fl})`;b.style.color=edgeOf(it.fl);if(it.fx){b.classList.add('fx');if(it.img)b.style.backgroundImage=`url(${it.img.src})`}if(on)b.innerHTML=CHECK}
-   else{b.style.background=THM.paper;b.innerHTML=iconSvg(it,THM.fl)}
-   // pasar por encima o enfocar lo muestra en la vista previa; tocarlo lo pone (por ahora todo es gratis)
-   const show=()=>{peek={k,id:it.id};drawPrev()},hide=()=>{if(peek&&peek.id===it.id){peek=null;drawPrev()}};
-   b.addEventListener('pointerenter',show);b.addEventListener('pointerleave',hide);b.addEventListener('focus',show);b.addEventListener('blur',hide);
-   b.onclick=()=>{if(!own[k].includes(it.id)){if(it.p>stars)return;own[k].push(it.id);try{localStorage.setItem('cruci-tienda-'+k,JSON.stringify(own[k]))}catch(_){}if(it.p)setStars(stars-it.p)}
-    apply(k,it.id);peek=null;shopList();const nb=box.querySelector(`[data-id="${it.id}"]`);nb&&nb.focus({preventScroll:true})};
+ const keep={};$('fxs').querySelectorAll('canvas.anim').forEach(c=>keep[c.parentNode.dataset.id]=c);
+ for(const [id,k,items] of [['cols','bg',COLORS.filter(t=>!t.fx)],['fxs','bg',COLORS.filter(t=>t.fx)],['icos','skin',ICONS]]){const box=$(id);box.innerHTML='';
+  for(const it of items){const on=pv[k]===it.id,use=wear[k]===it.id,mine=own[k].includes(it.id),b=document.createElement('button');b.type='button';b.className=(k==='bg'?'sw':'ic')+(on?' on':'')+(use?' use':'');b.dataset.id=it.id;
+   b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',it.n+(mine?'':`, cuesta ${it.p} estrellas`));b.title=it.n;
+   if(k==='bg'){b.style.backgroundColor=`rgb(${it.fl})`;b.style.color=edgeOf(it.fl);if(it.fx){b.classList.add('fx');if(it.img)b.style.backgroundImage=`url(${it.img.src})`}if(use)b.innerHTML=CHECK}
+   else{b.style.background=THM.paper;b.innerHTML=iconSvg(it,THM.fl)+(use?`<i class="ok">${CHECK}</i>`:'')}
+   if(k==='bg'&&it.fx){if(keep[it.id])b.prepend(keep[it.id]);else b.insertAdjacentHTML('afterbegin','<canvas class="anim" width="96" height="96" aria-hidden="true"></canvas>')}
+   if(!mine)b.insertAdjacentHTML('beforeend',`<span class="tag">${mono()}${it.p}</span>`);
+   b.onclick=()=>{sfx('pick');pv[k]=it.id;pick={k,it};if(mine)apply(k,it.id);shopList();const nb=box.querySelector(`[data-id="${it.id}"]`);nb&&nb.focus({preventScroll:true})};
    box.appendChild(b)}}
- drawPrev()}
-function openShop(){fxThumbs();shop.hidden=false;document.body.classList.add('tienda');starBox.setAttribute('aria-expanded','true');shopList();const on=$('cols').querySelector('.on');(on||$('shopOk')).focus({preventScroll:true})}
-function closeShop(){shop.hidden=true;document.body.classList.remove('tienda');starBox.setAttribute('aria-expanded','false');peek=null;starBox.focus()}
-starBox.addEventListener('click',()=>shop.hidden?openShop():closeShop());$('shopOk').addEventListener('click',closeShop);$('shopX').addEventListener('click',closeShop);
+ okBtn();drawPrev()}
+// botón de abajo: "Listo" cierra; con algo bloqueado elegido, hay que mantenerlo apretado para comprarlo
+const ok=$('shopOk');
+function okBtn(){const it=pick&&!own[pick.k].includes(pick.it.id)?pick.it:null;ok.classList.toggle('buy',!!it);ok.classList.remove('hold');ok.style.setProperty('--p',0);
+ if(!it){ok.classList.remove('poor');ok.innerHTML='Listo';return}
+ const fl=find('bg',pv.bg).fl;ok.style.setProperty('--fill',lum(fl)<.02?'#fffaf0':`rgb(${fl})`);ok.classList.toggle('poor',it.p>stars);
+ ok.innerHTML=`<span class="lbl">Comprar</span><span class="sep">·</span><span class="cost">${mono(1)}${it.p}</span>`}
+// un aviso cortito en el botón, y después vuelve a lo de siempre
+function okSay(t){ok.querySelector('.lbl')&&(ok.querySelector('.lbl').textContent=t);clearTimeout(okSay.t);okSay.t=setTimeout(()=>{if(!hold)okBtn()},1100)}
+function holdStart(e){if(!ok.classList.contains('buy')||hold)return;e.preventDefault();
+ if(ok.classList.contains('poor')){ok.classList.remove('shake');void ok.offsetWidth;ok.classList.add('shake');sfx('nope');return}
+ clearTimeout(okSay.t);const l=ok.querySelector('.lbl');if(l)l.textContent='Comprar';const t0=performance.now();ok.classList.add('hold');
+ let tk=0,gap=160;const step=now=>{if(!hold)return;const q=Math.min(1,(now-t0)/900);hold.q=q;
+  // ticks que se van acelerando mientras se llena
+  if(now-t0>=tk&&q<1){sfx('tick',q);tk+=gap;gap=Math.max(35,gap*.8)}ok.style.setProperty('--p',q);if(q<1){hold.raf=requestAnimationFrame(step);return}
+  hold=null;const {k,it}=pick;own[k].push(it.id);try{localStorage.setItem('cruci-compras-'+k,JSON.stringify(own[k]))}catch(_){}try{navigator.vibrate&&navigator.vibrate(40)}catch(_){}
+  apply(k,it.id);setStars(stars-it.p);pick=null;shopList();burst(it.p);sfx('buy');ok.innerHTML='¡Comprado!';ok.classList.add('done');setTimeout(()=>{ok.classList.remove('done');if(!hold)okBtn()},900)};
+ hold={raf:requestAnimationFrame(step),q:0}}
+// festejo al comprar: rayitos blancos con borde negro y el ícono saltando del botón, como al juntar estrellas
+function burst(p){const r=ok.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),W=innerWidth,H=innerHeight,c=document.createElement('canvas');c.className='burst';c.width=W*d;c.height=H*d;document.body.appendChild(c);
+ const g=c.getContext('2d'),x=r.left+r.width/2,y=r.top+r.height/2,t0=performance.now(),img=skinImg;
+ const parts=[...Array(10)].map((_,i)=>{const a=-Math.PI/2+(i-4.5)*.3+(Math.random()-.5)*.25,v=420+Math.random()*220;return {vx:Math.cos(a)*v,vy:Math.sin(a)*v,rot:(Math.random()-.5)*8}});
+ (function f(now){const s=(now-t0)/1000;g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
+  if(s<.4){const q=1-Math.pow(1-s/.4,3),R0=18+q*60,R1=R0+20*(1-q)+8;g.lineCap='round';g.globalAlpha=1-s/.4;
+   for(const [w,cl] of [[7,'#1a1a1a'],[3.5,'#fff']]){g.lineWidth=w;g.strokeStyle=cl;g.beginPath();for(let k=0;k<12;k++){const an=k/12*Math.PI*2,cx=Math.cos(an),cy=Math.sin(an);g.moveTo(x+cx*(R0+r.width*.3),y+cy*R0*.8);g.lineTo(x+cx*(R1+r.width*.3),y+cy*R1*.8)}g.stroke()}}
+  if(img&&img.complete)for(const q of parts){const a=Math.max(0,1-s/.85),px=x+q.vx*s,py=y+q.vy*s+900*s*s,S=26*(1-.3*s);if(!a)continue;g.globalAlpha=a;g.save();g.translate(px,py);g.rotate(q.rot*s);g.drawImage(img,-S/2,-S/2,S,S);g.restore()}
+  g.globalAlpha=1;if(s<.9)requestAnimationFrame(f);else c.remove()})(t0);
+ starBox.classList.remove('arr');void starBox.offsetWidth;starBox.classList.add('arr');
+ const b=starBox.getBoundingClientRect(),el=document.createElement('div');el.className='plus';el.textContent='−'+p;el.style.zIndex=12;el.style.left=(b.left+b.width/2-14)+'px';el.style.top=(b.top-24)+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),750)}
+function holdEnd(){if(!hold)return;cancelAnimationFrame(hold.raf);const early=hold.q<.6;hold=null;ok.classList.remove('hold');ok.style.setProperty('--p',0);if(early)okSay('Mantené apretado')}
+ok.addEventListener('pointerdown',holdStart);for(const ev of ['pointerup','pointerleave','pointercancel'])ok.addEventListener(ev,holdEnd);
+ok.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&ok.classList.contains('buy')){if(!e.repeat)holdStart(e);else e.preventDefault()}});
+ok.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' ')holdEnd()});
+ok.addEventListener('click',e=>{if(!ok.classList.contains('buy')&&!ok.classList.contains('done'))closeShop()});
+ok.addEventListener('contextmenu',e=>e.preventDefault());
+// un lienzo chico de WebGL dibuja cada fondo especial y se copia a su círculo, 30 veces por segundo
+const SWC=document.createElement('canvas');SWC.width=SWC.height=96;let SWG=null,swAt=0;
+function swAnim(now){if(!shopOn())return;requestAnimationFrame(swAnim);if(now-swAt<33)return;swAt=now;if(SWG===null)SWG=makeGL(SWC,true)||false;if(!SWG)return;
+ for(const c of $('fxs').querySelectorAll('canvas.anim')){SWG.draw(find('bg',c.parentNode.dataset.id),(now-fxT0)/1000,[0,0],.45,1);c.getContext('2d').drawImage(SWC,0,0)}}
+function openShop(){sfx('open');fxThumbs();pv={...wear};pick=null;showM(shop);requestAnimationFrame(swAnim);document.body.classList.add('tienda');starBox.setAttribute('aria-expanded','true');shopList();const on=$('cols').querySelector('.on');(on||ok).focus({preventScroll:true})}
+function closeShop(){sfx('close');holdEnd();hideM(shop);document.body.classList.remove('tienda');starBox.setAttribute('aria-expanded','false');pv={...wear};pick=null;starBox.focus()}
+starBox.addEventListener('click',()=>shopOn()?closeShop():openShop());$('shopX').addEventListener('click',closeShop);
 shop.addEventListener('click',e=>{if(e.target===shop)closeShop()});
 shop.addEventListener('keydown',e=>{if(e.key==='Escape'){closeShop();return}if(e.key==='Tab'){const f=[...shop.querySelectorAll('button:not(:disabled)')];if(!f.length)return;const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){f[f.length-1].focus();e.preventDefault()}else if(!e.shiftKey&&i===f.length-1){f[0].focus();e.preventDefault()}}});
 
@@ -464,7 +636,7 @@ function placePop(k){
  setArm(`<polygon points="${tri}" fill="${THM.ink}" stroke="${THM.ink}" stroke-width="4" stroke-linejoin="round"/>${box(bx,by)}`,`<polygon points="${tri}" fill="${THM.paper}"/>${box(bx,by,true)}`,pos)}
 
 /* ---------- Tablero: una sola estructura que crece desde el centro de la pantalla ---------- */
-const HL={word:'#ededed',cell:'#d2d2d2'},DUR=200,STEP=3;// STEP: ms por casilla blanca
+const DUR=200,STEP=3;// STEP: ms por casilla blanca
 let animating=false,focus={x:0,y:0},sidx=0,growAcc=0,lastGrow=0,lastAuto=0;
 // casillas ordenadas por distancia al centro
 let SPIRAL=[],SPR=0;
@@ -484,7 +656,7 @@ function grow(now){
   if(ch==='#'){grown.set(k,now);sidx++;continue}
   if(growAcc<1)break;growAcc-=1;grown.set(k,now);touch(x,y,now+DUR);sidx++;dirty=1}
  // elegir una palabra cerca del centro apenas haya alguna
- if(!sel&&now-lastAuto>250){lastAuto=now;for(let i=0;i<Math.min(SPIRAL.length,900);i++){const [dx,dy]=SPIRAL[i],x=focus.x+dx,y=focus.y+dy;if(ready(x,y)&&setSel(x,y,0))break}}}
+ if(!sel&&!homeOn()&&now-lastAuto>250){lastAuto=now;for(let i=0;i<Math.min(SPIRAL.length,900);i++){const [dx,dy]=SPIRAL[i],x=focus.x+dx,y=focus.y+dy;if(ready(x,y)&&setSel(x,y,0))break}}}
 /* ---------- Dibujo ----------
    El tablero se dibuja por tandas en mosaicos que se guardan: al moverte solo se copian, no se vuelven a pintar.
    Cada mosaico se rehace cuando cambia el zoom o cuando aparecen casillas nuevas en esa tanda. */
@@ -503,16 +675,19 @@ function renderTile(cx,cy,now){
  if(z>=9){t.lineWidth=1;t.strokeStyle=THM.line;t.globalAlpha=Math.min(1,(z-8)/12);t.beginPath();
   for(let y=-1;y<=K;y++)for(let x=-1;x<=K;x++){if(!at(x,y))continue;if(at(x+1,y)){t.moveTo((x+1)*z+.5,y*z);t.lineTo((x+1)*z+.5,(y+1)*z)}if(at(x,y+1)){t.moveTo(x*z,(y+1)*z+.5);t.lineTo((x+1)*z,(y+1)*z+.5)}}t.stroke();t.globalAlpha=1}
  T={cv:c,z,rt:now,used:frame};tiles.set(key,T);return T}
-/* paredes de los pozos: cada borde entre una casilla blanca y un hueco baja hacia el centro de la pantalla,
-   con un degradé liso que se pierde en el negro. Mientras más lejos del centro, más pared se ve. */
-// FL: color del fondo (el piso de los pozos); las paredes se tiñen un poco de ese color
+/* paredes de los pozos (las dibuja paintWells): cada borde entre una casilla blanca y un pozo baja hacia el centro de la pantalla */
 function walls(g,now){
  const z=cam.z,w=bw,h=bh,x0=fl(cam.x-w/2/z)-1,x1=Math.ceil(cam.x+w/2/z),y0=fl(cam.y-h/2/z)-1,y1=Math.ceil(cam.y+h/2/z),nx=x1-x0+3;
  const PX=x=>Math.round((x-cam.x)*z+w/2),PY=y=>Math.round((y-cam.y)*z+h/2);
  // casillas blancas ya completas en pantalla
  const F=new Uint8Array(nx*(y1-y0+3));for(let y=y0-1;y<=y1+1;y++)for(let x=x0-1;x<=x1+1;x++){const t=grown.get(cell(x,y));if(t!==undefined&&t+DUR<=now&&isWhite(solAt(x,y)))F[(y-y0+1)*nx+(x-x0+1)]=1}
  const W=(x,y)=>F[(y-y0+1)*nx+(x-x0+1)];
- paintWells(g,THM,{z,W,PX,PY,x0,x1,y0,y1,C0:w/2,C1:h/2})}
+ if(!glOn())return paintWells(g,THM,{z,W,PX,PY,x0,x1,y0,y1,C0:w/2,C1:h/2});
+ // máscara chica de las casillas blancas (con margen: las de afuera de la pantalla también asoman hacia el centro)
+ const q=.75,s=Math.min(.22,1.1*z/(.5*Math.min(w,h))),mg=Math.ceil(s/(1-s)*Math.hypot(w,h)/2)+z,MW=Math.ceil((w+2*mg)*q),MH=Math.ceil((h+2*mg)*q),m=MASK.getContext('2d');
+ if(MASK.width!==MW||MASK.height!==MH){MASK.width=MW;MASK.height=MH}m.setTransform(q,0,0,q,mg*q,mg*q);m.fillStyle='#000';m.fillRect(-mg,-mg,w+2*mg,h+2*mg);m.fillStyle='#fff';m.beginPath();
+ const e=Math.ceil(mg/z)+1;for(let y=y0-e;y<=y1+e;y++)for(let x=x0-e;x<=x1+e;x++){const t=grown.get(cell(x,y));if(t!==undefined&&t+DUR<=now&&isWhite(solAt(x,y))){const X=PX(x),Y=PY(y);m.rect(X,Y,PX(x+1)-X,PY(y+1)-Y)}}
+ m.fill();WL={mask:MASK,mg,q,w,h,s,col:mixC(THM.fl,THM.wall[1],.82),k:THM.fx?.75:1,up:true}}
 function render(now){
  const g=ctx,z=cam.z,w=bw,h=bh,S=K*z,k=cur();frame++;animating=false;
  const PX=x=>Math.round((x-cam.x)*z+w/2),PY=y=>Math.round((y-cam.y)*z+h/2);
@@ -537,44 +712,101 @@ function render(now){
  // letras escritas (en todas las copias que se vean)
  if(z>=13&&A.size){const x0=fl(cam.x-w/2/z)-1,x1=Math.ceil(cam.x+w/2/z),y0=fl(cam.y-h/2/z)-1,y1=Math.ceil(cam.y+h/2/z);
   g.textAlign='center';g.textBaseline='middle';g.fillStyle=THM.ink;const f5=`500 ${z*.56}px Outfit, Arial, sans-serif`,f7=`700 ${z*.56}px Outfit, Arial, sans-serif`;
-  for(const [c,u] of A){const wx=c%N,wy=fl(c/N);g.font=locked.has(c)?f7:f5;for(let x=wx+N*Math.ceil((x0-wx)/N);x<=x1;x+=N)for(let y=wy+N*Math.ceil((y0-wy)/N);y<=y1;y+=N)g.fillText(u,PX(x)+z/2,PY(y)+z*.56)}}
+  for(const [c,u] of A){const t=grown.get(c);if(t===undefined)continue;const p=reduce?1:cl((now-t)/DUR,0,1);if(p<1)animating=true;g.globalAlpha=p;const wx=c%N,wy=fl(c/N);g.font=locked.has(c)?f7:f5;for(let x=wx+N*Math.ceil((x0-wx)/N);x<=x1;x+=N)for(let y=wy+N*Math.ceil((y0-wy)/N);y<=y1;y+=N)g.fillText(u,PX(x)+z/2,PY(y)+z*.56)}g.globalAlpha=1}
  if(flash){const q=(now-flash.t)/650;if(q>=1)flash=null;else{const w=flash.w,X=PX(w.sx),Y=PY(w.sy),W2=PX(w.sx+(w.d?1:w.L))-X,H2=PY(w.sy+(w.d?w.L:1))-Y,lw=Math.max(3,Math.round(z*.09));
   g.globalAlpha=Math.sin(q*Math.PI*3)**2*(1-q);g.fillStyle=THM.hlc;g.fillRect(X,Y,W2,H2);g.strokeStyle=THM.ink;g.lineWidth=lw;g.strokeRect(X+lw/2,Y+lw/2,W2-lw,H2-lw);g.globalAlpha=1;animating=true}}
  if(drawStars(g,now))animating=true;
  if(budget===0)animating=true}
 /* ---------- Fondo especial: un lienzo de WebGL debajo del tablero, que se ve por los pozos ----------
    Se mueve a la mitad de velocidad que el tablero (parece que está más abajo) y no cambia con el zoom. */
-let GLX=null,glS=1,fxT0=performance.now(),fxLast='',fxAt=0,Z0=0;
-function drawFx(now){if(!THM.fx)return;if(GLX===null)GLX=makeGL($('bgl'),true)||false;if(!GLX)return;const c=$('bgl');
- glS=dpr*Math.min(1,Math.sqrt((matchMedia('(pointer:coarse)').matches?6e5:1.1e6)/Math.max(1,bw*bh*dpr*dpr)));const W=Math.max(1,Math.round(bw*glS)),H=Math.max(1,Math.round(bh*glS));if(c.width!==W||c.height!==H){c.width=W;c.height=H;fxLast=''}
- const P=.5,zr=Z0||cam.z,pan=[cam.x*zr*P*glS,-cam.y*zr*P*glS],key=pan[0].toFixed(1)+','+pan[1].toFixed(1);
- // si no se mueve nada y el fondo es quieto no se redibuja; si está animado, va a 30 cuadros por segundo
- if(key===fxLast&&(THM.still||now-fxAt<32))return;fxLast=key;fxAt=now;GLX.draw(THM,(now-fxT0)/1000,pan,glS,1)}
+let GLX=null,glS=1,fxT0=performance.now(),fxAt=0,Z0=0,WL=null;const MASK=document.createElement('canvas');
+function glOn(){if(GLX===null){GLX=makeGL($('bgl'),true)||false;$('bgl').style.display=GLX?'block':'none'}return GLX}
+function drawGL(now){if(!glOn()||!WL)return;const c=$('bgl');
+ glS=dpr*Math.min(1,Math.sqrt((matchMedia('(pointer:coarse)').matches?6e5:1.1e6)/Math.max(1,bw*bh*dpr*dpr)));const W=Math.max(1,Math.round(bw*glS)),H=Math.max(1,Math.round(bh*glS));if(c.width!==W||c.height!==H){c.width=W;c.height=H;WL.up=true}
+ // se redibuja cuando cambia el tablero; si el fondo especial está animado, además 30 veces por segundo
+ if(!WL.up&&!(THM.fx&&!THM.still&&now-fxAt>=32))return;fxAt=now;
+ const P=.5,zr=Z0||cam.z,o=THM.fx?THM:{fx:'flat',c:[THM.fl.map(v=>v/255)]};
+ GLX.draw(o,(now-fxT0)/1000,[cam.x*zr*P*glS,-cam.y*zr*P*glS],glS,1,WL);WL.up=false}
 function loop(now){
  requestAnimationFrame(loop);
  if(tgt){cam.x+=(tgt.x-cam.x)*.16;cam.y+=(tgt.y-cam.y)*.16;if(Math.hypot(tgt.x-cam.x,tgt.y-cam.y)<.003){cam.x=tgt.x;cam.y=tgt.y;tgt=null;saveSoon()}dirty=1}
+ if(homeOn()){const dt=Math.min(50,now-(panAt||now));cam.x+=dt*.0006;cam.y+=dt*.0003;dirty=1}panAt=now;
  if(vel){panBy(vel.x*16,vel.y*16);vel.x*=.92;vel.y*=.92;if(Math.hypot(vel.x,vel.y)<.02)vel=null}
  // si diste toda la vuelta, la palabra elegida pasa a ser la copia más cercana: el globo apunta siempre a la que tenés cerca
  if(sel){const ox=N*Math.round((cam.x-sel.x)/N),oy=N*Math.round((cam.y-sel.y)/N);if(ox||oy){sel.x+=ox;sel.y+=oy;tgt=null;lastKey='';texts()}}
- grow(now);drawFx(now);
- if((dirty||animating)&&bw>0){dirty=0;render(now);placePop(cur())}}
+ grow(now);
+ if((dirty||animating)&&bw>0){dirty=0;render(now);placePop(cur())}
+ drawGL(now)}
 
 /* ---------- Cargar el crucigrama de la semilla ---------- */
+let TOTAL=0;
 function useRows(rows){
+ TOTAL=0;const n=rows.length,at=(x,y)=>rows[(y+n)%n][(x+n)%n];for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(at(x,y)!=='#'){if(at(x-1,y)==='#'&&at(x+1,y)!=='#')TOTAL++;if(at(x,y-1)==='#'&&at(x,y+1)!=='#')TOTAL++}
  N=rows.length;WN=N/K;world.clear();
  for(let cy=0;cy<WN;cy++)for(let cx=0;cx<WN;cx++){const r=[];for(let y=0;y<K;y++)r.push(rows[cy*K+y].slice(cx*K,cx*K+K));world.set(cx+','+cy,{rows:r})}
  solved.forEach(lockWord);sidx=0;dirty=1;$('boot').style.opacity=0}
-async function load(){
- // la semilla sale de la dirección (?semilla=3) o de la que quedó guardada; la primera vez se elige una al azar
- let n=+new URLSearchParams(location.search).get('semilla')||0;
- if(!(n>=1&&n<=WORLDS)){try{n=+localStorage.getItem('cruci-semilla')||0}catch(_){}}
- if(!(n>=1&&n<=WORLDS))n=1+fl(Math.random()*WORLDS);
- SEED=n;try{localStorage.setItem('cruci-semilla',String(n))}catch(_){}
+/* La semilla elige cómo se ve el crucigrama: desde dónde arranca y si está girado (las horizontales pasan a ser verticales).
+   La semilla "1" es el crucigrama tal cual. Las letras, palabras resueltas y la vista se guardan por semilla. */
+const hashS=t=>{let h=2166136261;for(const ch of t)h=Math.imul(h^ch.codePointAt(0),16777619);return h>>>0};
+function shapeRows(rows,seed){if(seed==='1')return rows;const h=hashS(seed),n=rows.length;let r=rows;
+ if(h&1)r=r[0].split('').map((_,x)=>r.map(row=>row[x]).join(''));
+ const ox=(h>>>1)%n,oy=(h>>>11)%n;return r.slice(oy).concat(r.slice(0,oy)).map(row=>row.slice(ox)+row.slice(0,ox))}
+const WORLD=fetch('worlds/01.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>t.trim().split('\n'));let loadTok=0;
+function reset(){A.clear();solved.clear();locked.clear();pend=[];flying.length=0;fxs.length=0;grown.clear();tiles.clear();chg.clear();world.clear();
+ sel=null;flash=null;tgt=null;vel=null;undoS.length=0;redoS.length=0;sidx=0;cam.x=cam.y=6.5;focus={x:6,y:6};texts();dirty=1}
+async function load(seed){const tok=++loadTok;if(saveT)saveNow();reset();SEED=seed;
  const L=stored('cruci-letras'),R=stored('cruci-resueltas'),V=stored('cruci-vista'),Pn=stored('cruci-pendientes');
  if(Array.isArray(Pn)){const now=performance.now()+600;pend=Pn.map((c,i)=>({c:+c,t:now+i*90}))}
  if(L)for(const c in L)A.set(+c,L[c]);if(R)R.forEach(i=>solved.add(i));if(V&&isFinite(V.x)&&isFinite(V.y)){cam.x=V.x;cam.y=V.y;focus={x:fl(cam.x),y:fl(cam.y)}}
- try{const t=await (await fetch(`worlds/${String(n).padStart(2,'0')}.txt`)).text();useRows(t.trim().split('\n'))}
+ try{const rows=await WORLD;if(tok===loadTok)useRows(shapeRows(rows,seed))}
  catch(_){$('boot').textContent='No se pudo cargar el crucigrama. Recargá la página.'}}
+/* ---------- Pantalla de inicio ----------
+   Atrás se ve el crucigrama de la semilla escrita, moviéndose despacio. Jugar lo frena y elige la casilla del centro. */
+const seedIn=$('seed'),randSeed=()=>String(10000+fl(Math.random()*90000));
+const seedOf=()=>seedIn.value.trim().slice(0,24)||'1';
+let seedT=0,panAt=0;
+seedIn.addEventListener('input',()=>{markSave();clearTimeout(seedT);seedT=setTimeout(()=>{if(seedOf()!==SEED)load(seedOf())},450)});
+seedIn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();play()}});
+$('dice').addEventListener('click',()=>{sfx('dice');seedIn.value=randSeed();markSave();const d=$('dice');d.classList.remove('roll');void d.offsetWidth;d.classList.add('roll');load(seedOf())});
+$('play').addEventListener('click',play);
+function play(){if(seedOf()!==SEED)load(seedOf());try{localStorage.setItem('cruci-semilla',SEED)}catch(_){}
+ hideM(home);sfx('play');$('menu').hidden=false;vel=null;tgt=null;saveSoon();
+ // la casilla del centro de la pantalla (o la blanca más cercana) queda elegida para arrancar
+ const cx=fl(cam.x),cy=fl(cam.y);for(let i=0;i<Math.min(SPIRAL.length,900);i++){const [dx,dy]=SPIRAL[i];if(ready(cx+dx,cy+dy)&&setSel(cx+dx,cy+dy,0))break}
+ try{ki.focus({preventScroll:true})}catch(_){}}
+// semillas guardadas, de la que tiene más palabras resueltas a la que menos (las 6 primeras)
+const TRASH='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10.5 11v5.5M13.5 11v5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const fmtN=n=>n.toLocaleString('es-AR');
+function listSaves(){const all=Object.entries(games()).sort((a,b)=>b[1]-a[1]),ul=$('saves');ul.innerHTML='';
+ for(const [sd,n] of all){const li=document.createElement('li'),b=document.createElement('button'),a=document.createElement('span'),c=document.createElement('span'),x=document.createElement('button');
+  b.type='button';b.className='pick';a.className='sd';a.textContent=sd;c.className='tot';c.textContent=fmtN(n);
+  b.setAttribute('aria-label',`Semilla ${sd}: ${n} ${n===1?'palabra resuelta':'palabras resueltas'}`);b.append(a,c);li.dataset.sd=sd;
+  b.onclick=()=>{sfx('pick');seedIn.value=sd;if(sd!==SEED)load(sd);markSave()};// si ya es la que está abierta, no se rearma nada
+  b.addEventListener('keydown',e=>{if(e.key==='Delete'){e.preventDefault();dropSave(sd,li)}});
+  // borrar: mantener apretado el tachito 0,8 s
+  x.type='button';x.className='del';x.innerHTML=TRASH;x.setAttribute('aria-label',`Borrar ${sd} (mantené apretado)`);
+  let ht=0;const go=()=>{x.classList.add('hold');clearTimeout(ht);ht=setTimeout(()=>{x.classList.remove('hold');dropSave(sd,li)},800)},stop=()=>{clearTimeout(ht);x.classList.remove('hold')};
+  x.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();go()});
+  for(const ev of ['pointerup','pointerleave','pointercancel'])x.addEventListener(ev,stop);
+  x.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')){e.preventDefault();if(!e.repeat)go()}});
+  x.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' ')stop()});
+  x.addEventListener('contextmenu',e=>e.preventDefault());
+  li.append(b,x);ul.append(li)}
+ markSave()}
+// la semilla escrita queda marcada en la lista; sin partidas no se muestra nada
+function markSave(){const ul=$('saves');$('best').hidden=!ul.children.length;for(const li of ul.children)li.classList.toggle('on',li.dataset.sd===seedOf())}
+// borra todo lo guardado de una semilla; si es la que está abierta, vuelve a empezar de cero
+function dropSave(sd,li){sfx('del');try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}
+ for(const k of ['cruci-letras','cruci-resueltas','cruci-vista','cruci-pendientes'])try{localStorage.removeItem(k+'-'+VER+'-'+sd)}catch(_){}
+ if(sd===SEED){clearTimeout(saveT);saveT=0;load(SEED)}
+ const nx=li.nextElementSibling||li.previousElementSibling;li.style.height=li.offsetHeight+'px';void li.offsetHeight;li.classList.add('gone');
+ setTimeout(()=>{li.remove();markSave();const f=nx&&nx.querySelector('button');if(f&&document.activeElement===document.body)f.focus({preventScroll:true})},reduce?0:270)}
+function openHome(){$('menu').hidden=true;listSaves();seedIn.value=new URLSearchParams(location.search).get('semilla')||randSeed();load(seedOf());showM(home);$('play').focus({preventScroll:true})}
+
+// volver al menú: guarda, suelta la palabra elegida y vuelve a mostrar el inicio con la misma semilla
+function backHome(){if(homeOn())return;sfx('open');saveNow();sel=null;flash=null;tgt=null;vel=null;texts();dirty=1;
+ try{ki.blur()}catch(_){}listSaves();seedIn.value=SEED;$('menu').hidden=true;showM(home);$('play').focus({preventScroll:true})}
+{const m=$('menu');m.addEventListener('pointerdown',e=>e.preventDefault());m.addEventListener('click',backHome)}
 
 /* ---------- Entrada ---------- */
 const pts=new Map();let drag=null,pinch=null,lastTap=-1e9;
@@ -592,7 +824,7 @@ cv.addEventListener('pointermove',e=>{
 const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(pts.size<2)pinch=null;
  if(pts.size===0&&drag){cv.classList.remove('drag');
   if(!drag.moved&&e.type==='pointerup'){const [x,y]=toW(drag.sx,drag.sy),cx=fl(x),cy=fl(y);
-   if(sel&&cx===sel.x&&cy===sel.y)toggleDir();else setSel(cx,cy,sel?sel.d:0);
+   if(sel&&cx===sel.x&&cy===sel.y)toggleDir();else if(setSel(cx,cy,sel?sel.d:0)){sfx('tap');tabTrail.length=0}
    // en el celu, tocar una casilla abre el teclado
    if(sel){lastTap=performance.now();try{ki.focus({preventScroll:true})}catch(_){}}}
   else if(drag.moved&&performance.now()-drag.t<60&&Math.hypot(drag.vx,drag.vy)>.15)vel={x:drag.vx,y:drag.vy};
@@ -601,9 +833,10 @@ const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(pts.size
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();const d=cl(e.deltaMode?e.deltaY*16:e.deltaY,-60,60);zoomAt(e.offsetX,e.offsetY,Math.exp(-d*(e.ctrlKey?.005:.0011)))},{passive:false});
 addEventListener('keydown',e=>{
- if((e.ctrlKey||e.metaKey)&&!e.altKey&&shop.hidden){const q=e.key.toLowerCase();
+ if(homeOn())return;
+ if((e.ctrlKey||e.metaKey)&&!e.altKey&&!shopOn()){const q=e.key.toLowerCase();
   if(q==='z'){e.preventDefault();e.shiftKey?redo():undo();return}if(q==='y'){e.preventDefault();redo();return}}
- if(e.ctrlKey||e.metaKey||e.altKey||!shop.hidden)return;const k=e.key,inp=document.activeElement===ki;if(document.activeElement&&document.activeElement.tagName==='BUTTON'&&(k==='Enter'||k===' '))return;
+ if(e.ctrlKey||e.metaKey||e.altKey||shopOn())return;const k=e.key,inp=document.activeElement===ki;if(document.activeElement&&document.activeElement.tagName==='BUTTON'&&(k==='Enter'||k===' '))return;
  if(/^[a-zñA-ZÑáéíóúüÁÉÍÓÚÜ]$/.test(k)){if(!inp){type(norm(k.toUpperCase()));e.preventDefault()}return}
  if(k==='ArrowLeft'){move(-1,0);e.preventDefault()}else if(k==='ArrowRight'){move(1,0);e.preventDefault()}
  else if(k==='ArrowUp'){move(0,-1);e.preventDefault()}else if(k==='ArrowDown'){move(0,1);e.preventDefault()}
@@ -611,6 +844,8 @@ addEventListener('keydown',e=>{
  else if(k==='Backspace'||k==='Delete'){if(!inp){back();e.preventDefault()}}
  else if(k==='Enter'||k===' '){toggleDir();e.preventDefault()}
  else if(k==='+'||k==='='){zoomAt(bw/2,bh/2,1.2)}else if(k==='-'){zoomAt(bw/2,bh/2,1/1.2)}});
+// el cursor del campo oculto va siempre al final, así la primera tecla de borrar ya borra
+ki.addEventListener('focus',()=>{if(ki.value!==' ')ki.value=' ';try{ki.setSelectionRange(1,1)}catch(_){}});
 ki.addEventListener('input',e=>{
  if(e.inputType&&e.inputType.startsWith('history')){}
  else if(e.inputType&&e.inputType.startsWith('delete'))back();
@@ -633,7 +868,7 @@ resize();cam.z=Math.round(Math.max(24,Math.min(42,Math.min(bw,bh)/15)));
 // se puede acercar un poco y alejar un poco, no más
 ZMIN=Math.round(cam.z*.65);ZMAX=Math.round(cam.z*1.25);Z0=cam.z;
 apply('bg',wear.bg);apply('skin',wear.skin);
-load();
+openHome();
 requestAnimationFrame(loop);
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window&&!/claude|anthropic/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
