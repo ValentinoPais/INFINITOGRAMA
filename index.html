@@ -13,10 +13,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Outfit:wght@400;500;600&display=swap">
+<link rel="preload" href="fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* las dos tipografías viajan con el juego (carpeta fonts/): no hace falta conexión con ningún otro sitio */
+@font-face{font-family:Fredoka;src:url(fonts/fredoka.woff2) format('woff2');font-weight:300 700;font-display:swap}
+@font-face{font-family:Outfit;src:url(fonts/outfit.woff2) format('woff2');font-weight:100 900;font-display:swap}
 :root{color-scheme:light;--paper:#fff;--ink:#1a1a1a;--len:#777}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;background:var(--floor,#0c0c0c);color:#111;font:16px/1.45 Outfit,system-ui,sans-serif}
@@ -37,13 +39,30 @@ button{touch-action:manipulation}
 #ptxt .sk{display:inline-block;flex:none;width:9.5em;height:.95em;border-radius:3px;background:linear-gradient(100deg,color-mix(in srgb,var(--ink) 12%,var(--paper)) 30%,var(--paper) 50%,color-mix(in srgb,var(--ink) 12%,var(--paper)) 70%) 0 0/250% 100%;animation:sk 1.1s linear infinite}
 @keyframes sk{from{background-position:100% 0}to{background-position:-150% 0}}
 #boot{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;font:500 15px Outfit,sans-serif;color:#8a8a8a;pointer-events:none;transition:opacity .3s}
-#stars{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;gap:7px;height:42px;padding:0 15px 0 10px;border:2.5px solid #1a1a1a;border-radius:21px;background:var(--paper);color:var(--ink);font:600 19px Fredoka,Outfit,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;box-shadow:0 3px 0 #1a1a1a;transform:rotate(-2deg)}
-body.tienda #stars{z-index:11}
+/* abajo a la derecha: comprar una letra y el contador de estrellas */
+#dock{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;gap:10px;pointer-events:none}
+#dock>*{pointer-events:auto}
+/* en el celu, con el teclado abierto, los botones de abajo quedan justo arriba del teclado (también en iPhone) */
+.vv #dock,.vv #undo{bottom:auto;top:calc(var(--vvt,0px) + var(--vvh,100vh) - 58px - env(safe-area-inset-bottom))}
+#stars{position:relative;display:flex;align-items:center;gap:7px;height:42px;padding:0 15px 0 10px;border:2.5px solid #1a1a1a;border-radius:21px;background:var(--paper);color:var(--ink);font:600 19px Fredoka,Outfit,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;box-shadow:0 3px 0 #1a1a1a;transform:rotate(-2deg)}
+body.tienda #dock{z-index:11}
 #stars:hover{background:color-mix(in srgb,var(--ink) 6%,var(--paper))}#stars:focus-visible{outline:2px solid #fff;outline-offset:3px}
 #stars svg{width:23px;height:23px;flex:none;display:block}
 /* deshacer en el celu (en la compu está Ctrl+Z) */
 #undo{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;width:46px;height:42px;display:none;align-items:center;justify-content:center;padding:0;border:2.5px solid #1a1a1a;border-radius:21px;background:var(--paper);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 #1a1a1a;transform:rotate(2deg)}
 #undo svg,#menu svg{width:22px;height:22px}
+/* comprar la letra de la casilla elegida: hay que mantenerlo apretado y se va llenando de color */
+#hint{--p:0;position:relative;display:flex;align-items:center;gap:5px;height:42px;padding:0 12px 0 9px;border:2.5px solid #1a1a1a;border-radius:21px;background:linear-gradient(90deg,var(--fill,#ffc53d) calc(var(--p)*100%),var(--paper) calc(var(--p)*100%));color:var(--ink);font:600 19px Fredoka,Outfit,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;box-shadow:0 3px 0 #1a1a1a;transform:rotate(2deg);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+#hint[hidden]{display:none}#hint>svg{width:23px;height:23px;flex:none;display:block}#hico{display:flex}#hico svg{width:19px;height:19px;display:block}
+#hint.hold{transform:rotate(2deg) scale(.95)}#hint.poor>*{opacity:.45}
+/* avisos cortos (por ejemplo «mantené apretado»): entran desde abajo y se van solos.
+   En pantallas angostas o con el teclado del celu abierto entran desde arriba: abajo taparían el contador y el botón de comprar letra */
+#toast{position:fixed;z-index:30;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));max-width:min(420px,calc(100vw - 150px));padding:10px 16px;border:2.5px solid #fffaf0;border-radius:16px;background:#1a1a1a;color:#fffaf0;font:600 15px/1.3 Fredoka,Outfit,sans-serif;text-align:center;pointer-events:none;box-shadow:0 4px 0 rgba(0,0,0,.35);transform:translate(-50%,calc(100% + 60px));transition:transform .32s cubic-bezier(.2,.9,.3,1.25)}
+@media (max-width:640px){#toast{bottom:auto;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,calc(-100% - 60px))}}
+.kb #toast{bottom:auto;top:calc(var(--vvt,0px) + 14px + env(safe-area-inset-top));transform:translate(-50%,calc(-100% - 60px))}
+.kb #toast.on,#toast.on{transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+#hint.shake{animation:nope .35s,nof .35s}#hint:focus-visible{outline:2px solid #fff;outline-offset:3px}
 #menu{position:fixed;left:calc(14px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));z-index:5;width:46px;height:42px;display:flex;align-items:center;justify-content:center;padding:0;border:2.5px solid #1a1a1a;border-radius:21px;background:var(--paper);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 #1a1a1a;transform:rotate(-2deg)}
 #menu[hidden]{display:none}#menu:active{transform:rotate(-2deg) translateY(2px);box-shadow:0 1px 0 #1a1a1a}
 @media (pointer:coarse){#undo:not([hidden]){display:flex}}
@@ -81,26 +100,35 @@ body.tienda #stars{z-index:11}
 #saves .del svg{width:16px;height:16px}#saves li.on .del{box-shadow:0 0 0 2px #fffaf0}
 #saves .del::before{content:'';position:absolute;inset:0;z-index:-1;background:#d4202c;transform:scaleX(0);transform-origin:left;transition:transform .15s ease}
 #saves .del.hold::before{transform:scaleX(1);transition:transform .8s linear}@keyframes roll{to{transform:rotate(360deg)}}
-/* los modales entran y salen con un saltito */
-#shop,#home{transition:opacity .24s ease}
-#shop:not(.show),#home:not(.show){opacity:0;pointer-events:none}
-#shopC,#homeC{transition:transform .34s cubic-bezier(.2,1.3,.4,1),opacity .24s ease}
-#shop:not(.show)>#shopC,#home:not(.show)>#homeC{transform:translateY(26px) scale(.92);opacity:0}
-@media (prefers-reduced-motion:reduce){#shop,#home,#shopC,#homeC{transition:none}}
+/* los modales caen desde arriba al abrirse y se van cayendo al cerrarse (los mueve el código); el fondo oscuro aparece y se va de a poco.
+   Se pueden agarrar y revolear para cerrarlos; adentro de una lista que no entra entera (.scr.can) el dedo la desplaza */
+#shop,#home{transition:background-color .3s ease}
+#shop:not(.show),#home:not(.show){background-color:rgba(0,0,0,0);pointer-events:none}
+#shopC,#homeC{will-change:transform;cursor:grab;-webkit-user-select:none;user-select:none}
+#shopC.grab,#homeC.grab,#shopC.grab *,#homeC.grab *{cursor:grabbing}
+#shopC,#homeC,.scr{touch-action:none}.scr.can{touch-action:pan-y}
+#seed{-webkit-user-select:text;user-select:text;cursor:text}
 #shopC{width:min(700px,100%);max-height:100%;display:flex;flex-direction:column;padding:0 5px 5px;background:#1a1a1a;border-radius:24px;box-shadow:5px 7px 0 rgba(0,0,0,.55)}
 #shopH{display:flex;align-items:center;gap:12px;padding:11px 8px 11px 15px}
 #shopH h2{flex:1;margin:0;color:#fffaf0;font:700 27px/1.2 Fredoka,Outfit,sans-serif}
 #shopX{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:none;color:#fffaf0;cursor:pointer}#shopX svg{width:26px;height:26px}#shopX:hover{background:rgba(255,255,255,.12)}
 #shopB{display:flex;flex-direction:column;min-height:0;background:#fffaf0;color:#1a1a1a;border-radius:19px;overflow:hidden}
 /* vista previa hundida: borde negro y sombra hacia adentro, del ancho de las filas de abajo */
-#prevW{position:relative;flex:none;height:140px;margin:18px 20px 20px;border:3px solid #1a1a1a;border-radius:16px;overflow:hidden;background:#000}
+#prevW{position:relative;flex:none;height:140px;margin:18px 20px 16px;border:3px solid #1a1a1a;border-radius:16px;overflow:hidden;background:#000}
 #prevW::after{content:"";position:absolute;inset:0;border-radius:13px;pointer-events:none;box-shadow:inset 0 7px 0 rgba(0,0,0,.42),inset 0 0 16px rgba(0,0,0,.45)}
 #prev{display:block;width:100%;height:100%}
-#shopS{overflow:auto;padding:4px 20px 6px;overscroll-behavior:contain}
-#shopS hr{height:0;margin:14px 0 22px;border:0;border-top:3px dotted rgba(26,26,26,.4)}
-#cols{padding-bottom:16px}
-.pal{display:grid;grid-template-columns:repeat(5,1fr);justify-items:center;gap:16px 10px;padding:0 0 6px}
-.sw,.ic{position:relative;width:min(100%,70px);aspect-ratio:1;padding:0;border:3px solid #1a1a1a;border-radius:50%;box-shadow:0 4px 0 #1a1a1a;cursor:pointer;display:flex;align-items:center;justify-content:center;background-size:cover;background-position:center;transition:transform .12s,box-shadow .12s}
+#shopS{display:grid;overflow:auto;padding:4px 20px 6px;overscroll-behavior:contain}
+/* las dos pestañas ocupan el mismo lugar (la que no se ve queda invisible): así la tienda no cambia de alto al pasar de una a otra */
+#shopS>div{grid-area:1/1;min-width:0}#shopS>div[hidden]{display:block;visibility:hidden}#pIc,#pBg{align-self:center}
+/* pestañas: colores (con los fondos especiales) e íconos */
+#tabs{flex:none;display:flex;gap:10px;margin:0 20px 12px}
+#tabs button{flex:1;height:44px;padding:0;border:3px solid #1a1a1a;border-radius:14px;background:#fff;color:#1a1a1a;font:700 18px Fredoka,Outfit,sans-serif;cursor:pointer;box-shadow:0 4px 0 #1a1a1a;transition:transform .12s,box-shadow .12s}
+#tabs button[aria-selected=true]{background:#1a1a1a;color:#fffaf0;transform:translateY(4px);box-shadow:none}
+#icos{padding-bottom:16px}
+/* los fondos especiales siguen a los colores como una fila más, sin línea en el medio */
+#fxs{margin-top:12px;padding-bottom:16px}
+.pal{--sz:70px;display:grid;grid-template-columns:repeat(5,minmax(0,var(--sz)));justify-content:center;justify-items:center;gap:18px clamp(9px,3vw,46px);padding:0 0 6px}
+.sw,.ic{position:relative;width:min(100%,var(--sz));aspect-ratio:1;padding:0;border:3px solid #1a1a1a;border-radius:50%;box-shadow:0 4px 0 #1a1a1a;cursor:pointer;display:flex;align-items:center;justify-content:center;background-size:cover;background-position:center;transition:transform .12s,box-shadow .12s}
 .sw:hover,.ic:hover{transform:translateY(-2px);box-shadow:0 6px 0 #1a1a1a}
 .sw:active,.ic:active{transform:translateY(3px);box-shadow:0 1px 0 #1a1a1a}
 /* el elegido queda hundido (sin sombra), así el anillo lo rodea parejo y no se pega a la sombra de abajo */
@@ -125,9 +153,10 @@ body.tienda #stars{z-index:11}
 #shop button:focus-visible{outline:3px dashed #1a1a1a;outline-offset:3px}
 #shopX:focus-visible{outline-color:#fffaf0!important}
 #shop .on:focus-visible{outline-style:solid}
-@media (max-height:900px){.sw,.ic{width:min(100%,58px)}#prevW{height:100px}#shopS hr{margin:12px 0 18px}}
-@media (max-height:820px){.sw,.ic{width:min(100%,52px)}#shopH{padding-top:8px;padding-bottom:8px}#prevW{height:90px;margin:12px 20px 12px}.pal{gap:9px 10px;padding-bottom:6px}#shopS hr{margin:2px 0 11px}#shopF{padding-top:6px}}
-@media (max-width:420px){#shop{padding:10px 10px calc(68px + env(safe-area-inset-bottom))}#prevW{margin-left:14px;margin-right:14px}#shopS{padding:4px 14px 6px}#shopF{padding:8px 14px 14px}.pal{gap:12px 9px}}
+@media (max-height:900px){.pal{--sz:66px}#prevW{height:110px}}
+@media (max-height:820px){.pal{--sz:62px}#shopH{padding-top:8px;padding-bottom:8px}#prevW{height:96px;margin:12px 20px 12px}.pal{row-gap:14px}#fxs{margin-top:8px}#shopF{padding-top:6px}}
+@media (max-height:680px){.pal{--sz:52px;row-gap:10px}#prevW{height:84px}#fxs{margin-top:4px}}
+@media (max-width:420px){#shop{padding:10px 10px calc(68px + env(safe-area-inset-bottom))}#prevW,#tabs{margin-left:14px;margin-right:14px}#shopS{padding:4px 14px 6px}#shopF{padding:8px 14px 14px}.pal{row-gap:14px}#fxs{margin-top:8px}}
 </style>
 </head>
 <body>
@@ -142,13 +171,14 @@ body.tienda #stars{z-index:11}
 </main>
 <button type="button" id="menu" hidden aria-label="Volver al menú principal" title="Menú principal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4.5 20 11M6.5 9.5V19h11V9.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <button type="button" id="undo" hidden aria-label="Deshacer la última letra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4.5 9.5 9 14M5 9.5h9.5a5 5 0 0 1 0 10H11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-<button type="button" id="stars" aria-haspopup="dialog" aria-controls="shop"><span id="sicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.00 2.60 L15.64 7.98 L21.89 9.79 L17.90 14.92 L18.11 21.41 L12.00 19.20 L5.89 21.41 L6.10 14.92 L2.11 9.79 L8.36 7.98Z" fill="#ffc53d" stroke="#1a1a1a" stroke-width="2.2" stroke-linejoin="round" paint-order="stroke"/></svg></span><span id="scount" aria-live="polite">0</span></button>
+<div id="dock"><button type="button" id="hint" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="3.4" width="17.2" height="17.2" rx="4.2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M8.3 16.6 12 7.4l3.7 9.2M9.7 13.4h4.6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="hcost">5</span><span id="hico" aria-hidden="true"></span></button>
+<button type="button" id="stars" aria-haspopup="dialog" aria-controls="shop"><span id="sicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.00 2.60 L15.64 7.98 L21.89 9.79 L17.90 14.92 L18.11 21.41 L12.00 19.20 L5.89 21.41 L6.10 14.92 L2.11 9.79 L8.36 7.98Z" fill="#ffc53d" stroke="#1a1a1a" stroke-width="2.2" stroke-linejoin="round" paint-order="stroke"/></svg></span><span id="scount" aria-live="polite">0</span></button></div>
 <div id="home" hidden role="dialog" aria-modal="true" aria-labelledby="homeT">
 <div id="homeC">
 <h2 id="homeT">INFINITOGRAMA</h2>
 <button type="button" id="play">Jugar</button>
 <div id="seedW"><label for="seed" id="seedL">Semilla</label><input id="seed" type="text" maxlength="24" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button type="button" id="dice" aria-label="Otra semilla al azar" title="Otra al azar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="8.5" cy="8.5" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.7" fill="currentColor"/></svg></button></div>
-<section id="best" aria-label="Mejores partidas"><div id="bestH" aria-hidden="true"><span>Semilla</span><span>Palabras</span></div><ol id="saves"></ol></section>
+<section id="best" aria-label="Mejores partidas"><div id="bestH" aria-hidden="true"><span>Semilla</span><span>Palabras</span></div><ol id="saves" class="scr"></ol></section>
 </div>
 </div>
 <div id="shop" hidden role="dialog" aria-modal="true" aria-labelledby="shopT">
@@ -156,11 +186,10 @@ body.tienda #stars{z-index:11}
 <div id="shopH"><h2 id="shopT">Tienda</h2><button type="button" id="shopX" aria-label="Cerrar la tienda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="5.2" stroke-linecap="round"/></svg></button></div>
 <div id="shopB">
 <div id="prevW"><canvas id="prev" aria-label="Vista previa de cómo queda"></canvas></div>
-<div id="shopS">
-<div class="pal" id="cols" role="group" aria-label="Colores"></div>
-<div class="pal" id="fxs" role="group" aria-label="Fondos especiales"></div>
-<hr>
-<div class="pal" id="icos" role="group" aria-label="Íconos"></div>
+<div id="tabs" role="tablist" aria-label="Qué querés cambiar"><button type="button" role="tab" id="tBg" aria-controls="pBg" aria-selected="true">Colores</button><button type="button" role="tab" id="tIc" aria-controls="pIc" aria-selected="false" tabindex="-1">Íconos</button></div>
+<div id="shopS" class="scr">
+<div id="pBg" role="tabpanel" aria-labelledby="tBg"><div class="pal" id="cols" role="group" aria-label="Colores"></div><div class="pal" id="fxs" role="group" aria-label="Fondos especiales"></div></div>
+<div id="pIc" role="tabpanel" aria-labelledby="tIc" hidden><div class="pal" id="icos" role="group" aria-label="Íconos"></div></div>
 </div>
 <div id="shopF"><button type="button" id="shopOk">Listo</button></div>
 </div>
@@ -172,11 +201,21 @@ const $=i=>document.getElementById(i);
 /* ---------- Sonidos ----------
    Todos se arman en el momento con osciladores y ruido (no hay archivos). Cada vez suenan un poquito más agudos o más graves.
    El audio arranca recién con el primer toque o tecla: antes el navegador no deja sonar nada. */
-let AUD=null,AOUT=null,ANZ=null;
-function audOn(){try{if(!AUD){AUD=new (window.AudioContext||window.webkitAudioContext)();AOUT=AUD.createGain();AOUT.gain.value=.7;AOUT.connect(AUD.destination);
- ANZ=AUD.createBuffer(1,AUD.sampleRate,AUD.sampleRate);const d=ANZ.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
- if(AUD.state==='suspended')AUD.resume()}catch(_){}}
-for(const ev of ['pointerdown','keydown','touchend'])addEventListener(ev,audOn,{capture:true,passive:true});
+let AUD=null,AOUT=null,ANZ=null,audStale=false;
+// En iOS, al salir de la página (cambiar de app, cerrar la pestaña y volver) el audio queda "interrumpido"
+// y a veces no vuelve aunque se lo reanude. Por eso, al volver, en el primer toque se arma uno nuevo.
+addEventListener('pagehide',()=>{audStale=true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)audStale=true});
+function audOn(){try{
+ if(AUD&&(audStale||AUD.state==='closed')){try{AUD.close()}catch(_){}AUD=null}
+ audStale=false;
+ if(!AUD){AUD=new (window.AudioContext||window.webkitAudioContext)();AOUT=AUD.createGain();AOUT.gain.value=.7;AOUT.connect(AUD.destination);
+  ANZ=AUD.createBuffer(1,AUD.sampleRate,AUD.sampleRate);const d=ANZ.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ if(AUD.state!=='running'){const r=AUD.resume();r&&r.catch&&r.catch(()=>{});
+  // iOS a veces necesita que suene algo dentro del mismo toque para despertar: un instante en silencio
+  const b=AUD.createBuffer(1,1,22050),src=AUD.createBufferSource();src.buffer=b;src.connect(AUD.destination);src.start(0)}
+}catch(_){}}
+for(const ev of ['pointerdown','touchend','click','keydown'])addEventListener(ev,audOn,{capture:true,passive:true});
 // nota: frecuencia, cuándo empieza, cuánto dura; o = onda, volumen, glissando hasta "to", ataque
 function aN(f,t,d,o={}){const T=AUD.currentTime+t,os=AUD.createOscillator(),g=AUD.createGain();os.type=o.w||'sine';os.frequency.setValueAtTime(f,T);
  if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,T+(o.gl||d));const v=o.v||.3;g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(v,T+(o.a||.004));g.gain.exponentialRampToValueAtTime(.0001,T+d);
@@ -204,7 +243,9 @@ const SND={
  buy(){const r=aVar(2);aWood(2000*r,0,.3);aBell(2637*r,.05,.12);aBell(3136*r,.12,.1)},
  nope(){const r=aVar(2);aN(440*r,0,.12,{w:'triangle',v:.22});aN(330*r,.14,.18,{w:'triangle',v:.22})},
  play(){const r=aVar(2);[262,330,392,523].forEach((f,i)=>aN(f*r,i*.02,1,{w:'triangle',v:.09}))},
- dice(){for(let i=0;i<4;i++)aBub(300+Math.random()*400,i*.06,.15)}};
+ dice(){for(let i=0;i<4;i++)aBub(300+Math.random()*400,i*.06,.15)},
+ hint(){const r=aVar(2);aBell(1568*r,0,.11);aBell(2093*r,.07,.09)}};
+// window.__snd solo existe en las pruebas automáticas: ahí se anota qué sonido se pidió
 function sfx(k,a){if(!AUD||AUD.state!=='running'||document.hidden)return;window.__snd&&__snd.push(k);try{SND[k](a)}catch(_){}}
 // las estrellitas que salen o llegan seguidas van subiendo de tono
 const combo={};function aStep(k){const now=performance.now(),c=combo[k]||(combo[k]={n:0,t:0});c.n=now-c.t<450?c.n+1:0;c.t=now;return c.n}
@@ -214,9 +255,9 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Ajustes ----------
    El crucigrama es un cuadrado de N×N casillas cuyos bordes se conectan (al llegar al final vuelve a empezar),
-   partido en tandas de K×K. Los crucigramas ya armados están en worlds/ y sus pistas en clues.json; la semilla
-   elige cuál y queda guardada en el navegador, así siempre es el mismo. */
-const MINL=4;let K=13,WN=8,N=K*WN,SEED='';
+   partido en tandas de K×K. El crucigrama ya armado está en worlds/01.txt y sus pistas en clues.json; la semilla
+   elige desde dónde se arranca y si está girado (ver shapeRows). */
+const MINL=4,K=13;let WN=8,N=K*WN,SEED='';
 
 /* ---------- Mundo: tandas con sus letras ('#' es negra) ---------- */
 const world=new Map();
@@ -247,8 +288,8 @@ function showWord(k){const z=cam.z,[px,py]=toS(k.sx,k.sy),w=(k.o.d?1:k.o.L)*z,h=
  if(px<m)dx=m-px;else if(px+w>bw-m)dx=bw-m-(px+w);if(py<top)dy=top-py;else if(py+h>bh-m-50)dy=bh-m-50-(py+h);if(dx||dy)tgt={x:cam.x-dx/z,y:cam.y-dy/z}}
 
 /* ---------- Edición ---------- */
-/* las palabras ya resueltas quedan fijas: no se eligen ni se borran sus letras */
-const locked=new Set();
+/* las palabras ya resueltas quedan fijas: no se eligen ni se borran sus letras. Las letras compradas también quedan fijas */
+const locked=new Set(),bought=new Set();
 const isSolved=w=>solved.has(cell(w.sx,w.sy)*2+w.d);
 function lockWord(id){const c0=fl(id/2),w=wordAt(c0%N,fl(c0/N),id%2);if(w)for(const [a,b] of wordCells(w))locked.add(cell(a,b))}
 const isOpen=(x,y,d)=>{const w=wordAt(x,y,d);return !!w&&!isSolved(w)};
@@ -296,13 +337,21 @@ function back(){const k=cur();if(!k)return;sfx('del');const c=cell(sel.x,sel.y);
  saveSoon();dirty=1}
 /* lo jugado se guarda en el navegador, aparte para cada semilla: letras, palabras resueltas y dónde estabas */
 // versión del crucigrama guardado: cambia cuando cambia el mundo, así no se mezclan letras viejas con casillas nuevas
-const VER='v3';
+const VER='v4';
 let saveT=0;const store=(k,v)=>{try{localStorage.setItem(k+'-'+VER+'-'+SEED,JSON.stringify(v))}catch(_){}},stored=k=>{try{return JSON.parse(localStorage.getItem(k+'-'+VER+'-'+SEED)||'null')}catch(_){return null}};
-// cuántas palabras resolviste en cada semilla (para mostrarlas en el inicio)
-const games=()=>{const g={},pre='cruci-resueltas-'+VER+'-';try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(pre)){const a=JSON.parse(localStorage.getItem(k)||'[]');if(Array.isArray(a)&&a.length)g[k.slice(pre.length)]=a.length}}}catch(_){}return g};
+const KEYS=['cruci-letras','cruci-resueltas','cruci-compradas','cruci-vista','cruci-pendientes'];
+// el crucigrama se rehízo (v4): lo guardado de los anteriores ya no coincide con las casillas y se borra. Estrellas y compras quedan
+try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(/^cruci-(letras|resueltas|compradas|vista|pendientes)-v[0-3]-/.test(k))localStorage.removeItem(k)}}catch(_){};
+// partidas guardadas, para mostrarlas en el inicio: cuántas palabras resolviste en cada semilla (las que solo tienen letras sueltas figuran con 0)
+const games=()=>{const g={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i)||'';
+ for(const [pre,words] of [['cruci-resueltas-'+VER+'-',1],['cruci-letras-'+VER+'-',0]]){if(!k.startsWith(pre))continue;const v=JSON.parse(localStorage.getItem(k)||'null'),sd=k.slice(pre.length);
+  if(words){if(Array.isArray(v)&&v.length)g[sd]=v.length}else if(v&&Object.keys(v).length&&!(sd in g))g[sd]=0}}}catch(_){}return g};
 function saveSoon(){clearTimeout(saveT);saveT=setTimeout(saveNow,400)}
-// guarda ya mismo (antes de cambiar de semilla o volver al menú, para no perder lo último)
-function saveNow(){clearTimeout(saveT);saveT=0;if(!SEED)return;{store('cruci-letras',Object.fromEntries(A));store('cruci-resueltas',[...solved]);store('cruci-vista',{x:+cam.x.toFixed(2),y:+cam.y.toFixed(2)});store('cruci-pendientes',pend.map(p=>p.c));}}
+// guarda ya mismo (antes de cambiar de semilla, volver al menú o salir de la página, para no perder lo último).
+// Una semilla que no se tocó no guarda nada: así no queda basura por cada semilla que solo se miró.
+function saveNow(){clearTimeout(saveT);saveT=0;if(!SEED)return;
+ if(!A.size&&!solved.size&&!pend.length){for(const k of KEYS)try{localStorage.removeItem(k+'-'+VER+'-'+SEED)}catch(_){}return}
+ store('cruci-letras',Object.fromEntries(A));store('cruci-resueltas',[...solved]);store('cruci-compradas',[...bought]);store('cruci-vista',{x:+cam.x.toFixed(2),y:+cam.y.toFixed(2)});store('cruci-pendientes',pend.map(p=>p.c))}
 const norm=ch=>ch==='Ñ'?ch:ch.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 
 /* ---------- Estrellas: una por letra de cada palabra bien resuelta ----------
@@ -327,7 +376,7 @@ function arrive(){setStars(stars+1);sfx('arrive',aStep('ar'));
  starBox.classList.remove('arr');void starBox.offsetWidth;starBox.classList.add('arr');
  const r=starBox.getBoundingClientRect(),el=document.createElement('div');el.className='plus';el.textContent='+1';el.style.left=(r.left+r.width/2-9)+'px';el.style.top=(r.top-24)+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),750)}
 function drawStar(g,x,y,sc,rot,a){if(sc<=0)return;g.save();g.globalAlpha=a??1;g.translate(x,y);if(rot)g.rotate(rot);const S=sc*starSz();
- if(skinImg&&skinImg.complete&&skinImg.naturalWidth){g.drawImage(skinImg,-S/2,-S/2,S,S)}else{const k=S/24;g.scale(k,k);g.translate(-12,-12);g.lineJoin='round';g.lineWidth=2.2;g.strokeStyle=edgeOf(THM.fl);g.stroke(STAR);g.fillStyle=`rgb(${THM.fl})`;g.fill(STAR)}g.restore()}
+ if(!skinPath&&skinImg&&skinImg.complete&&skinImg.naturalWidth){g.drawImage(skinImg,-S/2,-S/2,S,S)}else{const k=S/24,P=skinPath||STAR;g.scale(k,k);g.translate(-12,-12);if(skinPath){g.fillStyle='#fff';g.fill(skinBk)}g.lineJoin='round';g.lineWidth=skinPath?2.4:2.2;g.strokeStyle=edgeOf(THM.fl);g.stroke(P);g.fillStyle=`rgb(${THM.fl})`;g.fill(P)}g.restore()}
 // dibujo de estrellas y efectos, encima del tablero; devuelve true si algo se sigue moviendo
 function drawStars(g,now){let busy=false;
  // después de aparecer girando, cada una se junta sola
@@ -343,33 +392,95 @@ function drawStars(g,now){let busy=false;
   busy=true}
  return busy}
 
+// se gastaron estrellas: el contador se sacude y sale un «−N»
+function minus(p,z){starBox.classList.remove('arr');void starBox.offsetWidth;starBox.classList.add('arr');
+ const b=starBox.getBoundingClientRect(),el=document.createElement('div');el.className='plus';el.textContent='−'+p;if(z)el.style.zIndex=z;el.style.left=(b.left+b.width/2-14)+'px';el.style.top=(b.top-24)+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),750)}
+
+/* ---------- Comprar una letra ----------
+   El botón de al lado del contador pone la letra correcta en la casilla elegida (o en la siguiente libre de la palabra) y la deja fija.
+   La primera de cada palabra sale 5 estrellas, la segunda 10, la tercera 15… Hay que mantenerlo apretado, como en la tienda. */
+const hint=$('hint'),HINT=5;
+function hintInfo(){const k=cur();if(!k)return null;const cs=wordCells({sx:k.sx,sy:k.sy,d:k.o.d,L:k.o.L});let n=0;for(const [x,y] of cs)if(bought.has(cell(x,y)))n++;
+ for(let t=0;t<k.o.L;t++){const i=(k.i+t)%k.o.L,[x,y]=cs[i];if(!locked.has(cell(x,y)))return {x,y,i,k,p:HINT*(n+1)}}return null}
+function updHint(){const h=!homeOn()&&!shopOn()?hintInfo():null;hint.hidden=!h;if(!h)return;if($('hcost').textContent!==String(h.p))$('hcost').textContent=h.p;hint.classList.toggle('poor',h.p>stars);
+ hint.setAttribute('aria-label',`Comprar la letra de esta casilla: ${h.p} estrellas. Mantené apretado.`);hint.title=`Comprar esta letra (${h.p})`}
+function buyLetter(){const h=hintInfo();if(!h||h.p>stars)return;const c=cell(h.x,h.y),k=h.k,[fx,fy]=toS(h.x+.5,h.y+.5);
+ put(c,solAt(h.x,h.y),false);bought.add(c);locked.add(c);tabTrail.length=0;fxs.push({k:'rays',x:fx,y:fy,t:performance.now()});
+ setStars(stars-h.p);minus(h.p);sfx('hint');try{navigator.vibrate&&navigator.vibrate(20)}catch(_){}
+ // el cursor pasa a la próxima casilla libre de la palabra (si no queda ninguna adelante, a la primera libre)
+ sel.x=h.x;sel.y=h.y;for(let t=1;t<k.o.L;t++){const j=(h.i+t)%k.o.L,x=k.sx+(sel.d?0:j),y=k.sy+(sel.d?j:0);if(!locked.has(cell(x,y))){sel.x=x;sel.y=y;break}}
+ checkSolved(h.x,h.y);if(sel&&!isOpen(sel.x,sel.y,sel.d)&&!setSel(h.x,h.y,1-k.o.d))sel=null;
+ updUndo();saveSoon();lastKey='';texts();dirty=1}
+function toast(txt){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t);void t.offsetWidth}
+ t.textContent=txt;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)}
+{let hh=null;const stop=e=>{if(!hh)return;cancelAnimationFrame(hh.raf);hh=null;hint.classList.remove('hold');hint.style.setProperty('--p',0);if(e)toast('Mantené apretado para comprar la letra')};
+ const start=e=>{if(hh)return;e.preventDefault();const h=hintInfo();if(!h)return;
+  if(h.p>stars){hint.classList.remove('shake');void hint.offsetWidth;hint.classList.add('shake');sfx('nope');return}
+  const t0=performance.now();hint.classList.add('hold');let tk=0;
+  const step=now=>{if(!hh)return;const q=Math.min(1,(now-t0)/450);hint.style.setProperty('--p',q);if(now-t0>=tk&&q<1){sfx('tick',q);tk+=90}
+   if(q<1){hh.raf=requestAnimationFrame(step);return}stop();buyLetter()};// stop() sin evento: no muestra el cartelito
+  hh={raf:requestAnimationFrame(step)}};
+ // en el celu no tiene que cerrarse el teclado al tocarlo
+ hint.addEventListener('pointerdown',e=>{if(!e.button)start(e)});hint.addEventListener('mousedown',e=>e.preventDefault());
+ for(const ev of ['pointerup','pointerleave','pointercancel'])hint.addEventListener(ev,stop);
+ hint.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)start(e)}});
+ hint.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' ')stop()});hint.addEventListener('contextmenu',e=>e.preventDefault())}
+
 // Íconos minimalistas que reemplazan a las estrellas: siluetas de 24×24 pintadas del color del fondo, con un bordecito.
 const f1=v=>+v.toFixed(2);
 const circ=(cx,cy,r,ccw)=>`M${f1(cx-r)} ${f1(cy)}a${r} ${r} 0 1 ${ccw?0:1} ${f1(2*r)} 0a${r} ${r} 0 1 ${ccw?0:1} ${f1(-2*r)} 0Z`;
 const poly=p=>'M'+p.map(([x,y])=>`${f1(x)} ${f1(y)}`).join('L')+'Z';
 const starP=(n,ro,ri,a0=-90,cx=12,cy=12)=>poly([...Array(n*2)].map((_,i)=>{const r=i%2?ri:ro,a=(a0+i*180/n)*Math.PI/180;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]}));
 const ell=(cx,cy,rx,ry,rot,ccw)=>{const p=[],R=rot*Math.PI/180;for(let i=0;i<48;i++){const t=(ccw?-1:1)*i/48*Math.PI*2,x=rx*Math.cos(t),y=ry*Math.sin(t);p.push([cx+x*Math.cos(R)-y*Math.sin(R),cy+x*Math.sin(R)+y*Math.cos(R)])}return poly(p)};
+/* Íconos animados: la silueta es una función del tiempo (en segundos) dentro de la misma caja de 24 × 24.
+   Se arma con polígonos: los macizos giran para un lado y los huecos para el otro, así se suman o se restan
+   sin importar cómo se dibujaron (por eso estos íconos no llevan rule). */
+const TAU=Math.PI*2,
+anCirc=(cx,cy,r,n=24)=>Array.from({length:n},(_,i)=>[cx+r*Math.cos(i/n*TAU),cy+r*Math.sin(i/n*TAU)]),
+anRot=(p,a,cx=12,cy=12)=>{const c=Math.cos(a),s=Math.sin(a);return p.map(([x,y])=>[cx+(x-cx)*c-(y-cy)*s,cy+(x-cx)*s+(y-cy)*c])},
+anCub=(a,b,c,d,n=10)=>Array.from({length:n},(_,i)=>{const t=i/n,u=1-t;return [u*u*u*a[0]+3*u*u*t*b[0]+3*u*t*t*c[0]+t*t*t*d[0],u*u*u*a[1]+3*u*u*t*b[1]+3*u*t*t*c[1]+t*t*t*d[1]]}),
+anQuad=(a,b,c,n=10)=>Array.from({length:n},(_,i)=>{const t=i/n,u=1-t;return [u*u*a[0]+2*u*t*b[0]+t*t*c[0],u*u*a[1]+2*u*t*b[1]+t*t*c[1]]}),
+anArc=(cx,cy,r,a0,a1,n=12)=>Array.from({length:n+1},(_,i)=>{const a=a0+(a1-a0)*i/n;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]}),
+anArea=p=>{let s=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];s+=a[0]*b[1]-b[0]*a[1]}return s},
+anD=(p,hole)=>{if((anArea(p)>0)===!!hole)p=p.slice().reverse();return 'M'+p.map(([x,y])=>x.toFixed(2)+' '+y.toFixed(2)).join('L')+'Z'},
+// devuelve la figura (d) y su fondo (bk): los macizos solos, que se pintan de blanco debajo para que los huecos no dejen ver la letra
+anShape=(solids,holes=[])=>{const bk=solids.map(p=>anD(p)).join('');return {d:bk+holes.map(p=>anD(p,true)).join(''),bk}},
+// destello de cuatro puntas con los lados hundidos
+anSpark=(cx,cy,R,a)=>{const p=[];for(let k=0;k<4;k++){const a0=a+k*TAU/4,am=a0+TAU/8,a1=a0+TAU/4;p.push(...anQuad([cx+R*Math.cos(a0),cy+R*Math.sin(a0)],[cx+.16*R*Math.cos(am),cy+.16*R*Math.sin(am)],[cx+R*Math.cos(a1),cy+R*Math.sin(a1)],6))}return p};
+const SKULL='M12 2.8c4.8 0 8.2 3.2 8.2 7.6 0 2.6-1.2 4.4-3 5.4v2.6c0 1-.8 1.8-1.8 1.8H8.6c-1 0-1.8-.8-1.8-1.8v-2.6c-1.8-1-3-2.8-3-5.4 0-4.4 3.4-7.6 8.2-7.6Z';
 const ICONS=[
  {id:'estrella',n:'Estrella',d:'M12 2.6 15.64 7.98 21.89 9.79 17.9 14.92 18.11 21.41 12 19.2 5.89 21.41 6.1 14.92 2.11 9.79 8.36 7.98Z'},
  {id:'corazon',n:'Corazón',d:'M12 20.6C6.2 16.8 2.6 13.4 2.6 9.2 2.6 6.1 4.9 3.9 7.7 3.9c1.9 0 3.4 1.1 4.3 2.6.9-1.5 2.4-2.6 4.3-2.6 2.8 0 5.1 2.2 5.1 5.3 0 4.2-3.6 7.6-9.4 11.4Z'},
- {id:'estrella6',n:'Estrella de seis puntas',d:starP(6,10,5.4)},
- {id:'luna',n:'Luna',d:'M15.2 3.2A9 9 0 1 0 21 16.2 7.3 7.3 0 0 1 15.2 3.2Z'},
- {id:'llama',n:'Fuego',d:'M12.4 2.2c.6 3.8 6.2 6.4 6.2 12a6.6 6.6 0 0 1-13.2 0c0-2.8 1.5-4.8 3-6 .1 1.8.8 3.2 2 3.6-.6-3.6.6-7 2-9.6Z'},
+ {id:'moneda',n:'Moneda',rule:'evenodd',bk:circ(12,12,9.8),d:circ(12,12,9.8)+circ(12,12,7.5)+circ(12,12,6.3)},
  {id:'flor',n:'Flor',d:[0,1,2,3,4].map(i=>{const a=(-90+i*72)*Math.PI/180;return circ(12+5.2*Math.cos(a),12.4+5.2*Math.sin(a),4.2)}).join('')+circ(12,12.4,4)},
+ {id:'calavera',n:'Calavera',rule:'evenodd',bk:SKULL,d:SKULL+circ(8.8,10.6,2.1)+circ(15.2,10.6,2.1)},
  {id:'gema',n:'Diamante',d:'M6.4 3.6h11.2l3.8 5.2L12 21 2.6 8.8Z'},
- {id:'casa',n:'Casa',d:'M12 2.8 21.4 10.6h-2.6v10H5.2v-10H2.6Z'},
- {id:'nota',n:'Música',d:'M9 5 19.4 2.6v12.6a3 3 0 1 1-2.2-2.9V7.2L11.2 8.6v8.8a3 3 0 1 1-2.2-2.9Z'},
- {id:'gato',n:'Gato',d:'M4.2 9.6 3.6 3.4l5 3.2a9 9 0 0 1 6.8 0l5-3.2-.6 6.2a8.2 8.2 0 0 1 .9 3.8c0 4.4-3.8 7.4-8.7 7.4s-8.7-3-8.7-7.4c0-1.4.3-2.7.9-3.8Z'},
- {id:'planeta',n:'Planeta',d:circ(12,12,6.2)+ell(12,12,11,3.6,-24)+ell(12,12,8.8,1.9,-24,1)},
- {id:'huella',n:'Patita',d:ell(12,15.8,4.8,3.8,0)+circ(5.8,10.6,2.2)+circ(9.4,6.6,2.3)+circ(14.6,6.6,2.3)+circ(18.2,10.6,2.2)},
- {id:'manzana',n:'Manzana',d:'M12 7.6c-1.6-1.4-6.6-1.8-7.6 3.4-.8 4.4 2.2 9.8 5 9.8 1.2 0 1.6-.6 2.6-.6s1.4.6 2.6.6c2.8 0 5.8-5.4 5-9.8-1-5.2-6-4.8-7.6-3.4ZM12.2 6.6c0-2.2 1.3-3.8 3.6-4.2.1 2.4-1.3 3.8-3.6 4.2Z'},
- {id:'calavera',n:'Calavera',rule:'evenodd',d:'M12 2.8c4.8 0 8.2 3.2 8.2 7.6 0 2.6-1.2 4.4-3 5.4v2.6c0 1-.8 1.8-1.8 1.8H8.6c-1 0-1.8-.8-1.8-1.8v-2.6c-1.8-1-3-2.8-3-5.4 0-4.4 3.4-7.6 8.2-7.6Z'+circ(8.8,10.6,2.1)+circ(15.2,10.6,2.1)},
- {id:'nube',n:'Nube',d:circ(8.2,14,4.6)+circ(13.4,11,5.6)+circ(17.6,14.6,4)+'M8.2 13.2H17.6v5.4H8.2Z'}
+ {id:'planeta',n:'Planeta',bk:circ(12,12,6.2)+ell(12,12,11,3.6,-24),d:circ(12,12,6.2)+ell(12,12,11,3.6,-24)+ell(12,12,8.8,1.9,-24,1)},
+ {id:'luna',n:'Luna',d:'M15.2 3.2A9 9 0 1 0 21 16.2 7.3 7.3 0 0 1 15.2 3.2Z'},
+ // ojo: mira de un lado al otro y cada tanto parpadea
+ {id:'a-ojo',n:'Ojo',f:t=>{const u=t%2.8,o=u<.26?Math.max(.1,Math.abs(Math.cos(Math.PI*u/.26))):1,px=12+2.4*Math.sin(t*1.4);
+  const al=[...anQuad([2.2,12],[12,12-10.4*o],[21.8,12],14),...anQuad([21.8,12],[12,12+10.4*o],[2.2,12],14)];
+  return o>.8?anShape([al,anCirc(px,12,1.7,14)],[anCirc(px,12,3.7,20)]):anShape([al])}},
+ // sol: los rayos giran despacio
+ {id:'a-sol',n:'Sol',f:t=>{const s=[anCirc(12,12,4.3,26)];for(let i=0;i<8;i++)s.push(anRot([[10.7,.9],[13.3,.9],[13.3,4.2],[10.7,4.2]],t*.8+i*TAU/8));return anShape(s)}},
+ // brillito: dos destellos que se turnan
+ // galaxia: espiral de dos brazos que gira
+ {id:'a-galaxia',n:'Galaxia',f:t=>{const arm=o=>{const L=[],R=[];for(let i=0;i<=22;i++){const th=i/22*4.4,r=2+1.62*th,w=(1-i/22)*1.25+.28,an=-t*1.1+o+th,c=Math.cos(an),s=Math.sin(an);L.push([12+(r+w)*c,12+(r+w)*s]);R.push([12+(r-w)*c,12+(r-w)*s])}return L.concat(R.reverse())};
+  return anShape([anCirc(12,12,2.9,18),arm(0),arm(Math.PI)])}},
+ {id:'a-brillo',n:'Brillito',f:t=>{const k=.5+.5*Math.sin(t*4);return anShape([anSpark(10.6,13.2,5.6+4*k,-Math.PI/2+.3*Math.sin(t*2)),anSpark(18.8,5.4,1.3+3.2*(1-k),-Math.PI/2)])}},
+ // cubo: gira; se le ven la tapa y las caras de adelante, separadas por una rendija (el fondo blanco son las caras enteras)
+ {id:'a-cubo',n:'Cubo',f:t=>{const a=t*.8+.6,ca=Math.cos(a),sa=Math.sin(a),cf=Math.cos(.62),sf=Math.sin(.62),S=[],B=[];
+  const V=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]].map(([x,y,z])=>{const X=x*ca+z*sa,Z=-x*sa+z*ca;return [12+5.5*X,12.4-5.5*(y*cf-Z*sf),y*sf+Z*cf]});
+  for(const f of [[0,1,2,3],[4,5,6,7],[0,3,7,4],[1,2,6,5],[3,2,6,7],[0,1,5,4]]){const p=f.map(i=>V[i]);if((p[0][2]+p[1][2]+p[2][2]+p[3][2])/4<.14)continue;
+   const cx=(p[0][0]+p[1][0]+p[2][0]+p[3][0])/4,cy=(p[0][1]+p[1][1]+p[2][1]+p[3][1])/4;S.push(p.map(([x,y])=>[cx+(x-cx)*.86,cy+(y-cy)*.86]));B.push(p.map(([x,y])=>[x,y]))}
+  const o=anShape(S);o.bk=B.map(p=>anD(p)).join('');return o}}
 ];
+// la figura quieta de cada animado: para las etiquetas de precio, la lluvia al comprar y quien pidió menos movimiento
+ICONS.forEach(k=>{if(k.f)Object.assign(k,k.f(0))});
 // borde blanco sobre colores oscuros y negro sobre los claros
 const lum=c=>{const l=c.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*l[0]+.7152*l[1]+.0722*l[2]};
 const edgeOf=fl=>lum(fl)>.3?'#1a1a1a':'#ffffff';
-const iconSvg=(ic,fl,size)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"${size?` width="${size}" height="${size}"`:''} aria-hidden="true"><path d="${ic.d}" fill="rgb(${fl})"${ic.rule?` fill-rule="${ic.rule}"`:''} stroke="${edgeOf(fl)}" stroke-width="2.4" stroke-linejoin="round" paint-order="stroke"/></svg>`;
+const iconSvg=(ic,fl,size)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"${size?` width="${size}" height="${size}"`:''} aria-hidden="true">${ic.bk?`<path d="${ic.bk}" fill="#fff"/>`:''}<path d="${ic.d}" fill="rgb(${fl})"${ic.rule?` fill-rule="${ic.rule}"`:''} stroke="${edgeOf(fl)}" stroke-width="2.4" stroke-linejoin="round" paint-order="stroke"/></svg>`;
 
 /* ---------- Pozos: sombra en el piso y paredes que bajan hacia el centro de la pantalla ----------
    La luz viene de arriba a la izquierda. Las paredes de la derecha y de abajo reciben más luz; el piso se oscurece
@@ -378,7 +489,6 @@ const mixC=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t)),rgbC=a=>`rgb(${a})`;
 const WLIT=[.2,.42,.14,.5];// cuánto se aclara el borde de cada pared: izquierda, derecha, arriba, abajo
 const WK=.42,WMAX=.92;// cuánto baja la pared: hasta el 42 % de la distancia al centro y como mucho casi una casilla (si fuera más, las paredes de un pozo se pisarían entre sí)
 const AO=[.18,.18,.18,.18];// sombra suave en el piso al pie de cada borde
-const wallOf=(T,n,f)=>rgbC(mixC(T.fl,T.wall[n],f));
 let aoC=null;
 // cuatro degradés chiquitos que se estiran sobre cada borde: más barato que armar uno por borde
 function aoStrips(){if(aoC)return aoC;aoC=[0,1,2,3].map(n=>{const c=document.createElement('canvas'),hz=n<2;c.width=hz?32:1;c.height=hz?1:32;const q=c.getContext('2d');
@@ -420,7 +530,58 @@ vec2 P(){return (FC()-.5*u_res)/min(u_res.x,u_res.y);}
 vec3 pal(float x){x=clamp(x,0.,1.)*3.;vec3 c=mix(u_c[0],u_c[1],smoothstep(0.,1.,clamp(x,0.,1.)));c=mix(c,u_c[2],smoothstep(0.,1.,clamp(x-1.,0.,1.)));return mix(c,u_c[3],smoothstep(0.,1.,clamp(x-2.,0.,1.)));}
 float grain(float a){return (grainHash(gl_FragCoord.xy)-.5)*a;}
 `;
-const FXBODY={flat:`void main(){gl_FragColor=vec4(u_c[0],1.);}`,aurora:`void main(){vec2 p=P();p.y=mir(p,vec2(2.6)).y;float t=u_time*.12;
+/* Fondos «Simplex», «Simplex manchas» y «Grano puntos»: adaptados de Paper Shaders (efectos simplex-noise y grain-gradient, forma «dots»).
+   Copyright 2026 Paper · Apache License 2.0 · https://github.com/paper-design/shaders · la licencia y el aviso están en licencias/
+   Cambios: reescritos para este motor (coordenadas del tablero, paleta del juego, menos ajustes) y con la textura de ruido de la librería reemplazada por una función. */
+// ruido simplex en 2D (Ian McEwan, Ashima Arts), como viene en Paper Shaders
+const FXSNOISE=`vec3 snP(vec3 x){return mod((x*34.+1.)*x,289.);}
+float snoise(vec2 v){const vec4 C=vec4(.211324865405187,.366025403784439,-.577350269189626,.024390243902439);
+ vec2 i=floor(v+dot(v,C.yy)),x0=v-i+dot(i,C.xx),i1=x0.x>x0.y?vec2(1.,0.):vec2(0.,1.);vec4 x12=x0.xyxy+C.xxzz;x12.xy-=i1;i=mod(i,289.);
+ vec3 p=snP(snP(i.y+vec3(0.,i1.y,1.))+i.x+vec3(0.,i1.x,1.)),m=max(.5-vec3(dot(x0,x0),dot(x12.xy,x12.xy),dot(x12.zw,x12.zw)),0.);m=m*m;m=m*m;
+ vec3 x=2.*fract(p*C.www)-1.,h=abs(x)-.5,a0=x-floor(x+.5);m*=1.79284291400159-.85373472095314*(a0*a0+h*h);
+ vec3 g;g.x=a0.x*x0.x+h.x*x0.y;g.yz=a0.yz*x12.xz+h.yz*x12.yw;return 130.*dot(m,g);}
+`;
+const FXBODY={// Simplex: dos ruidos sumados eligen el color, en escalones con el borde suavizado al ancho de un píxel.
+// u_k = (tamaño del dibujo, cantidad de colores, escalones por color); con cinco colores, el quinto es blanco
+simplex:FXSNOISE+`float sxS(float m){float s=u_k.z;return (floor(m*s)+smoothstep(.5,min(1.,.5+s*fwidth(m)),fract(m*s)))/s;}
+void main(){vec2 p=P()*u_k.x;float t=.2*u_time,n=u_k.y;
+ float mx=(.5+.25*(snoise(p-vec2(0.,.3*t))+snoise(2.*p+vec2(0.,.32*t))))*n-.5;
+ vec3 col=u_c[0];for(int i=1;i<4;i++){if(float(i)>=n)break;col=mix(col,u_c[i],sxS(clamp(mx-float(i-1),0.,1.)));}
+ vec3 fin=n>4.5?vec3(1.):n>3.5?u_c[3]:n>2.5?u_c[2]:u_c[1];if(n>4.5)col=mix(col,fin,sxS(clamp(mx-3.,0.,1.)));
+ if(mx<0.)col=mix(fin,u_c[0],sxS(mx+1.));else if(mx>n-1.)col=mix(fin,u_c[0],sxS(mx-n+1.));
+ gl_FragColor=vec4(col+grain(.004),1.);}`,
+// Grano puntos: columnas de luces que suben o bajan, cada una a su ritmo, con mucho grano encima; el fondo es el primer color casi apagado
+grano:FXSNOISE+`float gnH(float p){p=fract(p*.3183099)+.1;p*=p+19.19;return fract(p*p);}
+// un número al azar por casilla: muchos ceros y unos, como la textura de ruido de la librería
+float gnR(vec2 p){return clamp((hash21(floor(fract(floor(p)/100.+.5)*128.)+.5)-.36)/.42,0.,1.);}
+float gnV(vec2 s){vec2 i=floor(s),f=fract(s),u=f*f*(3.-2.*f);return mix(mix(gnR(i),gnR(i+vec2(1.,0.)),u.x),mix(gnR(i+vec2(0.,1.)),gnR(i+vec2(1.,1.)),u.x),u.y);}
+vec2 gnT(vec2 p){return mat2(.955336,.29552,-.29552,.955336)*p;}
+void main(){vec2 q=P(),s=q*6.66667,g=q*1280.;float t=.1*(u_time+7.);
+ float rnd=gnH(floor(s.x/3.14159265)*100.);rnd=sign(rnd-.5)*pow(4.*abs(rnd),.3);
+ float sh=pow(abs(sin(s.x)*cos(s.y-5.*rnd*t)),4.);
+ // el grano: ruido fino más tres pasadas de ruido grueso
+ float b=snoise(g*.5),amp=.2,fa=0.,fb=0.;vec2 n0=.002*g+10.,n1=.003*g,n2=.001*g,n3=mat2(-.416147,.909297,-.909297,-.416147)*(.4*g);
+ for(int i=0;i<3;i++){n0=gnT(n0);n1=gnT(n1);n2=gnT(n2);n3=gnT(n3);fa+=(gnV(n0)+gnV(n1))*amp;fb+=(gnV(n2)+gnV(n3))*amp;n0*=1.99;n1*=1.99;n2*=1.99;n3*=1.99;amp*=.6;}
+ sh+=.5*(b*snoise(g*.2)-fa+.5)+1.75*clamp(.75*b-fb,0.,1.);
+ float aa=fwidth(sh);sh=clamp(sh-.125,0.,1.);float mx=sh*3.;
+ vec3 col=mix(u_c[0],u_c[1],smoothstep(-aa,1.+aa,clamp(mx,0.,1.)));col=mix(col,u_c[2],smoothstep(-aa,1.+aa,clamp(mx-1.,0.,1.)));col=mix(col,u_c[3],smoothstep(-aa,1.+aa,clamp(mx-2.,0.,1.)));
+ gl_FragColor=vec4(mix(u_c[0]*.09,col,smoothstep(0.,1.+2.*aa,clamp(sh*4.,0.,1.))),1.);}`,
+// Gotas: dos colores que se cruzan en manchas blandas. Adaptado de gradient-gl (dibujo «l5»), Copyright (c) 2025 metaory, licencia MIT (el texto está en licencias/).
+// Los colores se «revelan» como en la librería: contraste, giro de tono (u_k.x), saturación (u_k.y) y un toque de claridad
+gotas:`vec2 goH(vec2 p){p=vec2(dot(p,vec2(2127.1,81.17)),dot(p,vec2(1269.5,283.37)));return fract(sin(p)*43758.5453);}
+float goG(vec2 i,vec2 f,vec2 o){return dot(2.*goH(i+o)-1.,f-o);}
+float goN(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);return .5+.5*mix(mix(goG(i,f,vec2(0.)),goG(i,f,vec2(1.,0.)),u.x),mix(goG(i,f,vec2(0.,1.)),goG(i,f,vec2(1.)),u.x),u.y);}
+float goD(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+void main(){vec2 p=P();float t=u_time*.65,n1=goN(p*3.+t*.5),n2=goN(p*2.2-t*.4+6.);
+ vec2 m=p+vec2(sin(p.y*4.2+t*.9+n1*2.2)*.14,cos(p.x*3.8-t*.8+n2*2.)*.12);
+ vec3 c=mix(u_c[0],u_c[1],smoothstep(-.35,.35,sin(m.x*4.2+t*.5)*cos(m.y*3.8-t*.4)+n1*.25))+(goD(gl_FragCoord.xy)-.5)*.025;
+ c=clamp(pow(c,vec3(.7))*1.2,0.,1.);
+ // de rojo-verde-azul a tono-saturación-brillo, se gira el tono, y de vuelta
+ vec4 K=vec4(0.,-1./3.,2./3.,-1.),a=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g)),q=mix(vec4(a.xyw,c.r),vec4(c.r,a.yzx),step(a.x,c.r));float d=q.x-min(q.w,q.y);
+ vec3 h=vec3(fract(abs(q.z+(q.w-q.y)/(6.*d+1e-10))+u_k.x),clamp(d/(q.x+1e-10)*u_k.y,0.,1.),q.x);
+ c=h.z*mix(vec3(1.),clamp(abs(fract(h.xxx+vec3(1.,2./3.,1./3.))*6.-3.)-1.,0.,1.),h.y);
+ gl_FragColor=vec4(mix(c,vec3(1.),.0155)+goD(gl_FragCoord.xy/800.)*.005333,1.);}`,
+flat:`void main(){gl_FragColor=vec4(u_c[0],1.);}`,aurora:`void main(){vec2 p=P();p.y=mir(p,vec2(2.6)).y;float t=u_time*.12;
  float n=fbm(vec2(p.x*1.3+t,p.y*.45-t*.6));
  float band=.25+.75*pow(.5+.5*sin(p.x*3.+n*6.+t*3.),1.5);
  float h=smoothstep(-1.,.55,p.y+n*.8-.1)*(1.-smoothstep(.55,1.1,p.y+n*.3));
@@ -440,12 +601,13 @@ lampara:`void main(){vec2 h=.5*u_res/min(u_res.x,u_res.y);vec2 p=mir(P(),2.*h+.3
  for(int i=0;i<7;i++){float fi=float(i);vec2 c=vec2(sin(t*(.7+fi*.13)+fi*2.1),sin(t*(.5+fi*.17)+fi*1.3))*h*.85;float r=.12+.06*fract(fi*.618)+.03*sin(t+fi);f+=r*r/max(dot(p-c,p-c),1e-4);}
  float m=smoothstep(.9,1.1,f);vec3 bg=mix(u_c[0],u_c[1],clamp(p.y/h.y*.5+.5,0.,1.));vec3 blob=mix(u_c[2],u_c[3],clamp((f-1.)*.3,0.,1.));
  gl_FragColor=vec4(mix(bg,blob,m)+grain(.03),1.);}`,
+plasma:`void main(){vec2 p=P()*4.;float t=u_time*.5;float v=sin(p.x+t)+sin(p.y*1.3-t*.7)+sin((p.x+p.y)*.7+t*.5)+sin(length(p+vec2(sin(t*.3),cos(t*.4))*2.)*1.5-t);
+ gl_FragColor=vec4(pal(.5+.5*sin(v*1.2))+grain(.02),1.);}`,
 mesh:`vec3 shadeMesh(vec2 p,float t){vec3 acc=u_c[0]*.15;float tot=.15;
  for(int i=0;i<4;i++){float fi=float(i);vec2 c=vec2(sin(t*(.21+fi*.071)+fi*2.4+u_seed),cos(t*(.17+fi*.093)+fi*1.7))*(.45+u_k.y*.35);float w=exp(-dot(p-c,p-c)*6.);acc+=u_c[i]*w;tot+=w;}
  return acc/tot;}
 void main(){vec2 p=mir(P()*u_k.x,vec2(2.4));vec3 col=shadeMesh(p,u_time);col=(col-.5)*u_k.z+.5;col+=(grainHash(gl_FragCoord.xy+vec2(u_seed*17.,u_seed*31.))-.5)*u_k.w;gl_FragColor=vec4(clamp(col,0.,1.),1.);}`};
-const FXMESH={k:[1.16,.34,1.158,.091],seed:1453,ts:.727};
-const FX=[{"num": 2, "id": "fx-atardecer", "n": "Atardecer", "fx": "mesh", "c": [[0.1098, 0.0196, 0.149], [0.549, 0.0549, 0.4471], [0.9804, 0.4157, 0.2], [1.0, 0.851, 0.6039]], "fl": [140, 14, 114], "paper": "#fff3f8", "ink": "#4a0a3d", "d": "El mismo degradé en violeta, fucsia, naranja y durazno.", "k": [1.16, 0.34, 1.158, 0.091], "seed": 211, "ts": 0.727}, {"num": 6, "id": "fx-aurora", "n": "Aurora", "fx": "aurora", "c": [[0.0118, 0.0235, 0.0588], [0.0, 0.6275, 0.5333], [0.298, 0.949, 0.4784], [0.6078, 0.298, 0.949]], "fl": [0, 160, 136], "paper": "#f0fffb", "ink": "#06302a", "d": "Cortinas de luz verde y violeta que ondulan sobre el cielo de noche."}, {"num": 11, "id": "fx-galaxia", "n": "Galaxia", "fx": "galaxia", "c": [[0.0196, 0.0078, 0.0627], [0.2275, 0.0471, 0.3608], [0.102, 0.3529, 0.702], [1.0, 0.949, 0.851]], "fl": [58, 12, 92], "paper": "#f8f2ff", "ink": "#2a0a45", "d": "Nebulosa violeta y azul con estrellitas que titilan."}, {"num": 12, "id": "fx-lampara", "n": "Lámpara de lava", "fx": "lampara", "c": [[0.1804, 0.0392, 0.302], [0.451, 0.0784, 0.451], [1.0, 0.451, 0.098], [1.0, 0.851, 0.302]], "fl": [115, 20, 115], "paper": "#fff3fb", "ink": "#4a0d4a", "d": "Burbujas naranjas que se juntan y se separan, como la lámpara."}, {"num": 17, "id": "fx-holo", "n": "Holográfico", "fx": "holo", "c": [[1.0, 1.0, 1.0], [1.0, 1.0, 1.0], [1.0, 1.0, 1.0], [1.0, 1.0, 1.0]], "fl": [180, 140, 255], "paper": "#ffffff", "ink": "#3a2a66", "d": "Brillo tornasolado de calcomanía, con destellos.", "lite": 1}];
+const FX=[{"id":"fx-atardecer","n":"Atardecer","fx":"mesh","c":[[0.1098,0.0196,0.149],[0.549,0.0549,0.4471],[0.9804,0.4157,0.2],[1.0,0.851,0.6039]],"fl":[140,14,114],"paper":"#fff3f8","ink":"#4a0a3d","k":[1.16,0.34,1.158,0.091],"seed":211,"ts":0.727},{"id":"fx-aurora","n":"Aurora","fx":"aurora","c":[[0.0118,0.0235,0.0588],[0.0,0.6275,0.5333],[0.298,0.949,0.4784],[0.6078,0.298,0.949]],"fl":[0,160,136],"paper":"#f0fffb","ink":"#06302a"},{"id":"fx-galaxia","n":"Galaxia","fx":"galaxia","c":[[0.0196,0.0078,0.0627],[0.2275,0.0471,0.3608],[0.102,0.3529,0.702],[1.0,0.949,0.851]],"fl":[58,12,92],"paper":"#f8f2ff","ink":"#2a0a45"},{"id":"fx-lampara","n":"Lámpara de lava","fx":"lampara","c":[[0.1804,0.0392,0.302],[0.451,0.0784,0.451],[1.0,0.451,0.098],[1.0,0.851,0.302]],"fl":[115,20,115],"paper":"#fff3fb","ink":"#4a0d4a"},{"id":"fx-holo","n":"Holográfico","fx":"holo","c":[[1.0,1.0,1.0],[1.0,1.0,1.0],[1.0,1.0,1.0],[1.0,1.0,1.0]],"fl":[180,140,255],"paper":"#ffffff","ink":"#3a2a66"},{"id":"fx-plasma","n":"Plasma","fx":"plasma","c":[[0.1,0.0,0.4],[0.9,0.0,0.6],[1.0,0.6,0.0],[0.2,0.9,1.0]],"fl":[150,0,160],"paper":"#fbf0ff","ink":"#3a0a55"},{"id":"fx-simplex","n":"Simplex","fx":"simplex","c":[[0.266667,0.286275,0.811765],[1.0,0.819608,0.878431],[0.976471,0.266667,0.27451],[1.0,0.827451,0.419608]],"fl":[232,62,66],"paper":"#fff6f4","ink":"#5a0d14","k":[1.33333,5,2,0],"ts":0.5},{"id":"fx-manchas","n":"Simplex manchas","fx":"simplex","c":[[1.0,0.482353,0.0],[0.976471,1.0,0.921569],[0.196078,0.05098,0.509804],[0.196078,0.05098,0.509804]],"fl":[84,44,176],"paper":"#ffffff","ink":"#2b0c6b","k":[0.8,3,1,0],"ts":0.6},{"id":"fx-grano","n":"Grano puntos","fx":"grano","c":[[0.435294,0.0,0.0],[0.0,0.501961,1.0],[0.94902,0.921569,0.788235],[0.2,0.8,0.2]],"fl":[0,110,225],"paper":"#f1f7ff","ink":"#0b2350"},{"id":"fx-gotas","n":"Gotas cítricas","fx":"gotas","c":[[0.28,0.12,0.92],[0.92,0.22,0.18],[0.28,0.12,0.92],[0.92,0.22,0.18]],"fl":[245,112,46],"paper":"#fffaf1","ink":"#143f10","k":[0.33333,1.05753,0,0],"ts":0.91364}];
 FX.forEach(o=>{o.k=o.k||[1,0,1,0];o.seed=o.seed||0;o.ts=o.ts||1});
 const FXVERT='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 /* Paredes de los pozos, píxel por píxel: desde cada punto del piso se camina hacia afuera del centro de la pantalla
@@ -459,12 +621,14 @@ float wallD(){vec2 p=vec2(gl_FragCoord.x/u_v.z,u_v.y-gl_FragCoord.y/u_v.z),C=.5*
 void main(){fxMain();float d=u_w.a>0.?wallD():0.;gl_FragColor=vec4(mix(fxOut.rgb,u_w.rgb,d*d*(3.-2.*d)*u_w.a),1.);}`;
 // un lienzo de WebGL que dibuja cualquiera de los fondos (y las paredes encima); compila cada shader la primera vez que se usa
 function makeGL(canvas,opaque){const gl=canvas.getContext('webgl',{antialias:false,alpha:!opaque,premultipliedAlpha:false});if(!gl)return null;
+ // fwidth (el ancho de un píxel, para suavizar bordes) es una extensión en WebGL 1; si faltara, se usa un ancho fijo
+ const DER=gl.getExtension('OES_standard_derivatives')?'#extension GL_OES_standard_derivatives : enable\n':'#define fwidth(x) .004\n';
  const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
  const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));
  for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
  const progs=new Map();
  function prog(b){if(progs.has(b))return progs.get(b);const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x};
-  const src=FXHEAD+FXWALL.split('void main()')[0]+FXBODY[b].replace(/gl_FragColor/g,'fxOut').replace('void main()','void fxMain()')+'\n'+FXWALL.slice(FXWALL.indexOf('void main()'));
+  const src=(FXBODY[b].includes('fwidth')?DER:'')+FXHEAD+FXWALL.split('void main()')[0]+FXBODY[b].replace(/gl_FragColor/g,'fxOut').replace('void main()','void fxMain()')+'\n'+FXWALL.slice(FXWALL.indexOf('void main()'));
   const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,FXVERT));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,src));gl.linkProgram(p);
   const ok=gl.getProgramParameter(p,gl.LINK_STATUS);const u={};for(const k of ['u_res','u_time','u_pan','u_c','u_k','u_seed','u_px','u_zoom','u_mask','u_m','u_v','u_w'])u[k]=gl.getUniformLocation(p,k);
   const P=ok?{p,u,a:gl.getAttribLocation(p,'a')}:null;progs.set(b,P);return P}
@@ -478,7 +642,7 @@ function makeGL(canvas,opaque){const gl=canvas.getContext('webgl',{antialias:fal
   gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);gl.drawArrays(gl.TRIANGLES,0,3);return true}
  return {gl,draw}}
 
-/* ---------- Tienda: colores, fondos especiales e íconos (por ahora todo gratis) ---------- */
+/* ---------- Tienda: colores, fondos especiales e íconos ---------- */
 /* cada fondo es un tema entero: color del pozo (fl), papel de las casillas, tinta de letras, líneas y bordes */
 const TEMAS=[
  {id:'clasico',n:'Negro',fl:[12,12,12],paper:'#ffffff',ink:'#1a1a1a'},
@@ -492,47 +656,92 @@ const TEMAS=[
  {id:'violeta',n:'Violeta',fl:[140,40,255],paper:'#f6efff',ink:'#3e0b82'},
  {id:'chicle',n:'Rosa chicle',fl:[255,46,158],paper:'#fff0f7',ink:'#7a0a47'}];
 const hexC=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
-// los 5 fondos especiales van después de los 10 colores
+// los fondos especiales van después de los 10 colores
 TEMAS.push(...FX);
 // paredes: cerca del borde, el color del pozo aclarado (más en las caras que reciben luz); abajo se pierde en el pozo
 function tema(t){if(t.line)return t;const P=hexC(t.paper),I=hexC(t.ink);
  return Object.assign(t,{line:rgbC(mixC(P,I,t.dark?.3:.88)),hlw:rgbC(mixC(P,I,t.dark?.12:.07)),hlc:rgbC(mixC(P,I,t.dark?.26:.18)),len:rgbC(mixC(P,I,.55)),
   wall:WLIT.map(k=>mixC(t.fl,lum(t.fl)>.6?[0,0,0]:[255,255,255],k*(t.dark?.8:1)))})}
 TEMAS.forEach(tema);
-const COLORS=TEMAS.map((t,i)=>Object.assign(t,{p:i===0?0:t.fx?60:15}));
-ICONS.forEach((k,i)=>k.p=i===0?0:40);
-const own={bg:['clasico'],skin:['estrella']},wear={bg:'clasico',skin:'estrella'};let THM=TEMAS[0],FL=THM.fl,skinImg=null;
+// precios en estrellas: lo primero de cada lista viene de regalo
+const COLORS=TEMAS.map((t,i)=>Object.assign(t,{p:i===0?0:t.fx?80:40}));
+ICONS.forEach((k,i)=>k.p=i===0?0:k.f?100:60);
+const own={bg:['clasico'],skin:['estrella']},wear={bg:'clasico',skin:'estrella'};let THM=TEMAS[0],FL=THM.fl,skinImg=null,skinF=null,skinPath=null,skinBk=null,icoS=null,icoH=null;
 // lo comprado se guarda aparte de la época en que todo era gratis; si lo que estaba puesto no está comprado, vuelve a lo de fábrica
 try{for(const k of ['bg','skin']){const o=JSON.parse(localStorage.getItem('cruci-compras-'+k)||'null');if(Array.isArray(o))own[k]=[...new Set([own[k][0],...o])];const u=localStorage.getItem('cruci-usa-'+k);if(u&&own[k].includes(u))wear[k]=u}}catch(_){}
 const LIST={bg:COLORS,skin:ICONS},find=(k,id)=>LIST[k].find(i=>i.id===id)||LIST[k][0];
+// íconos comprados que ya no existen: se devuelven las estrellas (40 los quietos de antes, 100 los animados)
+{const gone=own.skin.filter(id=>!ICONS.some(i=>i.id===id));if(gone.length){own.skin=own.skin.filter(id=>!gone.includes(id));stars+=gone.reduce((n,id)=>n+(id.startsWith('a-')?100:40),0);scount.textContent=stars;
+ try{localStorage.setItem('cruci-compras-skin',JSON.stringify(own.skin));localStorage.setItem('cruci-estrellas',String(stars))}catch(_){}}}
 // cada ícono se pinta con el color del tema; para el tablero se guarda una imagen por ícono y tema
 const imgs=new Map();
 function iconImg(ic,T){const key=ic.id+'|'+T.id;let i=imgs.get(key);if(!i){i=new Image();i.onload=()=>{dirty=1;if(shopOn())drawPrev()};i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(iconSvg(ic,T.fl,96));imgs.set(key,i)}return i}
 const curIcon=()=>iconSvg(find('skin',wear.skin),THM.fl);
 function apply(k,id){wear[k]=find(k,id).id;try{localStorage.setItem('cruci-usa-'+k,wear[k])}catch(_){}
  if(k==='bg'){THM=find('bg',wear.bg);FL=THM.fl;const r=document.documentElement.style;r.setProperty('--paper',THM.paper);r.setProperty('--ink',THM.ink);r.setProperty('--len',THM.len);r.setProperty('--floor',rgbC(THM.fl));tiles.clear();lastArm='';dirty=1}
- $('sicon').innerHTML=curIcon();skinImg=iconImg(find('skin',wear.skin),THM);dirty=1}
+ $('sicon').innerHTML=$('hico').innerHTML=curIcon();hint.style.setProperty('--fill',lum(THM.fl)<.02?'#ffc53d':rgbC(THM.fl));skinImg=iconImg(find('skin',wear.skin),THM);
+ // si el ícono puesto es animado, loop() le va cambiando la silueta en el contador, en el botón de comprar letra y en el tablero
+ {const ic=find('skin',wear.skin);skinF=ic.f&&!reduce?ic.f:null;skinPath=skinBk=null;icoS=$('sicon').querySelectorAll('path');icoH=$('hico').querySelectorAll('path')}dirty=1}
 const shop=$('shop'),home=$('home'),shopOn=()=>shop.classList.contains('show'),homeOn=()=>home.classList.contains('show');
-// abrir y cerrar modales con animación (al cerrar se oculta cuando termina)
-function showM(m){clearTimeout(m._t);m.hidden=false;void m.offsetWidth;m.classList.add('show')}
-function hideM(m){m.classList.remove('show');clearTimeout(m._t);m._t=setTimeout(()=>{m.hidden=true},reduce?0:260)}
-function setStars(n){stars=n;try{localStorage.setItem('cruci-estrellas',String(stars))}catch(_){}scount.textContent=stars;starBox.setAttribute('aria-label',`Tienda: ${stars} estrellas`);if(shopOn())shopList()}
+/* Abrir y cerrar modales: la tarjeta cae desde arriba hasta el centro y rebota apenas; al cerrarse pega un saltito y se va cayendo
+   desde donde esté. También se la puede agarrar con el dedo o el mouse, aunque sea arriba de un botón, y revolearla para cerrarla. */
+const mst=new WeakMap(),stOf=m=>{let s=mst.get(m);if(!s)mst.set(m,s={x:0,y:0,r:0,vx:0,vy:0,vr:0,raf:0,mode:'',toss:null});return s};
+function paintM(m){const s=stOf(m);m.firstElementChild.style.transform=s.x||s.y||s.r?`translate(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px) rotate(${s.r.toFixed(2)}deg)`:''}
+function runM(m){const s=stOf(m);cancelAnimationFrame(s.raf);let last=performance.now();
+ const step=now=>{const dt=Math.min(.032,(now-last)/1000);last=now;
+  if(s.mode==='in'){// un resorte la lleva al centro
+   for(const [p,v] of [['x','vx'],['y','vy'],['r','vr']]){s[v]+=(-130*s[p]-16*s[v])*dt;s[p]+=s[v]*dt}
+   if(Math.abs(s.x)+Math.abs(s.y)<.4&&Math.abs(s.vx)+Math.abs(s.vy)<6&&Math.abs(s.r)<.05){s.x=s.y=s.r=s.vx=s.vy=s.vr=0;s.mode='';paintM(m);return}}
+  else if(s.mode==='out'){// cae con gravedad
+   s.vy+=5200*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.r+=s.vr*dt;
+   if(s.y>innerHeight+80){s.mode='';m.hidden=true;s.x=s.y=s.r=0;paintM(m);return}}
+  else return;
+  paintM(m);s.raf=requestAnimationFrame(step)};
+ s.raf=requestAnimationFrame(step)}
+// en las listas que no entran enteras el dedo las desplaza; en las demás, arrastra la tarjeta
+function scrFit(m){for(const e of m.querySelectorAll('.scr'))e.classList.toggle('can',e.scrollHeight>e.clientHeight+1)}
+function showM(m){const s=stOf(m),c=m.firstElementChild;cancelAnimationFrame(s.raf);m.hidden=false;c.style.transform='';void m.offsetWidth;m.classList.add('show');scrFit(m);
+ Object.assign(s,{x:0,y:0,r:0,vx:0,vy:0,vr:0,mode:'',toss:null});if(reduce)return;
+ s.y=-(c.getBoundingClientRect().bottom+40);s.r=Math.random()<.5?-5:5;s.mode='in';paintM(m);runM(m)}
+function hideM(m){const s=stOf(m);m.classList.remove('show');cancelAnimationFrame(s.raf);
+ if(reduce){m.hidden=true;Object.assign(s,{x:0,y:0,r:0,mode:'',toss:null});paintM(m);return}
+ Object.assign(s,s.toss||{vx:0,vy:-260,vr:(Math.random()<.5?-1:1)*22});s.toss=null;s.mode='out';runM(m)}
+let dragAt=-1e9;
+function dragM(m,close){const c=m.firstElementChild,s=stOf(m);let d=null;
+ c.addEventListener('pointerdown',e=>{if(e.button||!m.classList.contains('show')||e.target.closest('input'))return;
+  const sc=e.target.closest('.scr.can');if(sc&&e.pointerType!=='mouse')return;
+  d={id:e.pointerId,x0:e.clientX,y0:e.clientY,sx:0,sy:0,on:false,pts:[]}},true);
+ c.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;
+  if(!d.on){if(Math.hypot(e.clientX-d.x0,e.clientY-d.y0)<9)return;
+   d.on=true;d.x0=e.clientX;d.y0=e.clientY;d.sx=s.x;d.sy=s.y;try{c.setPointerCapture(d.id)}catch(_){}holdEnd(true);cancelAnimationFrame(s.raf);s.mode='drag';c.classList.add('grab')}
+  const dx=e.clientX-d.x0,dy=e.clientY-d.y0;s.x=d.sx+dx*.85;s.y=d.sy+(dy<0?dy*.35:dy);s.r=cl(dx*.02,-7,7);paintM(m);
+  d.pts.push([e.clientX,e.clientY,e.timeStamp||performance.now()]);if(d.pts.length>8)d.pts.shift()},true);
+ const end=e=>{if(!d||e.pointerId!==d.id)return;const w=d;d=null;if(!w.on)return;c.classList.remove('grab');dragAt=performance.now();
+  // el envión: la velocidad de los últimos instantes (con la hora real de cada movimiento, por si la página venía trabada)
+  const tUp=e.timeStamp||dragAt,p=w.pts.filter(q=>tUp-q[2]<100),a=p[0],b=p[p.length-1];let vx=0,vy=0;
+  if(a&&b&&b[2]>a[2]&&e.type==='pointerup'){const dt=(b[2]-a[2])/1000;vx=(b[0]-a[0])/dt;vy=(b[1]-a[1])/dt}
+  if(Math.hypot(vx,vy)>700||s.y>c.offsetHeight*.3){s.toss={vx:vx*.55,vy:vy*.55,vr:cl(vx*.05,-140,140)||(Math.random()<.5?-20:20)};close()}
+  else{s.vx=s.vy=s.vr=0;s.mode='in';runM(m)}};
+ c.addEventListener('pointerup',end,true);c.addEventListener('pointercancel',end,true);
+ // el click que llega después de arrastrar no cuenta
+ c.addEventListener('click',e=>{if(performance.now()-dragAt<350){e.stopPropagation();e.preventDefault()}},true)}
+function setStars(n){stars=n;try{localStorage.setItem('cruci-estrellas',String(stars))}catch(_){}scount.textContent=stars;starBox.setAttribute('aria-label',`Tienda: ${stars} estrellas`);if(shopOn())shopList();updHint()}
 /* vista previa: un pedacito de tablero con el color y el ícono que se están mirando */
 const PV=['..#...#....#..','.....##..#....','#..#.....#...#','...##...#.....','.#.....#...#..'],PVW='SOLER';
 let pv={bg:'clasico',skin:'estrella'},pick=null,hold=null;
 function drawPrev(){
  const bgId=pv.bg,skId=pv.skin;
- const c=$('prev'),r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),w=r.width,h=r.height;if(w<=0)return;c.width=Math.round(w*d);c.height=Math.round(h*d);
+ const c=$('prev'),d=Math.min(devicePixelRatio||1,2),w=c.clientWidth,h=c.clientHeight;if(w<=0)return;c.width=Math.round(w*d);c.height=Math.round(h*d);
  const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);const T0=find('bg',bgId),z=Math.ceil(h/4.4),cols=Math.ceil(w/z)+1,ox=(w-cols*z)/2,oy=(h-5*z)/2;
  const isW=(x,y)=>y>=0&&y<5&&PV[y][((x%14)+14)%14]!=='#',X=x=>ox+x*z,Y=y=>oy+y*z;
  if(T0.fx&&T0.img&&T0.img.complete&&T0.img.naturalWidth){const S=Math.max(w,h);g.drawImage(T0.img,(w-S)/2,(h-S)/2,S,S)}else{g.fillStyle=rgbC(T0.fl);g.fillRect(0,0,w,h)}
  paintWells(g,T0,{z,W:isW,PX:X,PY:Y,x0:-1,x1:cols,y0:-1,y1:5,C0:w/2,C1:h/2});
  g.fillStyle=T0.paper;g.strokeStyle=T0.line;g.lineWidth=1;for(let y=0;y<5;y++)for(let x=0;x<cols;x++)if(isW(x,y)){g.fillRect(X(x),Y(y),z,z);g.strokeRect(X(x)+.5,Y(y)+.5,z,z)}
  // una palabra resuelta con sus íconos encima
- const wx=Math.max(1,Math.floor(cols/2)-2),img=iconImg(find('skin',skId),T0);
+ const wx=Math.max(1,Math.floor(cols/2)-2),ic=find('skin',skId),img=iconImg(ic,T0),o=ic.f&&!reduce?ic.f(performance.now()/1000):null,pth=o&&new Path2D(o.d);
  g.font=`700 ${z*.56}px Outfit, Arial, sans-serif`;g.textAlign='center';g.textBaseline='middle';
  for(let i=0;i<5;i++){const cx=X(wx+i)+z/2,cy=Y(2)+z/2;g.fillStyle=T0.paper;g.fillRect(X(wx+i),Y(2),z,z);g.strokeRect(X(wx+i)+.5,Y(2)+.5,z,z);g.fillStyle=T0.ink;g.fillText(PVW[i],cx,cy+z*.04);
-  if(i<3&&img.complete&&img.naturalWidth){const S=z*.8;g.drawImage(img,cx-S/2,cy-S/2,S,S)}}}
+  if(i<3){const S=z*.8;if(pth){g.save();g.translate(cx-S/2,cy-S/2);g.scale(S/24,S/24);g.fillStyle='#fff';g.fill(new Path2D(o.bk));g.lineJoin='round';g.lineWidth=2.4;g.strokeStyle=edgeOf(T0.fl);g.stroke(pth);g.fillStyle=rgbC(T0.fl);g.fill(pth);g.restore()}else if(img.complete&&img.naturalWidth)g.drawImage(img,cx-S/2,cy-S/2,S,S)}}}
 // miniaturas de los fondos especiales: se dibujan una sola vez, en un lienzo aparte, cuando se abre la tienda
 let fxThumbsDone=false;
 function fxThumbs(){if(fxThumbsDone)return;fxThumbsDone=true;const c=document.createElement('canvas');c.width=c.height=320;const T=makeGL(c,true);if(!T)return;
@@ -553,7 +762,7 @@ function shopList(){
    if(!mine)b.insertAdjacentHTML('beforeend',`<span class="tag">${mono()}${it.p}</span>`);
    b.onclick=()=>{sfx('pick');pv[k]=it.id;pick={k,it};if(mine)apply(k,it.id);shopList();const nb=box.querySelector(`[data-id="${it.id}"]`);nb&&nb.focus({preventScroll:true})};
    box.appendChild(b)}}
- okBtn();drawPrev()}
+ okBtn();drawPrev();scrFit(shop)}
 // botón de abajo: "Listo" cierra; con algo bloqueado elegido, hay que mantenerlo apretado para comprarlo
 const ok=$('shopOk');
 function okBtn(){const it=pick&&!own[pick.k].includes(pick.it.id)?pick.it:null;ok.classList.toggle('buy',!!it);ok.classList.remove('hold');ok.style.setProperty('--p',0);
@@ -561,10 +770,9 @@ function okBtn(){const it=pick&&!own[pick.k].includes(pick.it.id)?pick.it:null;o
  const fl=find('bg',pv.bg).fl;ok.style.setProperty('--fill',lum(fl)<.02?'#fffaf0':`rgb(${fl})`);ok.classList.toggle('poor',it.p>stars);
  ok.innerHTML=`<span class="lbl">Comprar</span><span class="sep">·</span><span class="cost">${mono(1)}${it.p}</span>`}
 // un aviso cortito en el botón, y después vuelve a lo de siempre
-function okSay(t){ok.querySelector('.lbl')&&(ok.querySelector('.lbl').textContent=t);clearTimeout(okSay.t);okSay.t=setTimeout(()=>{if(!hold)okBtn()},1100)}
 function holdStart(e){if(!ok.classList.contains('buy')||hold)return;e.preventDefault();
  if(ok.classList.contains('poor')){ok.classList.remove('shake');void ok.offsetWidth;ok.classList.add('shake');sfx('nope');return}
- clearTimeout(okSay.t);const l=ok.querySelector('.lbl');if(l)l.textContent='Comprar';const t0=performance.now();ok.classList.add('hold');
+ const l=ok.querySelector('.lbl');if(l)l.textContent='Comprar';const t0=performance.now();ok.classList.add('hold');
  let tk=0,gap=160;const step=now=>{if(!hold)return;const q=Math.min(1,(now-t0)/900);hold.q=q;
   // ticks que se van acelerando mientras se llena
   if(now-t0>=tk&&q<1){sfx('tick',q);tk+=gap;gap=Math.max(35,gap*.8)}ok.style.setProperty('--p',q);if(q<1){hold.raf=requestAnimationFrame(step);return}
@@ -580,9 +788,8 @@ function burst(p){const r=ok.getBoundingClientRect(),d=Math.min(devicePixelRatio
    for(const [w,cl] of [[7,'#1a1a1a'],[3.5,'#fff']]){g.lineWidth=w;g.strokeStyle=cl;g.beginPath();for(let k=0;k<12;k++){const an=k/12*Math.PI*2,cx=Math.cos(an),cy=Math.sin(an);g.moveTo(x+cx*(R0+r.width*.3),y+cy*R0*.8);g.lineTo(x+cx*(R1+r.width*.3),y+cy*R1*.8)}g.stroke()}}
   if(img&&img.complete)for(const q of parts){const a=Math.max(0,1-s/.85),px=x+q.vx*s,py=y+q.vy*s+900*s*s,S=26*(1-.3*s);if(!a)continue;g.globalAlpha=a;g.save();g.translate(px,py);g.rotate(q.rot*s);g.drawImage(img,-S/2,-S/2,S,S);g.restore()}
   g.globalAlpha=1;if(s<.9)requestAnimationFrame(f);else c.remove()})(t0);
- starBox.classList.remove('arr');void starBox.offsetWidth;starBox.classList.add('arr');
- const b=starBox.getBoundingClientRect(),el=document.createElement('div');el.className='plus';el.textContent='−'+p;el.style.zIndex=12;el.style.left=(b.left+b.width/2-14)+'px';el.style.top=(b.top-24)+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),750)}
-function holdEnd(){if(!hold)return;cancelAnimationFrame(hold.raf);const early=hold.q<.6;hold=null;ok.classList.remove('hold');ok.style.setProperty('--p',0);if(early)okSay('Mantené apretado')}
+ minus(p,12)}
+function holdEnd(quiet){if(!hold)return;cancelAnimationFrame(hold.raf);const early=hold.q<.6;hold=null;ok.classList.remove('hold');ok.style.setProperty('--p',0);if(early&&quiet!==true)toast('Mantené apretado para comprar')}
 ok.addEventListener('pointerdown',holdStart);for(const ev of ['pointerup','pointerleave','pointercancel'])ok.addEventListener(ev,holdEnd);
 ok.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&ok.classList.contains('buy')){if(!e.repeat)holdStart(e);else e.preventDefault()}});
 ok.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' ')holdEnd()});
@@ -590,10 +797,20 @@ ok.addEventListener('click',e=>{if(!ok.classList.contains('buy')&&!ok.classList.
 ok.addEventListener('contextmenu',e=>e.preventDefault());
 // un lienzo chico de WebGL dibuja cada fondo especial y se copia a su círculo, 30 veces por segundo
 const SWC=document.createElement('canvas');SWC.width=SWC.height=96;let SWG=null,swAt=0;
-function swAnim(now){if(!shopOn())return;requestAnimationFrame(swAnim);if(now-swAt<33)return;swAt=now;if(SWG===null)SWG=makeGL(SWC,true)||false;if(!SWG)return;
+function swAnim(now){if(!shopOn())return;requestAnimationFrame(swAnim);if(now-swAt<33)return;swAt=now;
+ if(!reduce){if(tab==='skin')for(const b of $('icos').children){const ic=find('skin',b.dataset.id),q=ic.f&&b.firstElementChild.children;if(q&&q.length>1){const o=ic.f(now/1000);q[0].setAttribute('d',o.bk);q[1].setAttribute('d',o.d)}}
+  if(find('skin',pv.skin).f)drawPrev()}
+ if(tab!=='bg')return;if(SWG===null)SWG=makeGL(SWC,true)||false;if(!SWG)return;
  for(const c of $('fxs').querySelectorAll('canvas.anim')){SWG.draw(find('bg',c.parentNode.dataset.id),(now-fxT0)/1000,[0,0],.45,1);c.getContext('2d').drawImage(SWC,0,0)}}
-function openShop(){sfx('open');fxThumbs();pv={...wear};pick=null;showM(shop);requestAnimationFrame(swAnim);document.body.classList.add('tienda');starBox.setAttribute('aria-expanded','true');shopList();const on=$('cols').querySelector('.on');(on||ok).focus({preventScroll:true})}
-function closeShop(){sfx('close');holdEnd();hideM(shop);document.body.classList.remove('tienda');starBox.setAttribute('aria-expanded','false');pv={...wear};pick=null;starBox.focus()}
+// pestañas de la tienda: colores (con los fondos especiales) e íconos
+let tab='bg';const TABS=[['tBg','pBg','bg'],['tIc','pIc','skin']];
+function setTab(t,foc){tab=t;for(const [b,p,k] of TABS){const on=k===t;$(b).setAttribute('aria-selected',String(on));$(b).tabIndex=on?0:-1;$(p).hidden=!on;if(on&&foc)$(b).focus({preventScroll:true})}
+ $('shopS').scrollTop=0;scrFit(shop)}
+for(const [b,,k] of TABS){$(b).addEventListener('click',()=>{if(tab!==k){sfx('pick');setTab(k)}});
+ $(b).addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();sfx('pick');setTab(tab==='bg'?'skin':'bg',true)}})}
+function openShop(){sfx('open');fxThumbs();pv={...wear};pick=null;shop.hidden=false;setTab(tab);shopList();showM(shop);requestAnimationFrame(swAnim);document.body.classList.add('tienda');starBox.setAttribute('aria-expanded','true');updHint();
+ const on=$(tab==='bg'?'cols':'icos').querySelector('.on');(on||ok).focus({preventScroll:true})}
+function closeShop(){if(!shopOn())return;sfx('close');holdEnd();hideM(shop);document.body.classList.remove('tienda');starBox.setAttribute('aria-expanded','false');pv={...wear};pick=null;updHint();starBox.focus()}
 starBox.addEventListener('click',()=>shopOn()?closeShop():openShop());$('shopX').addEventListener('click',closeShop);
 shop.addEventListener('click',e=>{if(e.target===shop)closeShop()});
 shop.addEventListener('keydown',e=>{if(e.key==='Escape'){closeShop();return}if(e.key==='Tab'){const f=[...shop.querySelectorAll('button:not(:disabled)')];if(!f.length)return;const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){f[f.length-1].focus();e.preventDefault()}else if(!e.shiftKey&&i===f.length-1){f[0].focus();e.preventDefault()}}});
@@ -605,7 +822,7 @@ fetch('clues.json').then(r=>r.json()).then(d=>{for(const w in d)clues.set(w,d[w]
 /* ---------- Globo ---------- */
 function refreshPop(){lastKey='';texts()}
 function texts(){
- const k=cur();dirty=1;if(!k){ptxt.innerHTML='';popW=popH=0;lastKey='';return}
+ const k=cur();dirty=1;updHint();if(!k){ptxt.innerHTML='';popW=popH=0;lastKey='';return}
  const w={sx:k.sx,sy:k.sy,d:k.o.d,L:k.o.L},t=lettersOf(w),c=t&&clues.get(t);
  const key=k.key+'|'+(c||'')+'|'+clues.size;if(key===lastKey)return;lastKey=key;
  let body,label;
@@ -735,13 +952,12 @@ function loop(now){
  // si diste toda la vuelta, la palabra elegida pasa a ser la copia más cercana: el globo apunta siempre a la que tenés cerca
  if(sel){const ox=N*Math.round((cam.x-sel.x)/N),oy=N*Math.round((cam.y-sel.y)/N);if(ox||oy){sel.x+=ox;sel.y+=oy;tgt=null;lastKey='';texts()}}
  grow(now);
+ if(skinF){const o=skinF(now/1000);skinPath=new Path2D(o.d);skinBk=new Path2D(o.bk);for(const q of [icoS,icoH])if(q&&q.length>1){q[0].setAttribute('d',o.bk);q[1].setAttribute('d',o.d)}}
  if((dirty||animating)&&bw>0){dirty=0;render(now);placePop(cur())}
  drawGL(now)}
 
 /* ---------- Cargar el crucigrama de la semilla ---------- */
-let TOTAL=0;
 function useRows(rows){
- TOTAL=0;const n=rows.length,at=(x,y)=>rows[(y+n)%n][(x+n)%n];for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(at(x,y)!=='#'){if(at(x-1,y)==='#'&&at(x+1,y)!=='#')TOTAL++;if(at(x,y-1)==='#'&&at(x,y+1)!=='#')TOTAL++}
  N=rows.length;WN=N/K;world.clear();
  for(let cy=0;cy<WN;cy++)for(let cx=0;cx<WN;cx++){const r=[];for(let y=0;y<K;y++)r.push(rows[cy*K+y].slice(cx*K,cx*K+K));world.set(cx+','+cy,{rows:r})}
  solved.forEach(lockWord);sidx=0;dirty=1;$('boot').style.opacity=0}
@@ -752,12 +968,13 @@ function shapeRows(rows,seed){if(seed==='1')return rows;const h=hashS(seed),n=ro
  if(h&1)r=r[0].split('').map((_,x)=>r.map(row=>row[x]).join(''));
  const ox=(h>>>1)%n,oy=(h>>>11)%n;return r.slice(oy).concat(r.slice(0,oy)).map(row=>row.slice(ox)+row.slice(0,ox))}
 const WORLD=fetch('worlds/01.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>t.trim().split('\n'));let loadTok=0;
-function reset(){A.clear();solved.clear();locked.clear();pend=[];flying.length=0;fxs.length=0;grown.clear();tiles.clear();chg.clear();world.clear();
+function reset(){A.clear();solved.clear();locked.clear();bought.clear();pend=[];flying.length=0;fxs.length=0;grown.clear();tiles.clear();chg.clear();world.clear();
  sel=null;flash=null;tgt=null;vel=null;undoS.length=0;redoS.length=0;sidx=0;cam.x=cam.y=6.5;focus={x:6,y:6};texts();dirty=1}
 async function load(seed){const tok=++loadTok;if(saveT)saveNow();reset();SEED=seed;
  const L=stored('cruci-letras'),R=stored('cruci-resueltas'),V=stored('cruci-vista'),Pn=stored('cruci-pendientes');
  if(Array.isArray(Pn)){const now=performance.now()+600;pend=Pn.map((c,i)=>({c:+c,t:now+i*90}))}
- if(L)for(const c in L)A.set(+c,L[c]);if(R)R.forEach(i=>solved.add(i));if(V&&isFinite(V.x)&&isFinite(V.y)){cam.x=V.x;cam.y=V.y;focus={x:fl(cam.x),y:fl(cam.y)}}
+ if(L)for(const c in L)A.set(+c,L[c]);if(R)R.forEach(i=>solved.add(i));
+ const Bq=stored('cruci-compradas');if(Array.isArray(Bq))for(const c of Bq){bought.add(+c);locked.add(+c)}if(V&&isFinite(V.x)&&isFinite(V.y)){cam.x=V.x;cam.y=V.y;focus={x:fl(cam.x),y:fl(cam.y)}}
  try{const rows=await WORLD;if(tok===loadTok)useRows(shapeRows(rows,seed))}
  catch(_){$('boot').textContent='No se pudo cargar el crucigrama. Recargá la página.'}}
 /* ---------- Pantalla de inicio ----------
@@ -769,12 +986,12 @@ seedIn.addEventListener('input',()=>{markSave();clearTimeout(seedT);seedT=setTim
 seedIn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();play()}});
 $('dice').addEventListener('click',()=>{sfx('dice');seedIn.value=randSeed();markSave();const d=$('dice');d.classList.remove('roll');void d.offsetWidth;d.classList.add('roll');load(seedOf())});
 $('play').addEventListener('click',play);
-function play(){if(seedOf()!==SEED)load(seedOf());try{localStorage.setItem('cruci-semilla',SEED)}catch(_){}
+function play(){if(!homeOn())return;if(seedOf()!==SEED)load(seedOf());
  hideM(home);sfx('play');$('menu').hidden=false;vel=null;tgt=null;saveSoon();
  // la casilla del centro de la pantalla (o la blanca más cercana) queda elegida para arrancar
  const cx=fl(cam.x),cy=fl(cam.y);for(let i=0;i<Math.min(SPIRAL.length,900);i++){const [dx,dy]=SPIRAL[i];if(ready(cx+dx,cy+dy)&&setSel(cx+dx,cy+dy,0))break}
  try{ki.focus({preventScroll:true})}catch(_){}}
-// semillas guardadas, de la que tiene más palabras resueltas a la que menos (las 6 primeras)
+// semillas guardadas, de la que tiene más palabras resueltas a la que menos
 const TRASH='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10.5 11v5.5M13.5 11v5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const fmtN=n=>n.toLocaleString('es-AR');
 function listSaves(){const all=Object.entries(games()).sort((a,b)=>b[1]-a[1]),ul=$('saves');ul.innerHTML='';
@@ -785,7 +1002,7 @@ function listSaves(){const all=Object.entries(games()).sort((a,b)=>b[1]-a[1]),ul
   b.addEventListener('keydown',e=>{if(e.key==='Delete'){e.preventDefault();dropSave(sd,li)}});
   // borrar: mantener apretado el tachito 0,8 s
   x.type='button';x.className='del';x.innerHTML=TRASH;x.setAttribute('aria-label',`Borrar ${sd} (mantené apretado)`);
-  let ht=0;const go=()=>{x.classList.add('hold');clearTimeout(ht);ht=setTimeout(()=>{x.classList.remove('hold');dropSave(sd,li)},800)},stop=()=>{clearTimeout(ht);x.classList.remove('hold')};
+  let ht=0;const go=()=>{x.classList.add('hold');clearTimeout(ht);ht=setTimeout(()=>{x.classList.remove('hold');dropSave(sd,li)},800)},stop=e=>{const early=x.classList.contains('hold');clearTimeout(ht);x.classList.remove('hold');if(early&&e&&e.type==='pointerup')toast('Mantené apretado para borrar')};
   x.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();go()});
   for(const ev of ['pointerup','pointerleave','pointercancel'])x.addEventListener(ev,stop);
   x.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')){e.preventDefault();if(!e.repeat)go()}});
@@ -794,10 +1011,10 @@ function listSaves(){const all=Object.entries(games()).sort((a,b)=>b[1]-a[1]),ul
   li.append(b,x);ul.append(li)}
  markSave()}
 // la semilla escrita queda marcada en la lista; sin partidas no se muestra nada
-function markSave(){const ul=$('saves');$('best').hidden=!ul.children.length;for(const li of ul.children)li.classList.toggle('on',li.dataset.sd===seedOf())}
+function markSave(){const ul=$('saves');$('best').hidden=!ul.children.length;for(const li of ul.children)li.classList.toggle('on',li.dataset.sd===seedOf());scrFit(home)}
 // borra todo lo guardado de una semilla; si es la que está abierta, vuelve a empezar de cero
 function dropSave(sd,li){sfx('del');try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}
- for(const k of ['cruci-letras','cruci-resueltas','cruci-vista','cruci-pendientes'])try{localStorage.removeItem(k+'-'+VER+'-'+sd)}catch(_){}
+ for(const k of KEYS)try{localStorage.removeItem(k+'-'+VER+'-'+sd)}catch(_){}
  if(sd===SEED){clearTimeout(saveT);saveT=0;load(SEED)}
  const nx=li.nextElementSibling||li.previousElementSibling;li.style.height=li.offsetHeight+'px';void li.offsetHeight;li.classList.add('gone');
  setTimeout(()=>{li.remove();markSave();const f=nx&&nx.querySelector('button');if(f&&document.activeElement===document.body)f.focus({preventScroll:true})},reduce?0:270)}
@@ -807,6 +1024,10 @@ function openHome(){$('menu').hidden=true;listSaves();seedIn.value=new URLSearch
 function backHome(){if(homeOn())return;sfx('open');saveNow();sel=null;flash=null;tgt=null;vel=null;texts();dirty=1;
  try{ki.blur()}catch(_){}listSaves();seedIn.value=SEED;$('menu').hidden=true;showM(home);$('play').focus({preventScroll:true})}
 {const m=$('menu');m.addEventListener('pointerdown',e=>e.preventDefault());m.addEventListener('click',backHome)}
+dragM(shop,closeShop);dragM(home,play);
+// al salir de la página (o mandarla al fondo en el celu) se guarda todo ya mismo; las estrellas que iban volando se acreditan
+{const leave=()=>{if(flying.length){setStars(stars+flying.length);flying.length=0}saveNow()};
+ addEventListener('pagehide',leave);document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()})}
 
 /* ---------- Entrada ---------- */
 const pts=new Map();let drag=null,pinch=null,lastTap=-1e9;
@@ -859,8 +1080,8 @@ new ResizeObserver(resize).observe($('stage'));
  u.addEventListener('click',()=>{const kb=document.activeElement===ki;undo();if(kb)try{ki.focus({preventScroll:true})}catch(_){}})}
 // cuando sale el teclado del celu, el tablero ocupa solo lo que queda visible y la palabra elegida no se tapa
 if(window.visualViewport){const vv=visualViewport,r=document.documentElement.style;let vt=0;
- const fit=()=>{r.setProperty('--vvh',vv.height+'px');r.setProperty('--vvt',vv.offsetTop+'px');clearTimeout(vt);vt=setTimeout(()=>{const k=cur();if(k)showWord(k)},120)};
- vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}
+ const fit=()=>{r.setProperty('--vvh',vv.height+'px');r.setProperty('--vvt',vv.offsetTop+'px');document.documentElement.classList.toggle('kb',vv.height<innerHeight-120);clearTimeout(vt);vt=setTimeout(()=>{const k=cur();if(k)showWord(k)},120)};
+ vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);document.documentElement.classList.add('vv');fit()}
 // tocar el globo lleva la palabra elegida al centro de la pantalla
 ptxt.addEventListener('click',()=>{const k=cur();if(!k)return;tgt={x:k.sx+(k.o.d?.5:k.o.L/2),y:k.sy+(k.o.d?k.o.L/2:.5)};vel=null;dirty=1;try{ki.focus({preventScroll:true})}catch(_){}});
 if(document.fonts)document.fonts.ready.then(refreshPop);
