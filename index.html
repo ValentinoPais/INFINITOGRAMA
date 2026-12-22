@@ -41,31 +41,32 @@ button{touch-action:manipulation}
 #ptxt .sk{display:inline-block;flex:none;width:9.5em;height:.95em;border-radius:3px;background:linear-gradient(100deg,color-mix(in srgb,var(--ink) 12%,var(--paper)) 30%,var(--paper) 50%,color-mix(in srgb,var(--ink) 12%,var(--paper)) 70%) 0 0/250% 100%;animation:sk 1.1s linear infinite}
 @keyframes sk{from{background-position:100% 0}to{background-position:-150% 0}}
 #boot{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;font:500 15px Outfit,sans-serif;color:#8a8a8a;pointer-events:none;transition:opacity .3s}
-/* abajo a la derecha: una sola pill con el botón de comprar una letra (la A, con el precio en una etiqueta como las de la tienda) y el contador de estrellas */
-#dock{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;gap:10px;pointer-events:none}
+/* abajo a la izquierda: el contador de estrellas (abre la tienda) y, a su derecha, el botón redondo de comprar una letra.
+   El de deshacer va abajo a la derecha, más a mano */
+#dock{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;gap:10px;pointer-events:none}
 #dock>*{pointer-events:auto}
 /* en el celu, con el teclado abierto, los botones de abajo quedan justo arriba del teclado (también en iPhone) */
 .vv #dock,.vv #undo{bottom:auto;top:calc(var(--vvt,0px) + var(--vvh,100vh) - 58px - env(safe-area-inset-bottom))}
 #pill{position:relative;display:flex;align-items:center;height:42px;border:2.5px solid #1a1a1a;border-radius:21px;background:var(--paper);box-shadow:0 3px 0 #1a1a1a;transform:rotate(-2deg)}
-#stars{display:flex;align-items:center;gap:7px;height:100%;padding:0 15px 0 26px;border:0;border-radius:0 18px 18px 0;background:none;color:var(--ink);font:600 19px Fredoka,Outfit,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer}
+#stars{display:flex;align-items:center;gap:7px;height:100%;padding:0 15px 0 11px;border:0;border-radius:18px;background:none;color:var(--ink);font:600 19px Fredoka,Outfit,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer}
 body.tienda #dock{z-index:11}
 #stars:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}#stars:focus-visible{outline:2px solid #fff;outline-offset:3px}
 #stars svg{width:23px;height:23px;flex:none;display:block}
 /* deshacer en el celu (en la compu está Ctrl+Z) */
-#undo{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;width:46px;height:42px;display:none;align-items:center;justify-content:center;padding:0;border:2.5px solid #1a1a1a;border-radius:21px;background:var(--paper);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 #1a1a1a;transform:rotate(2deg)}
+#undo{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;width:46px;height:42px;display:none;align-items:center;justify-content:center;padding:0;border:2.5px solid #1a1a1a;border-radius:21px;background:var(--paper);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 #1a1a1a;transform:rotate(2deg)}
 #undo svg,#menu svg{width:22px;height:22px}
-/* comprar la letra de la casilla elegida: un botón redondo adentro de la pill; hay que mantenerlo apretado y se va llenando de color.
-   Sin casilla elegida queda apagado, y con la tienda abierta se ve como debajo de la ventana (el contador sigue arriba) */
-#hint{--p:0;position:relative;z-index:1;flex:none;width:32px;height:32px;margin-left:3px;padding:0;display:flex;align-items:center;justify-content:center;border:2.5px solid #1a1a1a;border-radius:50%;background:linear-gradient(0deg,var(--fill,#ffc53d) calc(var(--p)*100%),var(--paper) calc(var(--p)*100%));color:var(--ink);cursor:pointer;box-shadow:0 2px 0 #1a1a1a;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;transition:filter .3s ease}
-#hint>svg{width:19px;height:19px;flex:none;display:block}#hico{display:flex}
-#hint .tag{right:-22px;bottom:-11px}
-#hint.hold{transform:scale(.93)}#hint.poor>svg{opacity:.4}
+/* comprar la letra de la casilla elegida: un círculo aparte, a la derecha del contador, con el precio en una etiqueta como las de la tienda.
+   Hay que mantenerlo apretado y se va llenando de color. Sin casilla elegida queda apagado, y con la tienda abierta se ve como debajo de la ventana (el contador sigue arriba) */
+#hint{--p:0;position:relative;flex:none;width:42px;height:42px;padding:0;display:flex;align-items:center;justify-content:center;border:2.5px solid #1a1a1a;border-radius:50%;background:linear-gradient(0deg,var(--fill,#ffc53d) calc(var(--p)*100%),var(--paper) calc(var(--p)*100%));color:var(--ink);cursor:pointer;box-shadow:0 3px 0 #1a1a1a;transform:rotate(3deg);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;transition:filter .3s ease}
+#hint>svg{width:23px;height:23px;flex:none;display:block}#hico{display:flex}
+#hint .tag{right:-21px;bottom:-9px}
+#hint.hold{transform:rotate(3deg) scale(.93)}#hint.poor>svg{opacity:.4}
 #hint.idle{cursor:default}#hint.idle>svg{opacity:.28}#hint.idle .tag{display:none}
 body.tienda #hint{filter:brightness(.4);pointer-events:none}
 /* avisos cortos (por ejemplo «mantené apretado»): entran desde abajo y se van solos.
    En pantallas angostas o con el teclado del celu abierto entran desde arriba: abajo taparían el contador y el botón de comprar letra */
 #toast{position:fixed;z-index:30;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));max-width:min(420px,calc(100vw - 150px));padding:10px 16px;border:2.5px solid #fffaf0;border-radius:16px;background:#1a1a1a;color:#fffaf0;font:600 15px/1.3 Fredoka,Outfit,sans-serif;text-align:center;pointer-events:none;box-shadow:0 4px 0 rgba(0,0,0,.35);transform:translate(-50%,calc(100% + 60px));transition:transform .32s cubic-bezier(.2,.9,.3,1.25)}
-@media (max-width:640px){#toast{bottom:auto;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,calc(-100% - 60px))}}
+@media (max-width:940px){#toast{bottom:auto;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,calc(-100% - 60px))}}
 .kb #toast{bottom:auto;top:calc(var(--vvt,0px) + 14px + env(safe-area-inset-top));transform:translate(-50%,calc(-100% - 60px))}
 .kb #toast.on,#toast.on{transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
@@ -90,14 +91,18 @@ body.tienda #hint{filter:brightness(.4);pointer-events:none}
 #playW{position:relative;display:grid}
 #play{height:clamp(54px,8vw,68px);border:0;border-radius:18px;background:#1a1a1a;color:#fffaf0;font:700 clamp(23px,4.4vw,32px)/1 Fredoka,Outfit,sans-serif;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.3);transition:transform .1s}
 #play:hover{background:#333}#play:active{transform:translateY(3px)}
-#optB{--s:clamp(38px,5.6vw,46px);position:absolute;right:clamp(8px,1.4vw,11px);top:50%;width:var(--s);height:var(--s);margin-top:calc(var(--s)/-2);display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:13px;background:#fffaf0;color:#1a1a1a;cursor:pointer;transition:transform .1s}
-#optB svg{width:64%;height:64%;display:block}#optB:hover{background:#fff}#play:active+#optB{transform:translateY(3px)}#optB:active{transform:scale(.92)}
-#optB:focus-visible{outline:3px dashed #fffaf0;outline-offset:2px}
+#optB{--s:clamp(44px,6.4vw,52px);position:absolute;left:clamp(6px,1.2vw,10px);top:50%;width:var(--s);height:var(--s);margin-top:calc(var(--s)/-2);display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:14px;background:none;color:#fffaf0;cursor:pointer;transition:transform .1s,background-color .12s}
+#optB svg{width:60%;height:60%;display:block}#optB:hover{background:rgba(255,250,240,.14)}#play:active+#optB{transform:translateY(3px)}#optB:active{transform:scale(.9)}
+#optB:focus-visible{outline:3px dashed #fffaf0;outline-offset:-3px}
 #seedW{position:relative}
 #seed{width:100%;height:56px;padding:0 52px;border:3px solid #1a1a1a;border-radius:16px;background:#fff;color:#1a1a1a;font:600 22px Fredoka,Outfit,sans-serif;text-align:center}
 #seed:focus{outline:3px dashed #1a1a1a;outline-offset:3px}
 #dice{position:absolute;right:7px;top:50%;width:42px;height:42px;margin-top:-21px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:12px;background:none;color:#1a1a1a;cursor:pointer}#dice:hover{background:rgba(26,26,26,.08)}#dice svg{width:26px;height:26px}
-#dice.roll svg{animation:roll .45s ease-out}
+/* la tirada: dos vueltas que arrancan fuerte y frenan de a poco. En lo más rápido el dado se desenfoca y los puntos se pierden de vista.
+   La cara cambia una sola vez, recién cuando los puntos terminaron de apagarse (.sw); después vuelven a aparecer, ya con el valor nuevo */
+#dice.roll svg{animation:roll .7s cubic-bezier(.5,0,.2,1),rollB .7s linear}
+@keyframes rollB{0%,100%{filter:blur(0)}30%,55%{filter:blur(1.1px)}82%{filter:blur(0)}}
+#pips{transition:opacity .2s linear}#dice.sw #pips{opacity:0;transition-delay:.09s}
 #seedL{position:absolute;left:16px;top:-11px;z-index:1;padding:0 7px;border-radius:6px;background:linear-gradient(#fffaf0 50%,#fff 50%);color:#1a1a1a;font:600 14px/20px Fredoka,Outfit,sans-serif;pointer-events:none}
 #best{width:0;min-width:100%;margin-top:2px}
 #bestH{display:flex;justify-content:space-between;padding:0 50px 3px 6px;color:#6b6457;font:500 13px/1.2 Outfit,sans-serif}#best:has(#saves:empty){display:none}
@@ -111,7 +116,7 @@ body.tienda #hint{filter:brightness(.4);pointer-events:none}
 #saves .del{position:relative;isolation:isolate;overflow:hidden;flex:none;width:32px;height:28px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:14px;background:#1a1a1a;color:#fff;cursor:pointer;transform:rotate(-4deg);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none}
 #saves .del svg{width:16px;height:16px}#saves li.on .del{box-shadow:0 0 0 2px #fffaf0}
 #saves .del::before{content:'';position:absolute;inset:0;z-index:-1;background:#d4202c;transform:scaleX(0);transform-origin:left;transition:transform .15s ease}
-#saves .del.hold::before{transform:scaleX(1);transition:transform .8s linear}@keyframes roll{to{transform:rotate(360deg)}}
+#saves .del.hold::before{transform:scaleX(1);transition:transform .8s linear}@keyframes roll{to{transform:rotate(720deg)}}
 /* los modales caen desde arriba al abrirse y se van cayendo al cerrarse (los mueve el código); el fondo oscuro aparece y se va de a poco.
    Se pueden agarrar y revolear para cerrarlos; adentro de una lista que no entra entera (.scr.can) el dedo la desplaza */
 #shop,#home,#opts{transition:background-color .3s ease}
@@ -202,8 +207,8 @@ body.tienda #hint{filter:brightness(.4);pointer-events:none}
 </main>
 <button type="button" id="menu" hidden aria-label="Volver al menú principal" title="Menú principal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4.5 20 11M6.5 9.5V19h11V9.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <button type="button" id="undo" hidden aria-label="Deshacer la última letra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4.5 9.5 9 14M5 9.5h9.5a5 5 0 0 1 0 10H11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-<div id="dock"><div id="pill"><button type="button" id="hint" class="idle" tabindex="-1" aria-label="Comprar una letra: elegí una casilla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 19 12 5l5.6 14M8.6 14.2h6.8" fill="none" stroke="currentColor" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tag"><span id="hico" aria-hidden="true"></span><span id="hcost">5</span></span></button>
-<button type="button" id="stars" aria-haspopup="dialog" aria-controls="shop"><span id="sicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.00 2.60 L15.64 7.98 L21.89 9.79 L17.90 14.92 L18.11 21.41 L12.00 19.20 L5.89 21.41 L6.10 14.92 L2.11 9.79 L8.36 7.98Z" fill="#ffc53d" stroke="#1a1a1a" stroke-width="2.2" stroke-linejoin="round" paint-order="stroke"/></svg></span><span id="scount" aria-live="polite">0</span></button></div></div>
+<div id="dock"><div id="pill"><button type="button" id="stars" aria-haspopup="dialog" aria-controls="shop"><span id="sicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.00 2.60 L15.64 7.98 L21.89 9.79 L17.90 14.92 L18.11 21.41 L12.00 19.20 L5.89 21.41 L6.10 14.92 L2.11 9.79 L8.36 7.98Z" fill="#ffc53d" stroke="#1a1a1a" stroke-width="2.2" stroke-linejoin="round" paint-order="stroke"/></svg></span><span id="scount" aria-live="polite">0</span></button></div>
+<button type="button" id="hint" class="idle" tabindex="-1" aria-label="Comprar una letra: elegí una casilla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 19 12 5l5.6 14M8.6 14.2h6.8" fill="none" stroke="currentColor" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tag"><span id="hico" aria-hidden="true"></span><span id="hcost">5</span></span></button></div>
 <div id="home" hidden role="dialog" aria-modal="true" aria-labelledby="homeT">
 <div id="homeC">
 <h2 id="homeT">INFINITOGRAMA</h2>
@@ -1196,14 +1201,15 @@ seedIn.addEventListener('input',e=>{
  if(!e.inputType||e.inputType.startsWith('insert')){const v=seedIn.value.toLowerCase();for(const k in TRUCOS)if(v.endsWith(k)){seedIn.value=seedIn.value.slice(0,-k.length).trim()||seed0||SEED;trucoOff();TRUCOS[k]();break}}
  markSave();clearTimeout(seedT);seedT=setTimeout(()=>{if(seedOf()!==SEED)load(seedOf())},450)});
 seedIn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();play()}});
-// el dado: cada tirada deja a la vista otra cara; mientras gira va pasando por caras al azar
+// el dado: cada tirada deja a la vista otra cara. Cambia una sola vez, en lo más rápido del giro, cuando los puntos no se ven
 const PIPS=[[[12,12]],[[8.3,8.3],[15.7,15.7]],[[8.3,8.3],[12,12],[15.7,15.7]],[[8.3,8.3],[15.7,8.3],[8.3,15.7],[15.7,15.7]],[[8.3,8.3],[15.7,8.3],[12,12],[8.3,15.7],[15.7,15.7]],[[8.3,7.8],[8.3,12],[8.3,16.2],[15.7,7.8],[15.7,12],[15.7,16.2]]];
-let cara=3,caraT=0;
+let cara=3,caraFin=0,caraT=0;
 const setCara=n=>{cara=n;$('pips').innerHTML=PIPS[n-1].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${n>5?1.55:1.7}"/>`).join('')},otraCara=()=>1+(cara+fl(Math.random()*5))%6;
 $('dice').addEventListener('click',()=>{sfx('dice');seedIn.value=randSeed();markSave();const d=$('dice');d.classList.remove('roll');void d.offsetWidth;d.classList.add('roll');load(seedOf());
- // la cara que queda al final nunca es la que estaba antes de tirar
- clearInterval(caraT);const fin=otraCara();if(reduce){setCara(fin);return}let k=0;setCara(otraCara());
- caraT=setInterval(()=>{if(++k>=3){clearInterval(caraT);setCara(fin);return}let n;do n=otraCara();while(k===2&&n===fin);setCara(n)},95)});
+ // la cara que queda al final nunca es la que estaba antes de tirar. Los puntos se apagan (.sw) y, cuando ya no se ven, se pone la nueva
+ caraFin=otraCara();if(reduce){ponerCara();return}d.classList.add('sw');clearTimeout(caraT);caraT=setTimeout(ponerCara,900)});
+const ponerCara=()=>{clearTimeout(caraT);if(caraFin){setCara(caraFin);caraFin=0}$('dice').classList.remove('sw')};
+$('pips').addEventListener('transitionend',e=>{if(e.propertyName==='opacity'&&$('dice').classList.contains('sw'))ponerCara()});
 $('play').addEventListener('click',play);
 function play(){if(!homeOn())return;if(seedOf()!==SEED)load(seedOf());
  hideM(home);sfx('play');$('menu').hidden=false;vel=null;tgt=null;saveSoon();
