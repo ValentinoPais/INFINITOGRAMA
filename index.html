@@ -117,17 +117,21 @@ body.tienda #dock{z-index:11}
 #prevW{position:relative;flex:none;height:140px;margin:18px 20px 16px;border:3px solid #1a1a1a;border-radius:16px;overflow:hidden;background:#000}
 #prevW::after{content:"";position:absolute;inset:0;border-radius:13px;pointer-events:none;box-shadow:inset 0 7px 0 rgba(0,0,0,.42),inset 0 0 16px rgba(0,0,0,.45)}
 #prev{display:block;width:100%;height:100%}
-#shopS{display:grid;overflow:auto;padding:4px 20px 6px;overscroll-behavior:contain}
+#shopS{--sz:70px;--rg:18px;--vh0:781px;display:grid;overflow:auto;padding:6px 20px 12px;overscroll-behavior:contain}
 /* las dos pestañas ocupan el mismo lugar (la que no se ve queda invisible): así la tienda no cambia de alto al pasar de una a otra */
 #shopS>div{grid-area:1/1;min-width:0}#shopS>div[hidden]{display:block;visibility:hidden}#pIc,#pBg{align-self:center}
 /* pestañas: colores (con los fondos especiales) e íconos */
 #tabs{flex:none;display:flex;gap:10px;margin:0 20px 12px}
 #tabs button{flex:1;height:44px;padding:0;border:3px solid #1a1a1a;border-radius:14px;background:#fff;color:#1a1a1a;font:700 18px Fredoka,Outfit,sans-serif;cursor:pointer;box-shadow:0 4px 0 #1a1a1a;transition:transform .12s,box-shadow .12s}
 #tabs button[aria-selected=true]{background:#1a1a1a;color:#fffaf0;transform:translateY(4px);box-shadow:none}
-#icos{padding-bottom:16px}
-/* los fondos especiales siguen a los colores como una fila más, sin línea en el medio */
-#fxs{margin-top:12px;padding-bottom:16px}
-.pal{--sz:70px;display:grid;grid-template-columns:repeat(5,minmax(0,var(--sz)));justify-content:center;justify-items:center;gap:18px clamp(9px,3vw,46px);padding:0 0 6px}
+/* las dos pestañas son iguales: arriba dos filas de cinco simples y abajo dos filas de cinco especiales.
+   Las cinco columnas se reparten en todo el ancho (la primera y la última quedan al ras de la vista previa y del botón)
+   y las cuatro filas van a la misma distancia. Un grupo incompleto guarda igual sus lugares (.ph).
+   --g es la distancia entre filas: la de siempre (--rg) y, si sobra alto en la pantalla, más, hasta igualar la distancia entre columnas
+   (--vh0 es el alto de pantalla a partir del cual sobra lugar: todo lo fijo de la tienda con las filas pegadas) */
+.pal{--g:max(var(--rg),min((min(650px,100vw - 78px) - 5*var(--sz))/4,(100vh - var(--vh0))/3));display:grid;grid-template-columns:repeat(5,minmax(0,var(--sz)));justify-content:space-between;justify-items:center;gap:var(--g) clamp(9px,3vw,46px)}
+.pal+.pal{margin-top:var(--g)}
+.ph{width:min(100%,var(--sz));aspect-ratio:1;visibility:hidden}
 .sw,.ic{position:relative;width:min(100%,var(--sz));aspect-ratio:1;padding:0;border:3px solid #1a1a1a;border-radius:50%;box-shadow:0 4px 0 #1a1a1a;cursor:pointer;display:flex;align-items:center;justify-content:center;background-size:cover;background-position:center;transition:transform .12s,box-shadow .12s}
 .sw:hover,.ic:hover{transform:translateY(-2px);box-shadow:0 6px 0 #1a1a1a}
 .sw:active,.ic:active{transform:translateY(3px);box-shadow:0 1px 0 #1a1a1a}
@@ -153,10 +157,11 @@ body.tienda #dock{z-index:11}
 #shop button:focus-visible{outline:3px dashed #1a1a1a;outline-offset:3px}
 #shopX:focus-visible{outline-color:#fffaf0!important}
 #shop .on:focus-visible{outline-style:solid}
-@media (max-height:900px){.pal{--sz:66px}#prevW{height:110px}}
-@media (max-height:820px){.pal{--sz:62px}#shopH{padding-top:8px;padding-bottom:8px}#prevW{height:96px;margin:12px 20px 12px}.pal{row-gap:14px}#fxs{margin-top:8px}#shopF{padding-top:6px}}
-@media (max-height:680px){.pal{--sz:52px;row-gap:10px}#prevW{height:84px}#fxs{margin-top:4px}}
-@media (max-width:420px){#shop{padding:10px 10px calc(68px + env(safe-area-inset-bottom))}#prevW,#tabs{margin-left:14px;margin-right:14px}#shopS{padding:4px 14px 6px}#shopF{padding:8px 14px 14px}.pal{row-gap:14px}#fxs{margin-top:8px}}
+@media (max-height:900px){#shopS{--sz:66px;--vh0:735px}#prevW{height:110px}}
+@media (max-height:820px){#shopS{--sz:62px;--rg:14px;--vh0:683px;padding-top:4px}#shopH{padding-top:8px;padding-bottom:8px}#prevW{height:96px;margin:12px 20px 12px}#shopF{padding-top:4px}}
+@media (max-height:680px){#shopS{--sz:52px;--rg:10px;--vh0:627px}#prevW{height:84px}#tabs{margin-bottom:8px}}
+@media (max-width:420px){#shop{padding:10px 10px calc(68px + env(safe-area-inset-bottom))}#prevW,#tabs{margin-left:14px;margin-right:14px}#shopS{--rg:14px;padding:4px 14px 12px}#shopF{padding:6px 14px 14px}}
+@media (max-width:420px) and (max-height:680px){#shopS{--rg:10px}}
 </style>
 </head>
 <body>
@@ -189,7 +194,7 @@ body.tienda #dock{z-index:11}
 <div id="tabs" role="tablist" aria-label="Qué querés cambiar"><button type="button" role="tab" id="tBg" aria-controls="pBg" aria-selected="true">Colores</button><button type="button" role="tab" id="tIc" aria-controls="pIc" aria-selected="false" tabindex="-1">Íconos</button></div>
 <div id="shopS" class="scr">
 <div id="pBg" role="tabpanel" aria-labelledby="tBg"><div class="pal" id="cols" role="group" aria-label="Colores"></div><div class="pal" id="fxs" role="group" aria-label="Fondos especiales"></div></div>
-<div id="pIc" role="tabpanel" aria-labelledby="tIc" hidden><div class="pal" id="icos" role="group" aria-label="Íconos"></div></div>
+<div id="pIc" role="tabpanel" aria-labelledby="tIc" hidden><div class="pal" id="icos" role="group" aria-label="Íconos"></div><div class="pal" id="icosA" role="group" aria-label="Íconos animados"></div></div>
 </div>
 <div id="shopF"><button type="button" id="shopOk">Listo</button></div>
 </div>
@@ -244,7 +249,8 @@ const SND={
  nope(){const r=aVar(2);aN(440*r,0,.12,{w:'triangle',v:.22});aN(330*r,.14,.18,{w:'triangle',v:.22})},
  play(){const r=aVar(2);[262,330,392,523].forEach((f,i)=>aN(f*r,i*.02,1,{w:'triangle',v:.09}))},
  dice(){for(let i=0;i<4;i++)aBub(300+Math.random()*400,i*.06,.15)},
- hint(){const r=aVar(2);aBell(1568*r,0,.11);aBell(2093*r,.07,.09)}};
+ hint(){const r=aVar(2);aBell(1568*r,0,.11);aBell(2093*r,.07,.09)},
+ truco(){const r=aVar(1);[523,659,784,1047,1319,1568].forEach((f,i)=>aMar(f*r,i*.055,.22));aBell(2093*r,.36,.12);aBell(3136*r,.45,.09)}};
 // window.__snd solo existe en las pruebas automáticas: ahí se anota qué sonido se pidió
 function sfx(k,a){if(!AUD||AUD.state!=='running'||document.hidden)return;window.__snd&&__snd.push(k);try{SND[k](a)}catch(_){}}
 // las estrellitas que salen o llegan seguidas van subiendo de tono
@@ -335,6 +341,25 @@ function back(){const k=cur();if(!k)return;sfx('del');const c=cell(sel.x,sel.y);
  if(A.has(c)&&!locked.has(c))put(c);
  else{const x0=sel.x,y0=sel.y;let i=k.i;while(i>0){if(sel.d)sel.y--;else sel.x--;i--;const c2=cell(sel.x,sel.y);if(!locked.has(c2)){put(c2);break}}if(locked.has(cell(sel.x,sel.y))){sel.x=x0;sel.y=y0}}
  saveSoon();dirty=1}
+/* ---------- Trucos: se escriben con el teclado en cualquier momento, como en los juegos de antes ----------
+   Valen las últimas letras tipeadas, estés en el tablero, en el inicio o en la tienda (también en el campo de la semilla).
+   Las letras del truco no quedan escritas: se sacan solas del crucigrama y del campo. Para sumar otro truco alcanza con una línea acá. */
+const TRUCOS={deluxe:()=>regalo(999)};
+let trucoL='',trucoH=[];
+const trucoOff=()=>{trucoL='';trucoH=[]},MODK=/^(Shift|CapsLock|Dead|Unidentified|Process|AltGraph|Control|Alt|Meta)$/;
+// ch: la letra; h: el paso de deshacer que dejó en el tablero, si escribió algo
+function truco(ch,h){trucoL=(trucoL+ch.toLowerCase()).slice(-16);trucoH.push(h);if(trucoH.length>16)trucoH.shift();
+ for(const k in TRUCOS){if(!trucoL.endsWith(k))continue;
+  // lo que el truco escribió en el tablero se deshace, siempre que siga siendo lo último que se escribió
+  const mine=trucoH.slice(-k.length).filter(Boolean),at=undoS.length-mine.length;
+  if(mine.length&&at>=0&&mine.every((q,i)=>undoS[at+i]===q)){undoS.length=at;let f=null;
+   for(let i=mine.length-1;i>=0;i--){const q=mine[i];if(!locked.has(q.c)){put(q.c,q.prev,false);f=q}}
+   if(f){const wx=f.c%N,wy=fl(f.c/N);setSel(wx+N*Math.round((cam.x-wx)/N),wy+N*Math.round((cam.y-wy)/N),f.d)}
+   updUndo();saveSoon();lastKey='';texts();dirty=1}
+  trucoOff();TRUCOS[k]();return true}
+ return false}
+// una letra tipeada: va al tablero y, de paso, cuenta para los trucos
+function tecla(ch){const top=undoS[undoS.length-1];type(ch);const h=undoS[undoS.length-1];truco(ch,h!==top?h:null)}
 /* lo jugado se guarda en el navegador, aparte para cada semilla: letras, palabras resueltas y dónde estabas */
 // versión del crucigrama guardado: cambia cuando cambia el mundo, así no se mezclan letras viejas con casillas nuevas
 const VER='v4';
@@ -396,6 +421,35 @@ function drawStars(g,now){let busy=false;
 function minus(p,z){starBox.classList.remove('arr');void starBox.offsetWidth;starBox.classList.add('arr');
  const b=starBox.getBoundingClientRect(),el=document.createElement('div');el.className='plus';el.textContent='−'+p;if(z)el.style.zIndex=z;el.style.left=(b.left+b.width/2-14)+'px';el.style.top=(b.top-24)+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),750)}
 
+/* regalo de un truco: los íconos saltan desde el centro de la pantalla y vuelan al contador, que va sumando de a poco.
+   Las estrellas se guardan en el acto; «owed» es lo que el contador todavía no mostró */
+let owed=0;
+function regalo(n){setStars(stars+n);toast('Truco activado');sfx('truco');try{navigator.vibrate&&navigator.vibrate([30,50,30])}catch(_){}
+ const bump=()=>{starBox.classList.remove('arr');void starBox.offsetWidth;starBox.classList.add('arr')};
+ const plus=()=>{const b=starBox.getBoundingClientRect(),el=document.createElement('div');el.className='plus';el.textContent='+'+n;el.style.zIndex=26;el.style.left=(b.left+b.width/2-18)+'px';el.style.top=(b.top-24)+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),750)};
+ if(reduce){bump();plus();return}
+ owed+=n;scount.textContent=stars-owed;
+ const d=Math.min(devicePixelRatio||1,2),W=innerWidth,H=innerHeight,vv=window.visualViewport,vh=vv?vv.height:H,x0=W/2,y0=(vv?vv.offsetTop:0)+vh/2,R=Math.min(W,vh),M=44,t0=performance.now();
+ const c=document.createElement('canvas');c.className='burst';c.style.zIndex=25;c.width=W*d;c.height=H*d;document.body.appendChild(c);
+ const g=c.getContext('2d'),S=cl(R*.07,24,42),fs=cl(R*.2,56,132),back=q=>1+2.7*(q-1)**3+1.7*(q-1)**2;let got=0,snd=0,bumpAt=0;
+ // los íconos salen en espiral desde el centro; cada uno espera su turno y después vuela al contador
+ const parts=[...Array(M)].map((_,i)=>{const a=i*2.4+Math.random()*.4,r=R*(.17+.27*Math.sqrt((i+.5)/M));return {x:x0+r*Math.cos(a),y:y0+r*Math.sin(a)*.8,t:.55+i*.019,rot:(Math.random()-.5)*4,k:.8+Math.random()*.45}});
+ (function f(now){const s=(now-t0)/1000;g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
+  const b=starBox.getBoundingClientRect(),tx=b.left+22,ty=b.top+b.height/2,q0=Math.min(1,s/.45),e0=back(q0),z=S/starSz();
+  // rayitos blancos con borde negro, como al comprar
+  if(s<.5){const q=1-(1-s/.5)**3,R0=fs*.55+q*R*.2,R1=R0+R*.07*(1-q)+10;g.lineCap='round';g.globalAlpha=1-s/.5;
+   for(const [w,cl2] of [[8,'#1a1a1a'],[4,'#fff']]){g.lineWidth=w;g.strokeStyle=cl2;g.beginPath();for(let k=0;k<14;k++){const an=k/14*TAU+.2;g.moveTo(x0+Math.cos(an)*R0,y0+Math.sin(an)*R0*.8);g.lineTo(x0+Math.cos(an)*R1,y0+Math.sin(an)*R1*.8)}g.stroke()}g.globalAlpha=1}
+  for(const p of parts){if(p.done)continue;const u=(s-p.t)/.5;
+   if(u<=0)drawStar(g,x0+(p.x-x0)*e0,y0+(p.y-y0)*e0,z*p.k*Math.min(1,q0*1.4),p.rot*(1-q0)+.12*Math.sin(s*5+p.t*40),Math.min(1,q0*2));
+   else if(u<1){const e=u*u*(2.2-1.2*u),mx=(p.x+tx)/2,my=Math.min(p.y,ty)-R*.16;drawStar(g,(1-e)*(1-e)*p.x+2*(1-e)*e*mx+e*e*tx,(1-e)*(1-e)*p.y+2*(1-e)*e*my+e*e*ty,z*(p.k+(.62-p.k)*e),e*3)}
+   else{p.done=1;got++;owed-=Math.round(n*got/M)-Math.round(n*(got-1)/M);scount.textContent=stars-owed;if(got%3===1)sfx('arrive',snd++);if(now-bumpAt>140){bumpAt=now;bump()}if(got===M)plus()}}
+  // cartel con lo que se ganó: entra con un saltito y se va hacia arriba
+  if(s<1.55){const k=s<.3?back(s/.3):1,o=s<1.2?1:1-(s-1.2)/.35;g.save();g.globalAlpha=Math.max(0,o);g.translate(x0,y0-(s>1.2?(s-1.2)*90:0));g.rotate(-.07);g.scale(k,k);
+   g.font=`700 ${fs}px Fredoka, Outfit, sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=fs*.14;g.strokeStyle=g.fillStyle='#1a1a1a';
+   // con la sombra corrida de los botones del juego
+   g.strokeText('+'+n,0,fs*.075);g.fillText('+'+n,0,fs*.075);g.strokeText('+'+n,0,0);g.fillStyle='#fff';g.fillText('+'+n,0,0);g.restore()}
+  if(got<M||s<1.55)requestAnimationFrame(f);else c.remove()})(t0)}
+
 /* ---------- Comprar una letra ----------
    El botón de al lado del contador pone la letra correcta en la casilla elegida (o en la siguiente libre de la palabra) y la deja fija.
    La primera de cada palabra sale 5 estrellas, la segunda 10, la tercera 15… Hay que mantenerlo apretado, como en la tienda. */
@@ -446,7 +500,32 @@ anD=(p,hole)=>{if((anArea(p)>0)===!!hole)p=p.slice().reverse();return 'M'+p.map(
 // devuelve la figura (d) y su fondo (bk): los macizos solos, que se pintan de blanco debajo para que los huecos no dejen ver la letra
 anShape=(solids,holes=[])=>{const bk=solids.map(p=>anD(p)).join('');return {d:bk+holes.map(p=>anD(p,true)).join(''),bk}},
 // destello de cuatro puntas con los lados hundidos
-anSpark=(cx,cy,R,a)=>{const p=[];for(let k=0;k<4;k++){const a0=a+k*TAU/4,am=a0+TAU/8,a1=a0+TAU/4;p.push(...anQuad([cx+R*Math.cos(a0),cy+R*Math.sin(a0)],[cx+.16*R*Math.cos(am),cy+.16*R*Math.sin(am)],[cx+R*Math.cos(a1),cy+R*Math.sin(a1)],6))}return p};
+anSpark=(cx,cy,R,a)=>{const p=[];for(let k=0;k<4;k++){const a0=a+k*TAU/4,am=a0+TAU/8,a1=a0+TAU/4;p.push(...anQuad([cx+R*Math.cos(a0),cy+R*Math.sin(a0)],[cx+.16*R*Math.cos(am),cy+.16*R*Math.sin(am)],[cx+R*Math.cos(a1),cy+R*Math.sin(a1)],6))}return p},
+// cuerpo que gira sobre su eje (vértices V, caras F), visto un poco desde arriba: quedan las caras que miran al frente,
+// achicadas para que se vea una rendija entre ellas; el fondo blanco son esas mismas caras enteras
+anSolid=(V,F,a,s,tilt,cy,gap)=>{const ca=Math.cos(a),sa=Math.sin(a),cf=Math.cos(tilt),sf=Math.sin(tilt),S=[],B=[],P=V.map(([x,y,z])=>{const Z=-x*sa+z*ca;return [x*ca+z*sa,y*cf-Z*sf,y*sf+Z*cf]});
+ for(const f of F){const p=f.map(i=>P[i]),c=[0,1,2].map(k=>p.reduce((q,w)=>q+w[k],0)/p.length),u=[0,1,2].map(k=>p[1][k]-p[0][k]),v=[0,1,2].map(k=>p[2][k]-p[0][k]),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+  // la cara se ve si su normal, puesta hacia afuera, apunta a quien mira
+  if((n[0]*c[0]+n[1]*c[1]+n[2]*c[2]<0?-n[2]:n[2])/(Math.hypot(n[0],n[1],n[2])||1)<.14)continue;
+  const q=p.map(w=>[12+s*w[0],cy-s*w[1]]),cx=12+s*c[0],cq=cy-s*c[1];S.push(q.map(([x,y])=>[cx+(x-cx)*gap,cq+(y-cq)*gap]));B.push(q)}
+ const o=anShape(S);o.bk=B.map(p=>anD(p)).join('');return o},
+// arranque y frenada suaves
+anEase=u=>u<.5?2*u*u:1-2*(1-u)*(1-u),
+// hasta dónde llega, en cada dirección, una estrella de n puntas (radio 1; q es el radio de los entrantes)
+anStar=(n,q,th)=>{const al=Math.PI/n,m=((th%(2*al))+2*al)%(2*al),x=m<=al?m:2*al-m;return q*Math.sin(al)/(q*Math.sin(al-x)+Math.sin(x))},
+// hasta dónde llega una figura (uno o más polígonos) desde un centro, en N direcciones
+anRadial=(polys,cx,cy,N)=>Array.from({length:N},(_,j)=>{const th=j/N*TAU,ux=Math.cos(th),uy=Math.sin(th);let best=0;
+ for(const p of polys)for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],ex=b[0]-a[0],ey=b[1]-a[1],den=ux*ey-uy*ex;if(Math.abs(den)<1e-9)continue;const t=((a[0]-cx)*ey-(a[1]-cy)*ex)/den,w=((a[0]-cx)*uy-(a[1]-cy)*ux)/den;if(t>best&&w>=-1e-6&&w<=1+1e-6)best=t}
+ return best});
+// para el Comodín: las siluetas de cinco íconos (estrella, corazón, flor, diamante y moneda), medidas desde un mismo centro en 120 direcciones.
+// Son los mismos dibujos de la lista de abajo; se calculan una sola vez, la primera vez que hacen falta
+let COMO=null;
+const como=()=>COMO||(COMO=[
+ [[[12,2.6],[15.64,7.98],[21.89,9.79],[17.9,14.92],[18.11,21.41],[12,19.2],[5.89,21.41],[6.1,14.92],[2.11,9.79],[8.36,7.98]]],
+ [[...anCub([12,20.6],[6.2,16.8],[2.6,13.4],[2.6,9.2],16),...anCub([2.6,9.2],[2.6,6.1],[4.9,3.9],[7.7,3.9],12),...anCub([7.7,3.9],[9.6,3.9],[11.1,5],[12,6.5],10),...anCub([12,6.5],[12.9,5],[14.4,3.9],[16.3,3.9],10),...anCub([16.3,3.9],[19.1,3.9],[21.4,6.1],[21.4,9.2],12),...anCub([21.4,9.2],[21.4,13.4],[17.8,16.8],[12,20.6],16)]],
+ [...[0,1,2,3,4].map(i=>{const a=(-90+i*72)*Math.PI/180;return anCirc(12+5.2*Math.cos(a),12.4+5.2*Math.sin(a),4.2,40)}),anCirc(12,12.4,4,24)],
+ [[[6.4,3.6],[17.6,3.6],[21.4,8.8],[12,21],[2.6,8.8]]],
+ [anCirc(12,12,9.8,72)]].map(p=>anRadial(p,12,11.6,120)));
 const SKULL='M12 2.8c4.8 0 8.2 3.2 8.2 7.6 0 2.6-1.2 4.4-3 5.4v2.6c0 1-.8 1.8-1.8 1.8H8.6c-1 0-1.8-.8-1.8-1.8v-2.6c-1.8-1-3-2.8-3-5.4 0-4.4 3.4-7.6 8.2-7.6Z';
 const ICONS=[
  {id:'estrella',n:'Estrella',d:'M12 2.6 15.64 7.98 21.89 9.79 17.9 14.92 18.11 21.41 12 19.2 5.89 21.41 6.1 14.92 2.11 9.79 8.36 7.98Z'},
@@ -457,6 +536,10 @@ const ICONS=[
  {id:'gema',n:'Diamante',d:'M6.4 3.6h11.2l3.8 5.2L12 21 2.6 8.8Z'},
  {id:'planeta',n:'Planeta',bk:circ(12,12,6.2)+ell(12,12,11,3.6,-24),d:circ(12,12,6.2)+ell(12,12,11,3.6,-24)+ell(12,12,8.8,1.9,-24,1)},
  {id:'luna',n:'Luna',d:'M15.2 3.2A9 9 0 1 0 21 16.2 7.3 7.3 0 0 1 15.2 3.2Z'},
+ // esmeralda: la talla de ocho lados vista de arriba (borde, rendija blanca y mesa)
+ {id:'esmeralda',n:'Esmeralda',...anShape([anRot(anCirc(12,12,10.1,8),Math.PI/8),anRot(anCirc(12,12,5.1,8),Math.PI/8)],[anRot(anCirc(12,12,6.9,8),Math.PI/8)])},
+ // hueso regordete: una caña corta con dos bochas en cada punta, inclinado
+ {id:'hueso',n:'Hueso',...anShape([[[6.2,8.8],[17.8,8.8],[17.8,15.2],[6.2,15.2]],anCirc(6.2,9.1,4.1,28),anCirc(6.2,14.9,4.1,28),anCirc(17.8,9.1,4.1,28),anCirc(17.8,14.9,4.1,28)].map(p=>anRot(p,-.62)))},
  // ojo: mira de un lado al otro y cada tanto parpadea
  {id:'a-ojo',n:'Ojo',f:t=>{const u=t%2.8,o=u<.26?Math.max(.1,Math.abs(Math.cos(Math.PI*u/.26))):1,px=12+2.4*Math.sin(t*1.4);
   const al=[...anQuad([2.2,12],[12,12-10.4*o],[21.8,12],14),...anQuad([21.8,12],[12,12+10.4*o],[2.2,12],14)];
@@ -468,12 +551,22 @@ const ICONS=[
  {id:'a-galaxia',n:'Galaxia',f:t=>{const arm=o=>{const L=[],R=[];for(let i=0;i<=22;i++){const th=i/22*4.4,r=2+1.62*th,w=(1-i/22)*1.25+.28,an=-t*1.1+o+th,c=Math.cos(an),s=Math.sin(an);L.push([12+(r+w)*c,12+(r+w)*s]);R.push([12+(r-w)*c,12+(r-w)*s])}return L.concat(R.reverse())};
   return anShape([anCirc(12,12,2.9,18),arm(0),arm(Math.PI)])}},
  {id:'a-brillo',n:'Brillito',f:t=>{const k=.5+.5*Math.sin(t*4);return anShape([anSpark(10.6,13.2,5.6+4*k,-Math.PI/2+.3*Math.sin(t*2)),anSpark(18.8,5.4,1.3+3.2*(1-k),-Math.PI/2)])}},
- // cubo: gira; se le ven la tapa y las caras de adelante, separadas por una rendija (el fondo blanco son las caras enteras)
- {id:'a-cubo',n:'Cubo',f:t=>{const a=t*.8+.6,ca=Math.cos(a),sa=Math.sin(a),cf=Math.cos(.62),sf=Math.sin(.62),S=[],B=[];
-  const V=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]].map(([x,y,z])=>{const X=x*ca+z*sa,Z=-x*sa+z*ca;return [12+5.5*X,12.4-5.5*(y*cf-Z*sf),y*sf+Z*cf]});
-  for(const f of [[0,1,2,3],[4,5,6,7],[0,3,7,4],[1,2,6,5],[3,2,6,7],[0,1,5,4]]){const p=f.map(i=>V[i]);if((p[0][2]+p[1][2]+p[2][2]+p[3][2])/4<.14)continue;
-   const cx=(p[0][0]+p[1][0]+p[2][0]+p[3][0])/4,cy=(p[0][1]+p[1][1]+p[2][1]+p[3][1])/4;S.push(p.map(([x,y])=>[cx+(x-cx)*.86,cy+(y-cy)*.86]));B.push(p.map(([x,y])=>[x,y]))}
-  const o=anShape(S);o.bk=B.map(p=>anD(p)).join('');return o}}
+ // cubo y pirámide: giran; se les ven las caras de adelante, separadas por una rendija
+ {id:'a-cubo',n:'Cubo',f:t=>anSolid([[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],[[0,1,2,3],[4,5,6,7],[0,3,7,4],[1,2,6,5],[3,2,6,7],[0,1,5,4]],t*.8+.6,5.5,.62,12.4,.86)},
+ {id:'a-piramide',n:'Pirámide',f:t=>anSolid([[0,1.2,0],[-1,-.8,-1],[1,-.8,-1],[1,-.8,1],[-1,-.8,1]],[[0,1,2],[0,2,3],[0,3,4],[0,4,1],[1,2,3,4]],t*.8+.6,7,.5,10.85,.88)},
+ // mutante: un cubo que se afina hasta ser pirámide y vuelve a ser cubo, sin dejar de girar (arranca a mitad de camino, así quieto no se confunde con el cubo)
+ {id:'a-mutante',n:'Mutante',f:t=>{const u=((t+1.575)%4.4)/4.4,s=u<.2?1:u<.5?1-anEase((u-.2)/.3):u<.7?0:anEase((u-.7)/.3),F=[[0,1,2,3],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]];if(s>.12)F.push([4,5,6,7]);
+  return anSolid([[-1,-1,-1],[1,-1,-1],[1,-1,1],[-1,-1,1],[-s,1,-s],[s,1,-s],[s,1,s],[-s,1,s]],F,t*.8+.6,5.6,.6,12.3,.86)}},
+ // cambiaformas: una figura que pasa de triángulo a cuadrado, pentágono, hexágono y círculo mientras gira despacio
+ {id:'a-formas',n:'Cambiaformas',f:t=>{const seq=[3,4,5,6,0],KR=[.86,0,0,1.08,1,.97,.95],T=1.6,i=Math.floor(t/T)%5,u=anEase(Math.min(1,(t%T)/T/.45)),A=seq[i],B=seq[(i+1)%5],rot=-Math.PI/2+t*.35;
+  const rad=(n,th)=>KR[n]*(n?Math.cos(Math.PI/n)/Math.cos(((th%(TAU/n))+TAU/n)%(TAU/n)-Math.PI/n):1);
+  return anShape([Array.from({length:72},(_,j)=>{const th=j/72*TAU,r=9.3*((1-u)*rad(A,th)+u*rad(B,th));return [12+r*Math.cos(th+rot),12.2+r*Math.sin(th+rot)]})])}},
+ // comodín: se va convirtiendo en cinco de los íconos (arranca a mitad de camino entre la estrella y el corazón, así quieto no es igual a ninguno)
+ {id:'a-comodin',n:'Comodín',f:t=>{const R=como(),T=1.7,s=t+.34,i=Math.floor(s/T)%5,u=anEase(Math.min(1,(s%T)/T/.4)),A=R[i],B=R[(i+1)%5];
+  return anShape([A.map((a,j)=>{const th=j/120*TAU,r=(1-u)*a+u*B[j];return [12+r*Math.cos(th),11.6+r*Math.sin(th)]})])}},
+ // estrella cambiante: pasa de ocho puntas a cuatro y a cinco mientras gira despacio
+ {id:'a-puntas',n:'Estrella cambiante',f:t=>{const seq=[[8,.66],[4,.44],[5,.5]],T=1.9,i=Math.floor(t/T)%3,u=anEase(Math.min(1,(t%T)/T/.42)),[n1,q1]=seq[i],[n2,q2]=seq[(i+1)%3],rot=-Math.PI/2+t*.3;
+  return anShape([Array.from({length:160},(_,j)=>{const th=j/160*TAU,r=10.2*((1-u)*anStar(n1,q1,th)+u*anStar(n2,q2,th));return [12+r*Math.cos(th+rot),12+r*Math.sin(th+rot)]})])}}
 ];
 // la figura quieta de cada animado: para las etiquetas de precio, la lluvia al comprar y quien pidió menos movimiento
 ICONS.forEach(k=>{if(k.f)Object.assign(k,k.f(0))});
@@ -725,7 +818,7 @@ function dragM(m,close){const c=m.firstElementChild,s=stOf(m);let d=null;
  c.addEventListener('pointerup',end,true);c.addEventListener('pointercancel',end,true);
  // el click que llega después de arrastrar no cuenta
  c.addEventListener('click',e=>{if(performance.now()-dragAt<350){e.stopPropagation();e.preventDefault()}},true)}
-function setStars(n){stars=n;try{localStorage.setItem('cruci-estrellas',String(stars))}catch(_){}scount.textContent=stars;starBox.setAttribute('aria-label',`Tienda: ${stars} estrellas`);if(shopOn())shopList();updHint()}
+function setStars(n){stars=n;try{localStorage.setItem('cruci-estrellas',String(stars))}catch(_){}scount.textContent=stars-owed;starBox.setAttribute('aria-label',`Tienda: ${stars} estrellas`);if(shopOn())shopList();updHint()}
 /* vista previa: un pedacito de tablero con el color y el ícono que se están mirando */
 const PV=['..#...#....#..','.....##..#....','#..#.....#...#','...##...#.....','.#.....#...#..'],PVW='SOLER';
 let pv={bg:'clasico',skin:'estrella'},pick=null,hold=null;
@@ -753,7 +846,7 @@ const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.6l4.3 
 // tocar algo lo muestra en la vista previa; si ya es tuyo se pone, si no el botón de abajo pasa a "Mantené para desbloquear"
 function shopList(){
  const keep={};$('fxs').querySelectorAll('canvas.anim').forEach(c=>keep[c.parentNode.dataset.id]=c);
- for(const [id,k,items] of [['cols','bg',COLORS.filter(t=>!t.fx)],['fxs','bg',COLORS.filter(t=>t.fx)],['icos','skin',ICONS]]){const box=$(id);box.innerHTML='';
+ for(const [id,k,items] of [['cols','bg',COLORS.filter(t=>!t.fx)],['fxs','bg',COLORS.filter(t=>t.fx)],['icos','skin',ICONS.filter(t=>!t.f)],['icosA','skin',ICONS.filter(t=>t.f)]]){const box=$(id);box.innerHTML='';
   for(const it of items){const on=pv[k]===it.id,use=wear[k]===it.id,mine=own[k].includes(it.id),b=document.createElement('button');b.type='button';b.className=(k==='bg'?'sw':'ic')+(on?' on':'')+(use?' use':'');b.dataset.id=it.id;
    b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',it.n+(mine?'':`, cuesta ${it.p} estrellas`));b.title=it.n;
    if(k==='bg'){b.style.backgroundColor=`rgb(${it.fl})`;b.style.color=edgeOf(it.fl);if(it.fx){b.classList.add('fx');if(it.img)b.style.backgroundImage=`url(${it.img.src})`}if(use)b.innerHTML=CHECK}
@@ -761,7 +854,9 @@ function shopList(){
    if(k==='bg'&&it.fx){if(keep[it.id])b.prepend(keep[it.id]);else b.insertAdjacentHTML('afterbegin','<canvas class="anim" width="96" height="96" aria-hidden="true"></canvas>')}
    if(!mine)b.insertAdjacentHTML('beforeend',`<span class="tag">${mono()}${it.p}</span>`);
    b.onclick=()=>{sfx('pick');pv[k]=it.id;pick={k,it};if(mine)apply(k,it.id);shopList();const nb=box.querySelector(`[data-id="${it.id}"]`);nb&&nb.focus({preventScroll:true})};
-   box.appendChild(b)}}
+   box.appendChild(b)}
+  // cada grupo ocupa siempre sus dos filas de cinco, aunque todavía no esté completo
+  for(let i=items.length;i<10;i++)box.insertAdjacentHTML('beforeend','<i class="ph" aria-hidden="true"></i>')}
  okBtn();drawPrev();scrFit(shop)}
 // botón de abajo: "Listo" cierra; con algo bloqueado elegido, hay que mantenerlo apretado para comprarlo
 const ok=$('shopOk');
@@ -798,7 +893,7 @@ ok.addEventListener('contextmenu',e=>e.preventDefault());
 // un lienzo chico de WebGL dibuja cada fondo especial y se copia a su círculo, 30 veces por segundo
 const SWC=document.createElement('canvas');SWC.width=SWC.height=96;let SWG=null,swAt=0;
 function swAnim(now){if(!shopOn())return;requestAnimationFrame(swAnim);if(now-swAt<33)return;swAt=now;
- if(!reduce){if(tab==='skin')for(const b of $('icos').children){const ic=find('skin',b.dataset.id),q=ic.f&&b.firstElementChild.children;if(q&&q.length>1){const o=ic.f(now/1000);q[0].setAttribute('d',o.bk);q[1].setAttribute('d',o.d)}}
+ if(!reduce){if(tab==='skin')for(const b of $('icosA').querySelectorAll('.ic')){const ic=find('skin',b.dataset.id),q=ic.f&&b.firstElementChild.children;if(q&&q.length>1){const o=ic.f(now/1000);q[0].setAttribute('d',o.bk);q[1].setAttribute('d',o.d)}}
   if(find('skin',pv.skin).f)drawPrev()}
  if(tab!=='bg')return;if(SWG===null)SWG=makeGL(SWC,true)||false;if(!SWG)return;
  for(const c of $('fxs').querySelectorAll('canvas.anim')){SWG.draw(find('bg',c.parentNode.dataset.id),(now-fxT0)/1000,[0,0],.45,1);c.getContext('2d').drawImage(SWC,0,0)}}
@@ -809,7 +904,7 @@ function setTab(t,foc){tab=t;for(const [b,p,k] of TABS){const on=k===t;$(b).setA
 for(const [b,,k] of TABS){$(b).addEventListener('click',()=>{if(tab!==k){sfx('pick');setTab(k)}});
  $(b).addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();sfx('pick');setTab(tab==='bg'?'skin':'bg',true)}})}
 function openShop(){sfx('open');fxThumbs();pv={...wear};pick=null;shop.hidden=false;setTab(tab);shopList();showM(shop);requestAnimationFrame(swAnim);document.body.classList.add('tienda');starBox.setAttribute('aria-expanded','true');updHint();
- const on=$(tab==='bg'?'cols':'icos').querySelector('.on');(on||ok).focus({preventScroll:true})}
+ const on=$(tab==='bg'?'pBg':'pIc').querySelector('.on');(on||ok).focus({preventScroll:true})}
 function closeShop(){if(!shopOn())return;sfx('close');holdEnd();hideM(shop);document.body.classList.remove('tienda');starBox.setAttribute('aria-expanded','false');pv={...wear};pick=null;updHint();starBox.focus()}
 starBox.addEventListener('click',()=>shopOn()?closeShop():openShop());$('shopX').addEventListener('click',closeShop);
 shop.addEventListener('click',e=>{if(e.target===shop)closeShop()});
@@ -877,7 +972,7 @@ function grow(now){
 /* ---------- Dibujo ----------
    El tablero se dibuja por tandas en mosaicos que se guardan: al moverte solo se copian, no se vuelven a pintar.
    Cada mosaico se rehace cuando cambia el zoom o cuando aparecen casillas nuevas en esa tanda. */
-const tiles=new Map(),chg=new Map();let zooming=false,zoomT=0,frame=0;
+const tiles=new Map(),chg=new Map(),GP=new Float32Array((K+1)*(K+1));let zooming=false,zoomT=0,frame=0;
 // una casilla terminó (o va a terminar) de aparecer: su tanda y las vecinas tienen que redibujarse
 function touch(x,y,tm){const cx=fl(x/K),cy=fl(y/K);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const k=md(cx+dx,WN)+','+md(cy+dy,WN);if((chg.get(k)||0)<tm)chg.set(k,tm)}}
 function renderTile(cx,cy,now){
@@ -916,10 +1011,21 @@ function render(now){
   if(stale&&budget>0&&c>0){budget--;T=renderTile(md(cx,WN),md(cy,WN),now)}else if(stale)animating=true;
   const X=PX(cx*K),Y=PY(cy*K);
   if(T){T.used=frame;g.drawImage(T.cv,X,Y,T.z===z?T.cv.width/dpr:S,T.z===z?T.cv.height/dpr:S);if(T.z!==z)animating=true}
-  // casillas que todavía no están en el mosaico: las que están apareciendo y las recién terminadas
-  if(!T||c>T.rt){const rt=T?T.rt:-1;for(let y=0;y<K;y++)for(let x=0;x<K;x++){const wx=cx*K+x,wy=cy*K+y,t=grown.get(cell(wx,wy));if(t===undefined||t+DUR<=rt||!isWhite(solAt(wx,wy)))continue;
-   const p=reduce?1:cl((now-t)/DUR,0,1),Xc=PX(wx),Yc=PY(wy),s0=PX(wx+1)-Xc,e=1-(1-p)**3,s1=s0*e;if(p<1)animating=true;
-   g.globalAlpha=Math.min(1,p*1.6);g.fillStyle=THM.paper;g.fillRect(Xc+(s0-s1)/2,Yc+(s0-s1)/2,s1,s1);g.globalAlpha=1}}}
+  // casillas que todavía no están en el mosaico: las que están apareciendo y las recién terminadas.
+  // Las líneas entran junto con ellas, de a poco: cada una se va marcando a medida que se completan las dos casillas que separa
+  if(!T||c>T.rt){const rt=T?T.rt:-1,n=K+1;
+   // avance de cada casilla de la tanda, más la columna y la fila de al lado: -1 no hay casilla blanca, 2 ya está en el mosaico
+   for(let y=-1;y<K;y++)for(let x=-1;x<K;x++){const wx=cx*K+x,wy=cy*K+y,t=grown.get(cell(wx,wy));GP[(y+1)*n+x+1]=t===undefined||!isWhite(solAt(wx,wy))?-1:t+DUR<=rt?2:reduce?1:cl((now-t)/DUR,0,1)}
+   g.fillStyle=THM.paper;
+   for(let y=0;y<K;y++)for(let x=0;x<K;x++){const p=GP[(y+1)*n+x+1];if(p<0||p===2)continue;
+    const wx=cx*K+x,wy=cy*K+y,Xc=PX(wx),Yc=PY(wy),s0=PX(wx+1)-Xc,e=1-(1-p)**3,s1=s0*e;if(p<1)animating=true;
+    g.globalAlpha=Math.min(1,p*1.6);g.fillRect(Xc+(s0-s1)/2,Yc+(s0-s1)/2,s1,s1)}
+   // las mismas líneas finas que después quedan en el mosaico, en el mismo lugar
+   if(z>=9){const la=Math.min(1,(z-8)/12);g.fillStyle=THM.line;
+    for(let y=0;y<K;y++)for(let x=0;x<K;x++){const p=GP[(y+1)*n+x+1];if(p<0)continue;const l=GP[(y+1)*n+x],u=GP[y*n+x+1];
+     if(l>=0&&l+p<4){const a=Math.min(l,p,1);g.globalAlpha=la*a*a;g.fillRect(X+x*z,Y+y*z,1,z)}
+     if(u>=0&&u+p<4){const a=Math.min(u,p,1);g.globalAlpha=la*a*a;g.fillRect(X+x*z,Y+y*z,z,1)}}}
+   g.globalAlpha=1}}
  const cap=Math.max(30,(cx1-cx0+1)*(cy1-cy0+1)+6);if(tiles.size>cap){const old=[...tiles.entries()].sort((a,b)=>a[1].used-b[1].used);for(let i=0;i<tiles.size-cap;i++)tiles.delete(old[i][0])}
  // palabra elegida: gris suave y borde negro grueso
  if(k){const ex=k.o.d?1:k.o.L,ey=k.o.d?k.o.L:1,X=PX(k.sx),Y=PY(k.sy),W=PX(k.sx+ex)-X,H=PY(k.sy+ey)-Y;
@@ -981,8 +1087,12 @@ async function load(seed){const tok=++loadTok;if(saveT)saveNow();reset();SEED=se
    Atrás se ve el crucigrama de la semilla escrita, moviéndose despacio. Jugar lo frena y elige la casilla del centro. */
 const seedIn=$('seed'),randSeed=()=>String(10000+fl(Math.random()*90000));
 const seedOf=()=>seedIn.value.trim().slice(0,24)||'1';
-let seedT=0,panAt=0;
-seedIn.addEventListener('input',()=>{markSave();clearTimeout(seedT);seedT=setTimeout(()=>{if(seedOf()!==SEED)load(seedOf())},450)});
+let seedT=0,panAt=0,seed0='';
+seedIn.addEventListener('focus',()=>{seed0=seedIn.value});
+seedIn.addEventListener('input',e=>{
+ // un truco escrito en este campo vale igual, y se borra del campo (si queda vacío, vuelve la semilla que había)
+ if(!e.inputType||e.inputType.startsWith('insert')){const v=seedIn.value.toLowerCase();for(const k in TRUCOS)if(v.endsWith(k)){seedIn.value=seedIn.value.slice(0,-k.length).trim()||seed0||SEED;trucoOff();TRUCOS[k]();break}}
+ markSave();clearTimeout(seedT);seedT=setTimeout(()=>{if(seedOf()!==SEED)load(seedOf())},450)});
 seedIn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();play()}});
 $('dice').addEventListener('click',()=>{sfx('dice');seedIn.value=randSeed();markSave();const d=$('dice');d.classList.remove('roll');void d.offsetWidth;d.classList.add('roll');load(seedOf())});
 $('play').addEventListener('click',play);
@@ -1054,11 +1164,14 @@ const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(pts.size
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();const d=cl(e.deltaMode?e.deltaY*16:e.deltaY,-60,60);zoomAt(e.offsetX,e.offsetY,Math.exp(-d*(e.ctrlKey?.005:.0011)))},{passive:false});
 addEventListener('keydown',e=>{
+ // trucos: en el inicio y en la tienda las letras también cuentan (lo que se escribe en el campo de la semilla lo avisa el propio campo)
+ if(homeOn()||shopOn()){if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[a-zñA-ZÑ]$/.test(e.key)){if(document.activeElement!==seedIn)truco(e.key,null)}else if(!MODK.test(e.key))trucoOff()}
  if(homeOn())return;
  if((e.ctrlKey||e.metaKey)&&!e.altKey&&!shopOn()){const q=e.key.toLowerCase();
-  if(q==='z'){e.preventDefault();e.shiftKey?redo():undo();return}if(q==='y'){e.preventDefault();redo();return}}
+  if(q==='z'){e.preventDefault();trucoOff();e.shiftKey?redo():undo();return}if(q==='y'){e.preventDefault();trucoOff();redo();return}}
  if(e.ctrlKey||e.metaKey||e.altKey||shopOn())return;const k=e.key,inp=document.activeElement===ki;if(document.activeElement&&document.activeElement.tagName==='BUTTON'&&(k==='Enter'||k===' '))return;
- if(/^[a-zñA-ZÑáéíóúüÁÉÍÓÚÜ]$/.test(k)){if(!inp){type(norm(k.toUpperCase()));e.preventDefault()}return}
+ if(/^[a-zñA-ZÑáéíóúüÁÉÍÓÚÜ]$/.test(k)){if(!inp){tecla(norm(k.toUpperCase()));e.preventDefault()}return}
+ if(!MODK.test(k))trucoOff();
  if(k==='ArrowLeft'){move(-1,0);e.preventDefault()}else if(k==='ArrowRight'){move(1,0);e.preventDefault()}
  else if(k==='ArrowUp'){move(0,-1);e.preventDefault()}else if(k==='ArrowDown'){move(0,1);e.preventDefault()}
  else if(k==='Tab'){nextWord(e.shiftKey?-1:1);e.preventDefault()}
@@ -1069,9 +1182,9 @@ addEventListener('keydown',e=>{
 ki.addEventListener('focus',()=>{if(ki.value!==' ')ki.value=' ';try{ki.setSelectionRange(1,1)}catch(_){}});
 ki.addEventListener('input',e=>{
  if(e.inputType&&e.inputType.startsWith('history')){}
- else if(e.inputType&&e.inputType.startsWith('delete'))back();
- else if(e.data===' ')toggleDir();
- else{const ch=norm(((e.data||ki.value.trim()).slice(-1)||'').toUpperCase());if(/^[A-ZÑ]$/.test(ch))type(ch)}
+ else if(e.inputType&&e.inputType.startsWith('delete')){back();trucoOff()}
+ else if(e.data===' '){toggleDir();trucoOff()}
+ else{const ch=norm(((e.data||ki.value.trim()).slice(-1)||'').toUpperCase());if(/^[A-ZÑ]$/.test(ch))tecla(ch)}
  ki.value=' ';try{ki.setSelectionRange(1,1)}catch(_){}});
 function resize(){const b=$('stage');bw=b.clientWidth;bh=b.clientHeight;dpr=Math.min(window.devicePixelRatio||1,2);cv.width=Math.max(1,Math.round(bw*dpr));cv.height=Math.max(1,Math.round(bh*dpr));tiles.clear();dirty=1}
 new ResizeObserver(resize).observe($('stage'));
