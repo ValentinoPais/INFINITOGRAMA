@@ -26,6 +26,8 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;-webkit-
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #stage{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100%);overflow:hidden;touch-action:none;background:var(--floor,#0c0c0c);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #bgl{position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none}
+/* oscurece el fondo que se ve por los pozos (opciones); va entre el fondo y el tablero */
+#osc{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
 button{touch-action:manipulation}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
 #cv.drag{cursor:grabbing}
@@ -39,22 +41,27 @@ button{touch-action:manipulation}
 #ptxt .sk{display:inline-block;flex:none;width:9.5em;height:.95em;border-radius:3px;background:linear-gradient(100deg,color-mix(in srgb,var(--ink) 12%,var(--paper)) 30%,var(--paper) 50%,color-mix(in srgb,var(--ink) 12%,var(--paper)) 70%) 0 0/250% 100%;animation:sk 1.1s linear infinite}
 @keyframes sk{from{background-position:100% 0}to{background-position:-150% 0}}
 #boot{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;font:500 15px Outfit,sans-serif;color:#8a8a8a;pointer-events:none;transition:opacity .3s}
-/* abajo a la derecha: comprar una letra y el contador de estrellas */
+/* abajo a la derecha: una sola pill con el botón de comprar una letra (la A, con el precio en una etiqueta como las de la tienda) y el contador de estrellas */
 #dock{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;gap:10px;pointer-events:none}
 #dock>*{pointer-events:auto}
 /* en el celu, con el teclado abierto, los botones de abajo quedan justo arriba del teclado (también en iPhone) */
 .vv #dock,.vv #undo{bottom:auto;top:calc(var(--vvt,0px) + var(--vvh,100vh) - 58px - env(safe-area-inset-bottom))}
-#stars{position:relative;display:flex;align-items:center;gap:7px;height:42px;padding:0 15px 0 10px;border:2.5px solid #1a1a1a;border-radius:21px;background:var(--paper);color:var(--ink);font:600 19px Fredoka,Outfit,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;box-shadow:0 3px 0 #1a1a1a;transform:rotate(-2deg)}
+#pill{position:relative;display:flex;align-items:center;height:42px;border:2.5px solid #1a1a1a;border-radius:21px;background:var(--paper);box-shadow:0 3px 0 #1a1a1a;transform:rotate(-2deg)}
+#stars{display:flex;align-items:center;gap:7px;height:100%;padding:0 15px 0 26px;border:0;border-radius:0 18px 18px 0;background:none;color:var(--ink);font:600 19px Fredoka,Outfit,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer}
 body.tienda #dock{z-index:11}
-#stars:hover{background:color-mix(in srgb,var(--ink) 6%,var(--paper))}#stars:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#stars:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}#stars:focus-visible{outline:2px solid #fff;outline-offset:3px}
 #stars svg{width:23px;height:23px;flex:none;display:block}
 /* deshacer en el celu (en la compu está Ctrl+Z) */
 #undo{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;width:46px;height:42px;display:none;align-items:center;justify-content:center;padding:0;border:2.5px solid #1a1a1a;border-radius:21px;background:var(--paper);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 #1a1a1a;transform:rotate(2deg)}
 #undo svg,#menu svg{width:22px;height:22px}
-/* comprar la letra de la casilla elegida: hay que mantenerlo apretado y se va llenando de color */
-#hint{--p:0;position:relative;display:flex;align-items:center;gap:5px;height:42px;padding:0 12px 0 9px;border:2.5px solid #1a1a1a;border-radius:21px;background:linear-gradient(90deg,var(--fill,#ffc53d) calc(var(--p)*100%),var(--paper) calc(var(--p)*100%));color:var(--ink);font:600 19px Fredoka,Outfit,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;box-shadow:0 3px 0 #1a1a1a;transform:rotate(2deg);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
-#hint[hidden]{display:none}#hint>svg{width:23px;height:23px;flex:none;display:block}#hico{display:flex}#hico svg{width:19px;height:19px;display:block}
-#hint.hold{transform:rotate(2deg) scale(.95)}#hint.poor>*{opacity:.45}
+/* comprar la letra de la casilla elegida: un botón redondo adentro de la pill; hay que mantenerlo apretado y se va llenando de color.
+   Sin casilla elegida queda apagado, y con la tienda abierta se ve como debajo de la ventana (el contador sigue arriba) */
+#hint{--p:0;position:relative;z-index:1;flex:none;width:32px;height:32px;margin-left:3px;padding:0;display:flex;align-items:center;justify-content:center;border:2.5px solid #1a1a1a;border-radius:50%;background:linear-gradient(0deg,var(--fill,#ffc53d) calc(var(--p)*100%),var(--paper) calc(var(--p)*100%));color:var(--ink);cursor:pointer;box-shadow:0 2px 0 #1a1a1a;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;transition:filter .3s ease}
+#hint>svg{width:19px;height:19px;flex:none;display:block}#hico{display:flex}
+#hint .tag{right:-22px;bottom:-11px}
+#hint.hold{transform:scale(.93)}#hint.poor>svg{opacity:.4}
+#hint.idle{cursor:default}#hint.idle>svg{opacity:.28}#hint.idle .tag{display:none}
+body.tienda #hint{filter:brightness(.4);pointer-events:none}
 /* avisos cortos (por ejemplo «mantené apretado»): entran desde abajo y se van solos.
    En pantallas angostas o con el teclado del celu abierto entran desde arriba: abajo taparían el contador y el botón de comprar letra */
 #toast{position:fixed;z-index:30;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));max-width:min(420px,calc(100vw - 150px));padding:10px 16px;border:2.5px solid #fffaf0;border-radius:16px;background:#1a1a1a;color:#fffaf0;font:600 15px/1.3 Fredoka,Outfit,sans-serif;text-align:center;pointer-events:none;box-shadow:0 4px 0 rgba(0,0,0,.35);transform:translate(-50%,calc(100% + 60px));transition:transform .32s cubic-bezier(.2,.9,.3,1.25)}
@@ -67,20 +74,25 @@ body.tienda #dock{z-index:11}
 #menu[hidden]{display:none}#menu:active{transform:rotate(-2deg) translateY(2px);box-shadow:0 1px 0 #1a1a1a}
 @media (pointer:coarse){#undo:not([hidden]){display:flex}}
 /* llegada de cada estrella: el contador se sacude, su estrella gira y sale un +1 */
-#stars.arr{animation:shake .35s}@keyframes shake{20%{transform:rotate(-2deg) translateX(-4px) rotate(-3deg)}50%{transform:rotate(-2deg) translateX(4px) rotate(3deg)}80%{transform:rotate(-2deg) translateX(-2px)}}
-#stars.arr svg{animation:spin .5s ease-out}@keyframes spin{50%{transform:scale(1.35) rotate(144deg)}100%{transform:rotate(360deg)}}
+#pill.arr{animation:shake .35s}@keyframes shake{20%{transform:rotate(-2deg) translateX(-4px) rotate(-3deg)}50%{transform:rotate(-2deg) translateX(4px) rotate(3deg)}80%{transform:rotate(-2deg) translateX(-2px)}}
+#pill.arr #stars svg{animation:spin .5s ease-out}@keyframes spin{50%{transform:scale(1.35) rotate(144deg)}100%{transform:rotate(360deg)}}
 .plus{position:fixed;z-index:6;font:700 16px Outfit,sans-serif;color:#fff;pointer-events:none;text-shadow:1.5px 0 #1a1a1a,-1.5px 0 #1a1a1a,0 1.5px #1a1a1a,0 -1.5px #1a1a1a,1px 1px #1a1a1a,-1px -1px #1a1a1a,1px -1px #1a1a1a,-1px 1px #1a1a1a;animation:up .7s ease-out forwards}
 @keyframes up{to{transform:translateY(-34px);opacity:0}}
 .burst{position:fixed;inset:0;width:100%;height:100%;z-index:12;pointer-events:none}
 /* tienda: marco negro con el título en blanco, cuerpo crema y botones con borde grueso y sombra corrida */
 #shop{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(72px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:rgba(0,0,0,.6)}
-#shop[hidden],#home[hidden]{display:none}
+#shop[hidden],#home[hidden],#opts[hidden]{display:none}
 /* pantalla de inicio: el título manda el ancho; el botón y la semilla miden lo mismo */
 #home{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.3)}
 #homeC{display:inline-grid;gap:14px;padding:26px 26px 28px;background:#fffaf0;border:3px solid #1a1a1a;border-radius:28px;box-shadow:0 8px 0 #1a1a1a}
 #homeT{margin:0;color:#1a1a1a;font:700 clamp(30px,9vw,66px)/1 Fredoka,Outfit,sans-serif;letter-spacing:.02em;text-align:center}
+/* el botón de opciones va adentro de «Jugar», a la derecha, como el dado adentro del campo de la semilla */
+#playW{position:relative;display:grid}
 #play{height:clamp(54px,8vw,68px);border:0;border-radius:18px;background:#1a1a1a;color:#fffaf0;font:700 clamp(23px,4.4vw,32px)/1 Fredoka,Outfit,sans-serif;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.3);transition:transform .1s}
 #play:hover{background:#333}#play:active{transform:translateY(3px)}
+#optB{--s:clamp(38px,5.6vw,46px);position:absolute;right:clamp(8px,1.4vw,11px);top:50%;width:var(--s);height:var(--s);margin-top:calc(var(--s)/-2);display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:13px;background:#fffaf0;color:#1a1a1a;cursor:pointer;transition:transform .1s}
+#optB svg{width:64%;height:64%;display:block}#optB:hover{background:#fff}#play:active+#optB{transform:translateY(3px)}#optB:active{transform:scale(.92)}
+#optB:focus-visible{outline:3px dashed #fffaf0;outline-offset:2px}
 #seedW{position:relative}
 #seed{width:100%;height:56px;padding:0 52px;border:3px solid #1a1a1a;border-radius:16px;background:#fff;color:#1a1a1a;font:600 22px Fredoka,Outfit,sans-serif;text-align:center}
 #seed:focus{outline:3px dashed #1a1a1a;outline-offset:3px}
@@ -102,21 +114,26 @@ body.tienda #dock{z-index:11}
 #saves .del.hold::before{transform:scaleX(1);transition:transform .8s linear}@keyframes roll{to{transform:rotate(360deg)}}
 /* los modales caen desde arriba al abrirse y se van cayendo al cerrarse (los mueve el código); el fondo oscuro aparece y se va de a poco.
    Se pueden agarrar y revolear para cerrarlos; adentro de una lista que no entra entera (.scr.can) el dedo la desplaza */
-#shop,#home{transition:background-color .3s ease}
-#shop:not(.show),#home:not(.show){background-color:rgba(0,0,0,0);pointer-events:none}
-#shopC,#homeC{will-change:transform;cursor:grab;-webkit-user-select:none;user-select:none}
-#shopC.grab,#homeC.grab,#shopC.grab *,#homeC.grab *{cursor:grabbing}
-#shopC,#homeC,.scr{touch-action:none}.scr.can{touch-action:pan-y}
+#shop,#home,#opts{transition:background-color .3s ease}
+#shop:not(.show),#home:not(.show),#opts:not(.show){background-color:rgba(0,0,0,0);pointer-events:none}
+#shopC,#homeC,#optsC{will-change:transform;cursor:grab;-webkit-user-select:none;user-select:none}
+#shopC.grab,#homeC.grab,#optsC.grab,#shopC.grab *,#homeC.grab *,#optsC.grab *{cursor:grabbing}
+#shopC,#homeC,#optsC,.scr{touch-action:none}.scr.can{touch-action:pan-y}
 #seed{-webkit-user-select:text;user-select:text;cursor:text}
-#shopC{width:min(700px,100%);max-height:100%;display:flex;flex-direction:column;padding:0 5px 5px;background:#1a1a1a;border-radius:24px;box-shadow:5px 7px 0 rgba(0,0,0,.55)}
-#shopH{display:flex;align-items:center;gap:12px;padding:11px 8px 11px 15px}
-#shopH h2{flex:1;margin:0;color:#fffaf0;font:700 27px/1.2 Fredoka,Outfit,sans-serif}
-#shopX{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:none;color:#fffaf0;cursor:pointer}#shopX svg{width:26px;height:26px}#shopX:hover{background:rgba(255,255,255,.12)}
-#shopB{display:flex;flex-direction:column;min-height:0;background:#fffaf0;color:#1a1a1a;border-radius:19px;overflow:hidden}
+#shopC,#optsC{width:min(700px,100%);max-height:100%;display:flex;flex-direction:column;padding:0 5px 5px;background:#1a1a1a;border-radius:24px;box-shadow:5px 7px 0 rgba(0,0,0,.55)}
+/* opciones: se abre encima del inicio, con el mismo marco que la tienda */
+#opts{position:fixed;inset:0;z-index:22;display:flex;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:rgba(0,0,0,.5)}
+#optsC{width:min(520px,100%)}
+#shopH,#optsH{display:flex;align-items:center;gap:12px;padding:11px 8px 11px 15px}
+#shopH h2,#optsH h2{flex:1;margin:0;color:#fffaf0;font:700 27px/1.2 Fredoka,Outfit,sans-serif}
+#shopX,#optsX{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:none;color:#fffaf0;cursor:pointer}#shopX svg,#optsX svg{width:26px;height:26px}#shopX:hover,#optsX:hover{background:rgba(255,255,255,.12)}
+#shopB,#optsB{display:flex;flex-direction:column;min-height:0;background:#fffaf0;color:#1a1a1a;border-radius:19px;overflow:hidden}
 /* vista previa hundida: borde negro y sombra hacia adentro, del ancho de las filas de abajo */
-#prevW{position:relative;flex:none;height:140px;margin:18px 20px 16px;border:3px solid #1a1a1a;border-radius:16px;overflow:hidden;background:#000}
-#prevW::after{content:"";position:absolute;inset:0;border-radius:13px;pointer-events:none;box-shadow:inset 0 7px 0 rgba(0,0,0,.42),inset 0 0 16px rgba(0,0,0,.45)}
-#prev{display:block;width:100%;height:100%}
+#prevW,#oprevW{position:relative;flex:none;height:140px;margin:18px 20px 16px;border:3px solid #1a1a1a;border-radius:16px;overflow:hidden;background:#000}
+#prevW::after,#oprevW::after{content:"";position:absolute;inset:0;border-radius:13px;pointer-events:none;box-shadow:inset 0 7px 0 rgba(0,0,0,.42),inset 0 0 16px rgba(0,0,0,.45)}
+#prev,#oprev{position:relative;display:block;width:100%;height:100%}
+/* el fondo de la vista previa va en su propio lienzo, un poco más grande que el marco, para poder desenfocarlo sin que se vean los bordes */
+.pvb{position:absolute;left:-14px;top:-14px;width:calc(100% + 28px);height:calc(100% + 28px);display:block}
 #shopS{--sz:70px;--rg:18px;--vh0:781px;display:grid;overflow:auto;padding:6px 20px 12px;overscroll-behavior:contain}
 /* las dos pestañas ocupan el mismo lugar (la que no se ve queda invisible): así la tienda no cambia de alto al pasar de una a otra */
 #shopS>div{grid-area:1/1;min-width:0}#shopS>div[hidden]{display:block;visibility:hidden}#pIc,#pBg{align-self:center}
@@ -143,9 +160,17 @@ body.tienda #dock{z-index:11}
 .tag{position:absolute;right:-14px;bottom:-5px;display:flex;align-items:center;gap:3px;padding:3px 8px 3px 6px;border-radius:12px;background:#1a1a1a;color:#fff;font:700 12.5px/1 Fredoka,Outfit,sans-serif;white-space:nowrap;transform:rotate(-7deg);pointer-events:none}.tag svg{width:12px;height:12px;display:block}
 /* fondos especiales: se mueven adentro del círculo */
 .sw .anim{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;display:block}.sw>svg{position:relative}
-#shopF{padding:8px 20px 20px}
-#shopOk{--p:0;position:relative;overflow:hidden;width:100%;height:56px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:16px;background:#1a1a1a;color:#fffaf0;font:700 19px Fredoka,Outfit,sans-serif;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
-#shopOk:hover{background:#333}
+#shopF,#optsF{padding:8px 20px 20px}
+#shopOk,#optsOk{--p:0;position:relative;overflow:hidden;width:100%;height:56px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:16px;background:#1a1a1a;color:#fffaf0;font:700 19px Fredoka,Outfit,sans-serif;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+#shopOk:hover,#optsOk:hover{background:#333}
+/* controles deslizantes de las opciones: riel grueso con borde negro y perilla redonda, como los botones */
+.rng{display:grid;gap:6px;margin:0 20px 14px;color:#1a1a1a;font:600 17px/1.2 Fredoka,Outfit,sans-serif;cursor:default}
+.rng input{-webkit-appearance:none;appearance:none;width:100%;height:36px;margin:0;padding:0;background:none;cursor:pointer;touch-action:none}
+.rng input::-webkit-slider-runnable-track{box-sizing:border-box;height:16px;border:3px solid #1a1a1a;border-radius:9px;background:linear-gradient(90deg,#1a1a1a var(--v,0%),#fff var(--v,0%))}
+.rng input::-moz-range-track{box-sizing:border-box;height:16px;border:3px solid #1a1a1a;border-radius:9px;background:linear-gradient(90deg,#1a1a1a var(--v,0%),#fff var(--v,0%))}
+.rng input::-webkit-slider-thumb{-webkit-appearance:none;box-sizing:border-box;width:30px;height:30px;margin-top:-10px;border:3px solid #1a1a1a;border-radius:50%;background:#fffaf0;box-shadow:0 3px 0 #1a1a1a}
+.rng input::-moz-range-thumb{box-sizing:border-box;width:30px;height:30px;border:3px solid #1a1a1a;border-radius:50%;background:#fffaf0;box-shadow:0 3px 0 #1a1a1a}
+.rng input:focus-visible{outline:3px dashed #1a1a1a;outline-offset:2px;border-radius:12px}
 /* desbloquear: se va llenando de izquierda a derecha mientras lo mantenés apretado */
 #shopOk.buy{background:linear-gradient(90deg,var(--fill,#ffc53d) calc(var(--p)*100%),#1a1a1a calc(var(--p)*100%))}
 #shopOk.buy .lbl,#shopOk.buy .sep,#shopOk.buy .cost{color:#fff;-webkit-text-stroke:4px #1a1a1a;paint-order:stroke fill}
@@ -154,13 +179,13 @@ body.tienda #dock{z-index:11}
 #shopOk.poor{background:#6a6a6a}
 #shopOk.shake{animation:nope .35s,nof .35s}@keyframes nof{30%{background:#d4202c}}@keyframes nope{20%{transform:translateX(-6px)}50%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
 #shopOk .cost{display:inline-flex;align-items:center;gap:4px}#shopOk .cost svg{width:21px;height:21px}
-#shop button:focus-visible{outline:3px dashed #1a1a1a;outline-offset:3px}
-#shopX:focus-visible{outline-color:#fffaf0!important}
+#shop button:focus-visible,#opts button:focus-visible{outline:3px dashed #1a1a1a;outline-offset:3px}
+#shopX:focus-visible,#optsX:focus-visible{outline-color:#fffaf0!important}
 #shop .on:focus-visible{outline-style:solid}
-@media (max-height:900px){#shopS{--sz:66px;--vh0:735px}#prevW{height:110px}}
-@media (max-height:820px){#shopS{--sz:62px;--rg:14px;--vh0:683px;padding-top:4px}#shopH{padding-top:8px;padding-bottom:8px}#prevW{height:96px;margin:12px 20px 12px}#shopF{padding-top:4px}}
-@media (max-height:680px){#shopS{--sz:52px;--rg:10px;--vh0:627px}#prevW{height:84px}#tabs{margin-bottom:8px}}
-@media (max-width:420px){#shop{padding:10px 10px calc(68px + env(safe-area-inset-bottom))}#prevW,#tabs{margin-left:14px;margin-right:14px}#shopS{--rg:14px;padding:4px 14px 12px}#shopF{padding:6px 14px 14px}}
+@media (max-height:900px){#shopS{--sz:66px;--vh0:735px}#prevW,#oprevW{height:110px}}
+@media (max-height:820px){#shopS{--sz:62px;--rg:14px;--vh0:683px;padding-top:4px}#shopH,#optsH{padding-top:8px;padding-bottom:8px}#prevW,#oprevW{height:96px;margin:12px 20px 12px}#shopF{padding-top:4px}}
+@media (max-height:680px){#shopS{--sz:52px;--rg:10px;--vh0:627px}#prevW,#oprevW{height:84px}#tabs{margin-bottom:8px}}
+@media (max-width:420px){#shop{padding:10px 10px calc(68px + env(safe-area-inset-bottom))}#prevW,#oprevW,#tabs,.rng{margin-left:14px;margin-right:14px}#shopS{--rg:14px;padding:4px 14px 12px}#shopF{padding:6px 14px 14px}#optsF{padding:8px 14px 14px}}
 @media (max-width:420px) and (max-height:680px){#shopS{--rg:10px}}
 </style>
 </head>
@@ -168,6 +193,7 @@ body.tienda #dock{z-index:11}
 <h1>Infinitograma</h1>
 <main id="stage">
 <canvas id="bgl" aria-hidden="true"></canvas>
+<div id="osc" aria-hidden="true"></div>
 <canvas id="cv" aria-label="Tablero del crucigrama: tocá una casilla y escribí"></canvas>
 <input id="ki" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" inputmode="text" enterkeyhint="next" aria-label="Escribir letra" value=" ">
 <svg id="arm" aria-hidden="true"><g id="armK"></g><g id="armW"></g></svg>
@@ -176,21 +202,32 @@ body.tienda #dock{z-index:11}
 </main>
 <button type="button" id="menu" hidden aria-label="Volver al menú principal" title="Menú principal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4.5 20 11M6.5 9.5V19h11V9.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <button type="button" id="undo" hidden aria-label="Deshacer la última letra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4.5 9.5 9 14M5 9.5h9.5a5 5 0 0 1 0 10H11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-<div id="dock"><button type="button" id="hint" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="3.4" width="17.2" height="17.2" rx="4.2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M8.3 16.6 12 7.4l3.7 9.2M9.7 13.4h4.6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="hcost">5</span><span id="hico" aria-hidden="true"></span></button>
-<button type="button" id="stars" aria-haspopup="dialog" aria-controls="shop"><span id="sicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.00 2.60 L15.64 7.98 L21.89 9.79 L17.90 14.92 L18.11 21.41 L12.00 19.20 L5.89 21.41 L6.10 14.92 L2.11 9.79 L8.36 7.98Z" fill="#ffc53d" stroke="#1a1a1a" stroke-width="2.2" stroke-linejoin="round" paint-order="stroke"/></svg></span><span id="scount" aria-live="polite">0</span></button></div>
+<div id="dock"><div id="pill"><button type="button" id="hint" class="idle" tabindex="-1" aria-label="Comprar una letra: elegí una casilla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 19 12 5l5.6 14M8.6 14.2h6.8" fill="none" stroke="currentColor" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tag"><span id="hico" aria-hidden="true"></span><span id="hcost">5</span></span></button>
+<button type="button" id="stars" aria-haspopup="dialog" aria-controls="shop"><span id="sicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.00 2.60 L15.64 7.98 L21.89 9.79 L17.90 14.92 L18.11 21.41 L12.00 19.20 L5.89 21.41 L6.10 14.92 L2.11 9.79 L8.36 7.98Z" fill="#ffc53d" stroke="#1a1a1a" stroke-width="2.2" stroke-linejoin="round" paint-order="stroke"/></svg></span><span id="scount" aria-live="polite">0</span></button></div></div>
 <div id="home" hidden role="dialog" aria-modal="true" aria-labelledby="homeT">
 <div id="homeC">
 <h2 id="homeT">INFINITOGRAMA</h2>
-<button type="button" id="play">Jugar</button>
-<div id="seedW"><label for="seed" id="seedL">Semilla</label><input id="seed" type="text" maxlength="24" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button type="button" id="dice" aria-label="Otra semilla al azar" title="Otra al azar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="8.5" cy="8.5" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.7" fill="currentColor"/></svg></button></div>
+<div id="playW"><button type="button" id="play">Jugar</button><button type="button" id="optB" aria-label="Opciones" title="Opciones" aria-haspopup="dialog" aria-controls="opts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.90 5.32L10.32 2.45L13.68 2.45L14.10 5.32L15.23 5.79L17.56 4.05L19.95 6.44L18.21 8.77L18.68 9.90L21.55 10.32L21.55 13.68L18.68 14.10L18.21 15.23L19.95 17.56L17.56 19.95L15.23 18.21L14.10 18.68L13.68 21.55L10.32 21.55L9.90 18.68L8.77 18.21L6.44 19.95L4.05 17.56L5.79 15.23L5.32 14.10L2.45 13.68L2.45 10.32L5.32 9.90L5.79 8.77L4.05 6.44L6.44 4.05L8.77 5.79ZM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></button></div>
+<div id="seedW"><label for="seed" id="seedL">Semilla</label><input id="seed" type="text" maxlength="24" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button type="button" id="dice" aria-label="Otra semilla al azar" title="Otra al azar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/><g id="pips" fill="currentColor"><circle cx="8.3" cy="8.3" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="15.7" cy="15.7" r="1.7"/></g></svg></button></div>
 <section id="best" aria-label="Mejores partidas"><div id="bestH" aria-hidden="true"><span>Semilla</span><span>Palabras</span></div><ol id="saves" class="scr"></ol></section>
+</div>
+</div>
+<div id="opts" hidden role="dialog" aria-modal="true" aria-labelledby="optsT">
+<div id="optsC">
+<div id="optsH"><h2 id="optsT">Opciones</h2><button type="button" id="optsX" aria-label="Cerrar las opciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="5.2" stroke-linecap="round"/></svg></button></div>
+<div id="optsB">
+<div id="oprevW"><canvas id="oprevB" class="pvb" aria-hidden="true"></canvas><canvas id="oprev" aria-label="Vista previa del fondo"></canvas></div>
+<label class="rng"><span>Desenfocar el fondo</span><input type="range" id="oBlur" min="0" max="12" step="1" value="0"></label>
+<label class="rng"><span>Oscurecer el fondo</span><input type="range" id="oDark" min="0" max="80" step="5" value="0"></label>
+<div id="optsF"><button type="button" id="optsOk">Listo</button></div>
+</div>
 </div>
 </div>
 <div id="shop" hidden role="dialog" aria-modal="true" aria-labelledby="shopT">
 <div id="shopC">
 <div id="shopH"><h2 id="shopT">Tienda</h2><button type="button" id="shopX" aria-label="Cerrar la tienda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="5.2" stroke-linecap="round"/></svg></button></div>
 <div id="shopB">
-<div id="prevW"><canvas id="prev" aria-label="Vista previa de cómo queda"></canvas></div>
+<div id="prevW"><canvas id="prevB" class="pvb" aria-hidden="true"></canvas><canvas id="prev" aria-label="Vista previa de cómo queda"></canvas></div>
 <div id="tabs" role="tablist" aria-label="Qué querés cambiar"><button type="button" role="tab" id="tBg" aria-controls="pBg" aria-selected="true">Colores</button><button type="button" role="tab" id="tIc" aria-controls="pIc" aria-selected="false" tabindex="-1">Íconos</button></div>
 <div id="shopS" class="scr">
 <div id="pBg" role="tabpanel" aria-labelledby="tBg"><div class="pal" id="cols" role="group" aria-label="Colores"></div><div class="pal" id="fxs" role="group" aria-label="Fondos especiales"></div></div>
@@ -287,11 +324,36 @@ function cur(){if(!sel)return null;const w=wordAt(sel.x,sel.y,sel.d);if(!w)retur
 const toW=(sx,sy)=>[(sx-bw/2)/cam.z+cam.x,(sy-bh/2)/cam.z+cam.y];
 const toS=(x,y)=>[(x-cam.x)*cam.z+bw/2,(y-cam.y)*cam.z+bh/2];
 function panBy(dx,dy){cam.x-=dx/cam.z;cam.y-=dy/cam.z;dirty=1;saveSoon()}
-function zoomAt(sx,sy,f){const [x0,y0]=toW(sx,sy);cam.z=Math.min(ZMAX,Math.max(ZMIN,cam.z*f));const [x1,y1]=toW(sx,sy);cam.x+=x0-x1;cam.y+=y0-y1;dirty=1;
+function zoomAt(sx,sy,f){tgt=null;const [x0,y0]=toW(sx,sy);cam.z=Math.min(ZMAX,Math.max(ZMIN,cam.z*f));const [x1,y1]=toW(sx,sy);cam.x+=x0-x1;cam.y+=y0-y1;dirty=1;
  // mientras dura el gesto se estiran los mosaicos; al terminar se redibujan con un tamaño entero de casilla
  zooming=true;clearTimeout(zoomT);zoomT=setTimeout(()=>{zooming=false;cam.z=Math.round(cam.z);dirty=1},160)}
-function showWord(k){const z=cam.z,[px,py]=toS(k.sx,k.sy),w=(k.o.d?1:k.o.L)*z,h=(k.o.d?k.o.L:1)*z,m=40,top=popH+70;let dx=0,dy=0;
- if(px<m)dx=m-px;else if(px+w>bw-m)dx=bw-m-(px+w);if(py<top)dy=top-py;else if(py+h>bh-m-50)dy=bh-m-50-(py+h);if(dx||dy)tgt={x:cam.x-dx/z,y:cam.y-dy/z}}
+/* ---------- La vista se acomoda sola, siempre despacio ----------
+   tgt es a dónde tiene que llegar. Va como un resorte sin rebote: arranca suave, acelera y frena, y si el destino cambia
+   a mitad de camino no pega saltos. Nunca se mueve de golpe. */
+const camV={x:0,y:0};
+function glideTo(x,y,key,centro){
+ // si venía con el envión de un arrastre, ese envión pasa a ser la velocidad inicial
+ if(vel){camV.x=-vel.x*1000/cam.z;camV.y=-vel.y*1000/cam.z;vel=null}else if(!tgt)camV.x=camV.y=0;
+ const d=Math.hypot(x-cam.x,y-cam.y);tgt={x,y,key,c:!!centro,st:Math.max(tgt?tgt.st:0,.3+Math.min(.25,d*.012))};dirty=1}
+function camStep(dt){const o=2/tgt.st,q=o*dt,e=1/(1+q+.48*q*q+.235*q*q*q);
+ for(const a of ['x','y']){const ch=cam[a]-tgt[a],tmp=(camV[a]+o*ch)*dt;camV[a]=(camV[a]-o*tmp)*e;cam[a]=tgt[a]+(ch+tmp)*e}
+ // falta menos de medio píxel y ya casi no se mueve: llegó
+ if(Math.hypot(tgt.x-cam.x,tgt.y-cam.y)*cam.z<.5&&Math.hypot(camV.x,camV.y)*cam.z<8){cam.x=tgt.x;cam.y=tgt.y;tgt=null;camV.x=camV.y=0;saveSoon()}dirty=1}
+// cuánto hay que correr (en px) el tramo [p,p+len] para que entre en [a,b]. Si es más largo que el lugar, manda la casilla del cursor (c), con aire adelante
+function fitAx(p,len,a,b,c,z){const S=b-a;if(len<=S)return p<a?a-p:p+len>b?b-(p+len):0;
+ const af=Math.min(1.5*z,Math.max(0,(S-z)*.6)),ab=Math.min(.75*z,Math.max(0,(S-z)*.3));return cl(cl(0,a+ab-c,b-af-c-z),b-p-len,a-p)}
+/* La palabra elegida tiene que verse entera, con su pista. Si ya se ve bien, la vista no se toca;
+   si una parte quedó afuera o tapada por los botones, se corre lo justo para dejarla con aire alrededor. */
+function showWord(k,force){if(!k||!bw||pts.size)return;const z=cam.z,L=k.o.L*z,m=Math.max(16,Math.min(40,bw*.06)),al=m,ar=bw-m,at=popH+70,ab=bh-90;
+ const long=L>(k.o.d?ab-at:ar-al),key=k.key+(long?':'+k.i:'');
+ if(tgt&&tgt.key===key&&(!force||tgt.c))return;   // ya está yendo a acomodar esta misma palabra
+ // desde dónde se mira: si la vista ya venía moviéndose, desde el punto donde iba a frenar sola
+ const bx=cam.x+(tgt?camV.x*tgt.st/2:vel?-vel.x*200/z:0),by=cam.y+(tgt?camV.y*tgt.st/2:vel?-vel.y*200/z:0);
+ const px=(k.sx-bx)*z+bw/2,py=(k.sy-by)*z+bh/2,w=k.o.d?z:L,h=k.o.d?L:z;
+ // ¿se ve entera, sin botones encima y con lugar para la pista arriba o abajo? Entonces no hace falta mover nada
+ if(px>=8&&px+w<=bw-8&&py>=60&&py+h<=bh-64&&(py-TL-popH>=16||py+h+TL+popH<=bh-66)){if(tgt)glideTo(bx,by,key);return}
+ const dx=k.o.d?fitAx(px,z,al,ar,px,z):fitAx(px,L,al,ar,px+k.i*z,z),dy=k.o.d?fitAx(py,L,at,ab,py+k.i*z,z):fitAx(py,z,at,ab,py,z);
+ if(dx||dy||tgt)glideTo(bx-dx/z,by-dy/z,key)}
 
 /* ---------- Edición ---------- */
 /* las palabras ya resueltas quedan fijas: no se eligen ni se borran sus letras. Las letras compradas también quedan fijas */
@@ -299,21 +361,51 @@ const locked=new Set(),bought=new Set();
 const isSolved=w=>solved.has(cell(w.sx,w.sy)*2+w.d);
 function lockWord(id){const c0=fl(id/2),w=wordAt(c0%N,fl(c0/N),id%2);if(w)for(const [a,b] of wordCells(w))locked.add(cell(a,b))}
 const isOpen=(x,y,d)=>{const w=wordAt(x,y,d);return !!w&&!isSolved(w)};
-function setSel(x,y,d){if(!ready(x,y))return false;if(!isOpen(x,y,d))d=1-d;if(!isOpen(x,y,d))return false;sel={x,y,d};texts();dirty=1;return true}
+function setSel(x,y,d){if(!ready(x,y))return false;if(!isOpen(x,y,d))d=1-d;if(!isOpen(x,y,d))return false;sel={x,y,d};wrapB=null;texts();dirty=1;return true}
+/* ---------- Dónde queda el cursor ----------
+   · Tocás una casilla vacía o una letra tuya: escribís ahí.
+   · La palabra la elige el juego (resolviste otra, Tab, al arrancar) o tocás una letra fija: el cursor va a la primera casilla que falta.
+   · Llegás al final de la palabra y quedaron casillas vacías atrás: el cursor vuelve a la primera. Borrar deshace esa vuelta. */
+let wrapB=null;
+const cellsOf=k=>wordCells({sx:k.sx,sy:k.sy,d:k.o.d,L:k.o.L});
+// primera casilla que falta escribir: la primera vacía; si están todas escritas, la primera que no es fija
+function firstGap(cs){let f=null;for(const p of cs){const c=cell(p[0],p[1]);if(locked.has(c))continue;if(!A.has(c))return p;f=f||p}return f}
+function toGap(){const k=cur(),g=k&&firstGap(cellsOf(k));if(g){sel.x=g[0];sel.y=g[1];dirty=1}}
+// a qué casilla sigue el cursor después de la i: la próxima que no sea fija; si adelante no queda ninguna, vuelve a la primera vacía
+function nextSpot(cs,i,any){const fr=j=>!locked.has(cell(cs[j][0],cs[j][1]));
+ for(let j=i+1;j<cs.length;j++)if(fr(j))return j;
+ for(let j=0;j<cs.length;j++)if(j!==i&&fr(j)&&!A.has(cell(cs[j][0],cs[j][1])))return j;
+ if(any)for(let j=0;j<cs.length;j++)if(j!==i&&fr(j))return j;
+ return -1}
+// el juego elige la palabra sin resolver más cercana a (ox,oy) —mejor una que tenga casillas vacías— y deja el cursor en la primera que falta
+function pickNear(ox,oy,d0,max=900){const n=Math.min(SPIRAL.length,max);
+ for(const vac of [1,0])for(let i=0;i<n;i++){const x=ox+SPIRAL[i][0],y=oy+SPIRAL[i][1];if(!ready(x,y)||(vac&&A.has(cell(x,y))))continue;
+  for(const d of [d0,1-d0])if(isOpen(x,y,d)){sel={x,y,d};wrapB=null;toGap();texts();return true}}
+ return false}
+// la palabra elegida quedó resuelta: el juego pasa a la que la cruza justo ahí; si no hay, a la más cercana que tenga algo para escribir
+function solvedNext(x,y,d){if(isOpen(x,y,1-d)){sel={x,y,d:1-d};wrapB=null;toGap();texts()}else if(!pickNear(x,y,1-d,400)){sel=null;texts()}showWord(cur())}
+// tocar una casilla: si es la del cursor (o una letra fija de la palabra ya elegida) cambia de sentido
+function pickCell(cx,cy){const fix=locked.has(cell(cx,cy)),k=cur(),w=sel?wordAt(cx,cy,sel.d):null;
+ if(sel&&cx===sel.x&&cy===sel.y)toggleDir();
+ else if(fix&&k&&w&&w.sx===k.sx&&w.sy===k.sy)toggleDir(cx,cy,true);
+ else if(setSel(cx,cy,sel?sel.d:0)){sfx('tap');tabTrail.length=0;if(fix)toGap();showWord(cur())}}
 // si la palabra del otro sentido ya está resuelta no se puede elegir: titila un momento para que se vea por qué no cambió
 let flash=null;
-function toggleDir(){if(!sel)return;const nd=1-sel.d;if(isOpen(sel.x,sel.y,nd)){sel.d=nd;texts();sfx('dir');return}const w=wordAt(sel.x,sel.y,nd);if(w&&isSolved(w)){flash={w,t:performance.now()};dirty=1;sfx('nope')}}
+// (x,y): la casilla donde se cruzan las dos palabras, por defecto la del cursor. gap: el cursor va a la primera casilla que falta (cuando se tocó una letra fija)
+function toggleDir(x,y,gap){if(!sel)return;if(x===undefined){x=sel.x;y=sel.y}const nd=1-sel.d;
+ if(isOpen(x,y,nd)){sel={x,y,d:nd};wrapB=null;if(gap)toGap();texts();sfx('dir');showWord(cur());return}
+ const w=wordAt(x,y,nd);if(w&&isSolved(w)){flash={w,t:performance.now()};dirty=1;sfx('nope')}}
 function move(dx,dy){if(!sel)return;for(let s=1;s<=20;s++){const x=sel.x+dx*s,y=sel.y+dy*s;if(ready(x,y)&&setSel(x,y,dx?0:1)){const k=cur();k&&showWord(k);return}}}
-/* Tab: a la casilla vacía más cercana de otra palabra sin resolver. Mayús+Tab vuelve a donde estabas.
+/* Tab: a la palabra sin resolver más cercana que tenga una casilla vacía; el cursor queda en la primera que le falta. Mayús+Tab vuelve a donde estabas.
    Las palabras de las que se salió con Tab no se vuelven a elegir hasta que escribís o tocás otra casilla. */
 let tabTrail=[];
 function nextWord(dir){
- if(dir<0){const p=tabTrail.pop();if(p){sel={x:p.x,y:p.y,d:p.d};texts();const k=cur();k&&showWord(k);sfx('tap')}return}
+ if(dir<0){const p=tabTrail.pop();if(p){sel={x:p.x,y:p.y,d:p.d};wrapB=null;texts();const k=cur();k&&showWord(k);sfx('tap')}return}
  const k=cur(),ox=sel?sel.x:fl(cam.x),oy=sel?sel.y:fl(cam.y),skip=new Set(tabTrail.map(t=>t.key));if(k)skip.add(k.key);
  for(const [dx,dy,d2] of SPIRAL){if(d2>1600)break;const x=ox+dx,y=oy+dy,c=cell(x,y);if(!ready(x,y)||A.has(c)||locked.has(c))continue;
   for(const d of (sel?[sel.d,1-sel.d]:[0,1])){const w=wordAt(x,y,d);if(!w||isSolved(w)||skip.has(w.sx+','+w.sy+','+d))continue;
    if(k)tabTrail.push({x:sel.x,y:sel.y,d:sel.d,key:k.key});
-   sel={x,y,d};texts();showWord(cur());sfx('tap');return}}}
+   sel={x,y,d};wrapB=null;toGap();texts();showWord(cur());sfx('tap');return}}}
 /* deshacer: Ctrl+Z vuelve atrás letra por letra (Ctrl+Y o Ctrl+Mayús+Z rehace).
    Las casillas de palabras ya resueltas no se tocan nunca, así que esos pasos se saltean. */
 const undoS=[],redoS=[];
@@ -323,24 +415,24 @@ function histStep(from,to,back){
   // la casilla tocada queda elegida (la copia más cercana)
   const wx=h.c%N,wy=fl(h.c/N),x=wx+N*Math.round((cam.x-wx)/N),y=wy+N*Math.round((cam.y-wy)/N);
   if(setSel(x,y,h.d)){const k=cur();k&&showWord(k)}
-  checkSolved(x,y);if(sel&&!isOpen(sel.x,sel.y,sel.d)&&!setSel(x,y,1-sel.d)){sel=null;texts()}
+  checkSolved(x,y);if(sel&&!isOpen(sel.x,sel.y,sel.d))solvedNext(x,y,sel.d);
   saveSoon();dirty=1;return}}
 const undo=()=>{const n=redoS.length;histStep(undoS,redoS,true);updUndo();if(redoS.length>n)sfx('undo')},redo=()=>{const n=undoS.length;histStep(redoS,undoS,false);updUndo();if(undoS.length>n)sfx('redo')};
 function updUndo(){const u=$('undo');if(u)u.hidden=!undoS.some(h=>!locked.has(h.c))}
-function type(ch){const k=cur();if(!k)return;sfx('type');tabTrail.length=0;const adv=()=>{if(sel.d)sel.y++;else sel.x++};let i=k.i;
- // las casillas de palabras resueltas se saltean
- while(locked.has(cell(sel.x,sel.y))&&i<k.o.L-1){adv();i++}
- if(locked.has(cell(sel.x,sel.y)))return;
- const x=sel.x,y=sel.y;put(cell(x,y),ch);saveSoon();
- if(i<k.o.L-1){adv();i++;while(locked.has(cell(sel.x,sel.y))&&i<k.o.L-1){adv();i++}}
- checkSolved(x,y);
- // si la palabra quedó resuelta, se pasa a la que la cruza (si hay una sin resolver) o se suelta
- if(sel&&!isOpen(sel.x,sel.y,sel.d)&&!setSel(x,y,1-k.o.d)){sel=null;texts()}
+function type(ch){const k=cur();if(!k)return;tabTrail.length=0;wrapB=null;const cs=cellsOf(k);let i=k.i;
+ // las letras fijas se saltean: si el cursor está sobre una, la letra va en la próxima casilla que se pueda escribir
+ if(locked.has(cell(cs[i][0],cs[i][1]))){i=nextSpot(cs,i,true);if(i<0)return}
+ sfx('type');const [x,y]=cs[i];put(cell(x,y),ch);saveSoon();checkSolved(x,y);
+ // palabra resuelta: el juego pasa a otra. Si no, el cursor sigue; al llegar al final vuelve a la primera casilla vacía
+ if(!isOpen(x,y,k.o.d))solvedNext(x,y,k.o.d);
+ else{const j=nextSpot(cs,i),p=j<0?cs[i]:cs[j];sel.x=p[0];sel.y=p[1];if(j>=0&&j<i)wrapB={to:cell(p[0],p[1]),x,y,d:sel.d};showWord(cur())}
  dirty=1}
-function back(){const k=cur();if(!k)return;sfx('del');const c=cell(sel.x,sel.y);
+function back(){const k=cur();if(!k)return;sfx('del');const c=cell(sel.x,sel.y),wb=wrapB;wrapB=null;
  if(A.has(c)&&!locked.has(c))put(c);
+ // el cursor acaba de volver al principio por haber llegado al final: borrar saca esa última letra y vuelve ahí
+ else if(wb&&wb.to===c&&wb.d===sel.d&&!locked.has(cell(wb.x,wb.y))){sel.x=wb.x;sel.y=wb.y;put(cell(wb.x,wb.y))}
  else{const x0=sel.x,y0=sel.y;let i=k.i;while(i>0){if(sel.d)sel.y--;else sel.x--;i--;const c2=cell(sel.x,sel.y);if(!locked.has(c2)){put(c2);break}}if(locked.has(cell(sel.x,sel.y))){sel.x=x0;sel.y=y0}}
- saveSoon();dirty=1}
+ saveSoon();dirty=1;showWord(cur())}
 /* ---------- Trucos: se escriben con el teclado en cualquier momento, como en los juegos de antes ----------
    Valen las últimas letras tipeadas, estés en el tablero, en el inicio o en la tienda (también en el campo de la semilla).
    Las letras del truco no quedan escritas: se sacan solas del crucigrama y del campo. Para sumar otro truco alcanza con una línea acá. */
@@ -383,7 +475,7 @@ const norm=ch=>ch==='Ñ'?ch:ch.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
    Al resolver una palabra aparecen girando sobre sus letras y se juntan solas en el acto: tiran rayitos
    y viajan con estela hasta el contador. Si se cierra la página antes, quedan guardadas. */
 let stars=0;try{stars=+localStorage.getItem('cruci-estrellas')||0}catch(_){}
-const solved=new Set(),scount=$('scount'),starBox=$('stars'),STAR=new Path2D(starBox.querySelector('path').getAttribute('d'));
+const solved=new Set(),scount=$('scount'),starBox=$('stars'),pill=$('pill'),STAR=new Path2D(starBox.querySelector('path').getAttribute('d'));
 scount.textContent=stars;starBox.setAttribute('aria-label',`Tienda: ${stars} estrellas`);
 let pend=[];const flying=[],fxs=[];
 function checkSolved(x,y){
@@ -398,7 +490,7 @@ function collect(p){const now=performance.now(),[x,y]=starPos(p);pend=pend.filte
  if(reduce){arrive();return}
  fxs.push({k:'rays',x,y,t:now});flying.push({x,y,t:now,trail:[]});dirty=1}
 function arrive(){setStars(stars+1);sfx('arrive',aStep('ar'));
- starBox.classList.remove('arr');void starBox.offsetWidth;starBox.classList.add('arr');
+ pill.classList.remove('arr');void pill.offsetWidth;pill.classList.add('arr');
  const r=starBox.getBoundingClientRect(),el=document.createElement('div');el.className='plus';el.textContent='+1';el.style.left=(r.left+r.width/2-9)+'px';el.style.top=(r.top-24)+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),750)}
 function drawStar(g,x,y,sc,rot,a){if(sc<=0)return;g.save();g.globalAlpha=a??1;g.translate(x,y);if(rot)g.rotate(rot);const S=sc*starSz();
  if(!skinPath&&skinImg&&skinImg.complete&&skinImg.naturalWidth){g.drawImage(skinImg,-S/2,-S/2,S,S)}else{const k=S/24,P=skinPath||STAR;g.scale(k,k);g.translate(-12,-12);if(skinPath){g.fillStyle='#fff';g.fill(skinBk)}g.lineJoin='round';g.lineWidth=skinPath?2.4:2.2;g.strokeStyle=edgeOf(THM.fl);g.stroke(P);g.fillStyle=`rgb(${THM.fl})`;g.fill(P)}g.restore()}
@@ -406,7 +498,7 @@ function drawStar(g,x,y,sc,rot,a){if(sc<=0)return;g.save();g.globalAlpha=a??1;g.
 function drawStars(g,now){let busy=false;
  // después de aparecer girando, cada una se junta sola
  for(const p of pend.slice()){const q=(now-p.t)/SPIN;busy=true;if(q<0)continue;if(!p.s){p.s=1;sfx('appear',aStep('ap'))}if(now>p.t+SPIN+HOLD){collect(p);continue}const e=1-Math.pow(1-Math.min(q,1),3),[x,y]=starPos(p);drawStar(g,x,y,e,(1-e)*Math.PI*4)}
- const r=starBox.getBoundingClientRect(),tx=r.left+22,ty=r.top+r.height/2;
+ const r=$('sicon').getBoundingClientRect(),tx=r.left+r.width/2,ty=r.top+r.height/2;
  for(const f of flying.slice()){const q=Math.min(1,(now-f.t)/FLY),e=q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2,mx=(f.x+tx)/2,my=Math.min(f.y,ty)-90;
   const x=(1-e)*(1-e)*f.x+2*(1-e)*e*mx+e*e*tx,y=(1-e)*(1-e)*f.y+2*(1-e)*e*my+e*e*ty;
   f.trail.push([x,y,now]);f.trail=f.trail.filter(t=>now-t[2]<180);for(const t of f.trail){const a=1-(now-t[2])/180;drawStar(g,t[0],t[1],.8*a*(1-.4*e),0,a*.45)}
@@ -418,14 +510,14 @@ function drawStars(g,now){let busy=false;
  return busy}
 
 // se gastaron estrellas: el contador se sacude y sale un «−N»
-function minus(p,z){starBox.classList.remove('arr');void starBox.offsetWidth;starBox.classList.add('arr');
+function minus(p,z){pill.classList.remove('arr');void pill.offsetWidth;pill.classList.add('arr');
  const b=starBox.getBoundingClientRect(),el=document.createElement('div');el.className='plus';el.textContent='−'+p;if(z)el.style.zIndex=z;el.style.left=(b.left+b.width/2-14)+'px';el.style.top=(b.top-24)+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),750)}
 
 /* regalo de un truco: los íconos saltan desde el centro de la pantalla y vuelan al contador, que va sumando de a poco.
    Las estrellas se guardan en el acto; «owed» es lo que el contador todavía no mostró */
 let owed=0;
 function regalo(n){setStars(stars+n);toast('Truco activado');sfx('truco');try{navigator.vibrate&&navigator.vibrate([30,50,30])}catch(_){}
- const bump=()=>{starBox.classList.remove('arr');void starBox.offsetWidth;starBox.classList.add('arr')};
+ const bump=()=>{pill.classList.remove('arr');void pill.offsetWidth;pill.classList.add('arr')};
  const plus=()=>{const b=starBox.getBoundingClientRect(),el=document.createElement('div');el.className='plus';el.textContent='+'+n;el.style.zIndex=26;el.style.left=(b.left+b.width/2-18)+'px';el.style.top=(b.top-24)+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),750)};
  if(reduce){bump();plus();return}
  owed+=n;scount.textContent=stars-owed;
@@ -435,7 +527,7 @@ function regalo(n){setStars(stars+n);toast('Truco activado');sfx('truco');try{na
  // los íconos salen en espiral desde el centro; cada uno espera su turno y después vuela al contador
  const parts=[...Array(M)].map((_,i)=>{const a=i*2.4+Math.random()*.4,r=R*(.17+.27*Math.sqrt((i+.5)/M));return {x:x0+r*Math.cos(a),y:y0+r*Math.sin(a)*.8,t:.55+i*.019,rot:(Math.random()-.5)*4,k:.8+Math.random()*.45}});
  (function f(now){const s=(now-t0)/1000;g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
-  const b=starBox.getBoundingClientRect(),tx=b.left+22,ty=b.top+b.height/2,q0=Math.min(1,s/.45),e0=back(q0),z=S/starSz();
+  const b=$('sicon').getBoundingClientRect(),tx=b.left+b.width/2,ty=b.top+b.height/2,q0=Math.min(1,s/.45),e0=back(q0),z=S/starSz();
   // rayitos blancos con borde negro, como al comprar
   if(s<.5){const q=1-(1-s/.5)**3,R0=fs*.55+q*R*.2,R1=R0+R*.07*(1-q)+10;g.lineCap='round';g.globalAlpha=1-s/.5;
    for(const [w,cl2] of [[8,'#1a1a1a'],[4,'#fff']]){g.lineWidth=w;g.strokeStyle=cl2;g.beginPath();for(let k=0;k<14;k++){const an=k/14*TAU+.2;g.moveTo(x0+Math.cos(an)*R0,y0+Math.sin(an)*R0*.8);g.lineTo(x0+Math.cos(an)*R1,y0+Math.sin(an)*R1*.8)}g.stroke()}g.globalAlpha=1}
@@ -456,14 +548,17 @@ function regalo(n){setStars(stars+n);toast('Truco activado');sfx('truco');try{na
 const hint=$('hint'),HINT=5;
 function hintInfo(){const k=cur();if(!k)return null;const cs=wordCells({sx:k.sx,sy:k.sy,d:k.o.d,L:k.o.L});let n=0;for(const [x,y] of cs)if(bought.has(cell(x,y)))n++;
  for(let t=0;t<k.o.L;t++){const i=(k.i+t)%k.o.L,[x,y]=cs[i];if(!locked.has(cell(x,y)))return {x,y,i,k,p:HINT*(n+1)}}return null}
-function updHint(){const h=!homeOn()&&!shopOn()?hintInfo():null;hint.hidden=!h;if(!h)return;if($('hcost').textContent!==String(h.p))$('hcost').textContent=h.p;hint.classList.toggle('poor',h.p>stars);
+function updHint(){const h=!homeOn()?hintInfo():null;hint.classList.toggle('idle',!h);hint.tabIndex=h&&!shopOn()?0:-1;
+ if(!h){hint.classList.remove('poor');hint.setAttribute('aria-label','Comprar una letra: elegí una casilla');hint.title='';return}
+ if($('hcost').textContent!==String(h.p))$('hcost').textContent=h.p;hint.classList.toggle('poor',h.p>stars);
  hint.setAttribute('aria-label',`Comprar la letra de esta casilla: ${h.p} estrellas. Mantené apretado.`);hint.title=`Comprar esta letra (${h.p})`}
 function buyLetter(){const h=hintInfo();if(!h||h.p>stars)return;const c=cell(h.x,h.y),k=h.k,[fx,fy]=toS(h.x+.5,h.y+.5);
  put(c,solAt(h.x,h.y),false);bought.add(c);locked.add(c);tabTrail.length=0;fxs.push({k:'rays',x:fx,y:fy,t:performance.now()});
  setStars(stars-h.p);minus(h.p);sfx('hint');try{navigator.vibrate&&navigator.vibrate(20)}catch(_){}
- // el cursor pasa a la próxima casilla libre de la palabra (si no queda ninguna adelante, a la primera libre)
- sel.x=h.x;sel.y=h.y;for(let t=1;t<k.o.L;t++){const j=(h.i+t)%k.o.L,x=k.sx+(sel.d?0:j),y=k.sy+(sel.d?j:0);if(!locked.has(cell(x,y))){sel.x=x;sel.y=y;break}}
- checkSolved(h.x,h.y);if(sel&&!isOpen(sel.x,sel.y,sel.d)&&!setSel(h.x,h.y,1-k.o.d))sel=null;
+ checkSolved(h.x,h.y);wrapB=null;
+ // palabra resuelta: el juego pasa a otra. Si no, el cursor sigue en la próxima casilla que se pueda escribir (al llegar al final vuelve a la primera vacía)
+ if(!isOpen(h.x,h.y,k.o.d))solvedNext(h.x,h.y,k.o.d);
+ else{const cs=cellsOf(k),j=nextSpot(cs,h.i,true),p=j<0?[h.x,h.y]:cs[j];sel.x=p[0];sel.y=p[1];showWord(cur())}
  updUndo();saveSoon();lastKey='';texts();dirty=1}
 function toast(txt){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t);void t.offsetWidth}
  t.textContent=txt;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)}
@@ -768,14 +863,19 @@ const LIST={bg:COLORS,skin:ICONS},find=(k,id)=>LIST[k].find(i=>i.id===id)||LIST[
  try{localStorage.setItem('cruci-compras-skin',JSON.stringify(own.skin));localStorage.setItem('cruci-estrellas',String(stars))}catch(_){}}}
 // cada ícono se pinta con el color del tema; para el tablero se guarda una imagen por ícono y tema
 const imgs=new Map();
-function iconImg(ic,T){const key=ic.id+'|'+T.id;let i=imgs.get(key);if(!i){i=new Image();i.onload=()=>{dirty=1;if(shopOn())drawPrev()};i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(iconSvg(ic,T.fl,96));imgs.set(key,i)}return i}
+function iconImg(ic,T){const key=ic.id+'|'+T.id;let i=imgs.get(key);if(!i){i=new Image();i.onload=()=>{dirty=1;if(shopOn())drawPrev();if(optsOn())optsDraw()};i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(iconSvg(ic,T.fl,96));imgs.set(key,i)}return i}
 const curIcon=()=>iconSvg(find('skin',wear.skin),THM.fl);
 function apply(k,id){wear[k]=find(k,id).id;try{localStorage.setItem('cruci-usa-'+k,wear[k])}catch(_){}
  if(k==='bg'){THM=find('bg',wear.bg);FL=THM.fl;const r=document.documentElement.style;r.setProperty('--paper',THM.paper);r.setProperty('--ink',THM.ink);r.setProperty('--len',THM.len);r.setProperty('--floor',rgbC(THM.fl));tiles.clear();lastArm='';dirty=1}
- $('sicon').innerHTML=$('hico').innerHTML=curIcon();hint.style.setProperty('--fill',lum(THM.fl)<.02?'#ffc53d':rgbC(THM.fl));skinImg=iconImg(find('skin',wear.skin),THM);
+ $('sicon').innerHTML=curIcon();$('hico').innerHTML=mono();hint.style.setProperty('--fill',lum(THM.fl)<.02?'#ffc53d':rgbC(THM.fl));skinImg=iconImg(find('skin',wear.skin),THM);
  // si el ícono puesto es animado, loop() le va cambiando la silueta en el contador, en el botón de comprar letra y en el tablero
  {const ic=find('skin',wear.skin);skinF=ic.f&&!reduce?ic.f:null;skinPath=skinBk=null;icoS=$('sicon').querySelectorAll('path');icoH=$('hico').querySelectorAll('path')}dirty=1}
-const shop=$('shop'),home=$('home'),shopOn=()=>shop.classList.contains('show'),homeOn=()=>home.classList.contains('show');
+const shop=$('shop'),home=$('home'),opts=$('opts'),shopOn=()=>shop.classList.contains('show'),homeOn=()=>home.classList.contains('show'),optsOn=()=>opts.classList.contains('show');
+/* Opciones: el fondo que se ve por los pozos se puede desenfocar (b, en píxeles) y oscurecer (o, de 0 a 0.8). Queda guardado para todas las semillas */
+let FND={b:0,o:0};try{const v=JSON.parse(localStorage.getItem('cruci-fondo')||'null');if(v)FND={b:cl(+v.b||0,0,12),o:cl(+v.o||0,0,.8)}}catch(_){}
+// con WebGL el fondo es un lienzo aparte: se lo desenfoca con un filtro y se lo oscurece con un velo negro encima. Sin WebGL los pozos se pintan
+// en el mismo lienzo del tablero: ahí solo se pueden oscurecer (lo hace walls)
+function fondo(){$('bgl').style.filter=FND.b?`blur(${FND.b}px)`:'';$('osc').style.opacity=glOn()?FND.o:0;dirty=1}
 /* Abrir y cerrar modales: la tarjeta cae desde arriba hasta el centro y rebota apenas; al cerrarse pega un saltito y se va cayendo
    desde donde esté. También se la puede agarrar con el dedo o el mouse, aunque sea arriba de un botón, y revolearla para cerrarla. */
 const mst=new WeakMap(),stOf=m=>{let s=mst.get(m);if(!s)mst.set(m,s={x:0,y:0,r:0,vx:0,vy:0,vr:0,raf:0,mode:'',toss:null});return s};
@@ -822,13 +922,14 @@ function setStars(n){stars=n;try{localStorage.setItem('cruci-estrellas',String(s
 /* vista previa: un pedacito de tablero con el color y el ícono que se están mirando */
 const PV=['..#...#....#..','.....##..#....','#..#.....#...#','...##...#.....','.#.....#...#..'],PVW='SOLER';
 let pv={bg:'clasico',skin:'estrella'},pick=null,hold=null;
-function drawPrev(){
- const bgId=pv.bg,skId=pv.skin;
- const c=$('prev'),d=Math.min(devicePixelRatio||1,2),w=c.clientWidth,h=c.clientHeight;if(w<=0)return;c.width=Math.round(w*d);c.height=Math.round(h*d);
- const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);const T0=find('bg',bgId),z=Math.ceil(h/4.4),cols=Math.ceil(w/z)+1,ox=(w-cols*z)/2,oy=(h-5*z)/2;
+function drawPrev(c=$('prev'),cb=$('prevB'),bgId=pv.bg,skId=pv.skin){
+ const d=Math.min(devicePixelRatio||1,2),w=c.clientWidth,h=c.clientHeight,M=14;if(w<=0)return;c.width=Math.round(w*d);c.height=Math.round(h*d);cb.width=Math.round((w+2*M)*d);cb.height=Math.round((h+2*M)*d);
+ const g=c.getContext('2d'),gb=cb.getContext('2d');g.setTransform(d,0,0,d,0,0);gb.setTransform(d,0,0,d,M*d,M*d);const T0=find('bg',bgId),z=Math.ceil(h/4.4),cols=Math.ceil(w/z)+1,ox=(w-cols*z)/2,oy=(h-5*z)/2;
  const isW=(x,y)=>y>=0&&y<5&&PV[y][((x%14)+14)%14]!=='#',X=x=>ox+x*z,Y=y=>oy+y*z;
- if(T0.fx&&T0.img&&T0.img.complete&&T0.img.naturalWidth){const S=Math.max(w,h);g.drawImage(T0.img,(w-S)/2,(h-S)/2,S,S)}else{g.fillStyle=rgbC(T0.fl);g.fillRect(0,0,w,h)}
- paintWells(g,T0,{z,W:isW,PX:X,PY:Y,x0:-1,x1:cols,y0:-1,y1:5,C0:w/2,C1:h/2});
+ // el fondo y los pozos van en el lienzo de atrás, con lo que digan las opciones (desenfoque y oscuridad); las casillas, en el de adelante
+ if(T0.fx&&T0.img&&T0.img.complete&&T0.img.naturalWidth){const S=Math.max(w,h)+2*M;gb.drawImage(T0.img,(w-S)/2,(h-S)/2,S,S)}else{gb.fillStyle=rgbC(T0.fl);gb.fillRect(-M,-M,w+2*M,h+2*M)}
+ paintWells(gb,T0,{z,W:isW,PX:X,PY:Y,x0:-2,x1:cols+1,y0:-2,y1:6,C0:w/2,C1:h/2});
+ if(FND.o){gb.fillStyle=`rgba(0,0,0,${FND.o})`;gb.fillRect(-M,-M,w+2*M,h+2*M)}cb.style.filter=FND.b?`blur(${(FND.b*z/cam.z).toFixed(1)}px)`:'';
  g.fillStyle=T0.paper;g.strokeStyle=T0.line;g.lineWidth=1;for(let y=0;y<5;y++)for(let x=0;x<cols;x++)if(isW(x,y)){g.fillRect(X(x),Y(y),z,z);g.strokeRect(X(x)+.5,Y(y)+.5,z,z)}
  // una palabra resuelta con sus íconos encima
  const wx=Math.max(1,Math.floor(cols/2)-2),ic=find('skin',skId),img=iconImg(ic,T0),o=ic.f&&!reduce?ic.f(performance.now()/1000):null,pth=o&&new Path2D(o.d);
@@ -838,10 +939,10 @@ function drawPrev(){
 // miniaturas de los fondos especiales: se dibujan una sola vez, en un lienzo aparte, cuando se abre la tienda
 let fxThumbsDone=false;
 function fxThumbs(){if(fxThumbsDone)return;fxThumbsDone=true;const c=document.createElement('canvas');c.width=c.height=320;const T=makeGL(c,true);if(!T)return;
- for(const t of FX){if(!T.draw(t,6,[0,0],.8,1))continue;t.img=new Image();t.img.onload=()=>{if(!shopOn())return;const b=$('fxs').querySelector(`[data-id="${t.id}"]`);if(b)b.style.backgroundImage=`url(${t.img.src})`;drawPrev()};t.img.src=c.toDataURL('image/jpeg',.88)}
+ for(const t of FX){if(!T.draw(t,6,[0,0],.8,1))continue;t.img=new Image();t.img.onload=()=>{if(optsOn())optsDraw();if(!shopOn())return;const b=$('fxs').querySelector(`[data-id="${t.id}"]`);if(b)b.style.backgroundImage=`url(${t.img.src})`;drawPrev()};t.img.src=c.toDataURL('image/jpeg',.88)}
  const lose=T.gl.getExtension('WEBGL_lose_context');lose&&lose.loseContext()}
 // el ícono de las estrellas en blanco (con borde oscuro si va sobre colores)
-const mono=edge=>{const ic=find('skin',wear.skin);return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ic.d}" fill="#fff"${ic.rule?` fill-rule="${ic.rule}"`:''}${edge?' stroke="#1a1a1a" stroke-width="5" stroke-linejoin="round" paint-order="stroke"':''}/></svg>`};
+function mono(edge){const ic=find('skin',wear.skin);return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ic.d}" fill="#fff"${ic.rule?` fill-rule="${ic.rule}"`:''}${edge?' stroke="#1a1a1a" stroke-width="5" stroke-linejoin="round" paint-order="stroke"':''}/></svg>`}
 const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.6l4.3 4.3 8.7-9.3" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 // tocar algo lo muestra en la vista previa; si ya es tuyo se pone, si no el botón de abajo pasa a "Mantené para desbloquear"
 function shopList(){
@@ -968,7 +1069,7 @@ function grow(now){
   if(ch==='#'){grown.set(k,now);sidx++;continue}
   if(growAcc<1)break;growAcc-=1;grown.set(k,now);touch(x,y,now+DUR);sidx++;dirty=1}
  // elegir una palabra cerca del centro apenas haya alguna
- if(!sel&&!homeOn()&&now-lastAuto>250){lastAuto=now;for(let i=0;i<Math.min(SPIRAL.length,900);i++){const [dx,dy]=SPIRAL[i],x=focus.x+dx,y=focus.y+dy;if(ready(x,y)&&setSel(x,y,0))break}}}
+ if(!sel&&!homeOn()&&now-lastAuto>250){lastAuto=now;if(pickNear(focus.x,focus.y,0))showWord(cur())}}
 /* ---------- Dibujo ----------
    El tablero se dibuja por tandas en mosaicos que se guardan: al moverte solo se copian, no se vuelven a pintar.
    Cada mosaico se rehace cuando cambia el zoom o cuando aparecen casillas nuevas en esa tanda. */
@@ -994,7 +1095,7 @@ function walls(g,now){
  // casillas blancas ya completas en pantalla
  const F=new Uint8Array(nx*(y1-y0+3));for(let y=y0-1;y<=y1+1;y++)for(let x=x0-1;x<=x1+1;x++){const t=grown.get(cell(x,y));if(t!==undefined&&t+DUR<=now&&isWhite(solAt(x,y)))F[(y-y0+1)*nx+(x-x0+1)]=1}
  const W=(x,y)=>F[(y-y0+1)*nx+(x-x0+1)];
- if(!glOn())return paintWells(g,THM,{z,W,PX,PY,x0,x1,y0,y1,C0:w/2,C1:h/2});
+ if(!glOn()){paintWells(g,THM,{z,W,PX,PY,x0,x1,y0,y1,C0:w/2,C1:h/2});if(FND.o){g.fillStyle=`rgba(0,0,0,${FND.o})`;g.fillRect(0,0,w,h)}return}
  // máscara chica de las casillas blancas (con margen: las de afuera de la pantalla también asoman hacia el centro)
  const q=.75,s=Math.min(.22,1.1*z/(.5*Math.min(w,h))),mg=Math.ceil(s/(1-s)*Math.hypot(w,h)/2)+z,MW=Math.ceil((w+2*mg)*q),MH=Math.ceil((h+2*mg)*q),m=MASK.getContext('2d');
  if(MASK.width!==MW||MASK.height!==MH){MASK.width=MW;MASK.height=MH}m.setTransform(q,0,0,q,mg*q,mg*q);m.fillStyle='#000';m.fillRect(-mg,-mg,w+2*mg,h+2*mg);m.fillStyle='#fff';m.beginPath();
@@ -1052,8 +1153,9 @@ function drawGL(now){if(!glOn()||!WL)return;const c=$('bgl');
  GLX.draw(o,(now-fxT0)/1000,[cam.x*zr*P*glS,-cam.y*zr*P*glS],glS,1,WL);WL.up=false}
 function loop(now){
  requestAnimationFrame(loop);
- if(tgt){cam.x+=(tgt.x-cam.x)*.16;cam.y+=(tgt.y-cam.y)*.16;if(Math.hypot(tgt.x-cam.x,tgt.y-cam.y)<.003){cam.x=tgt.x;cam.y=tgt.y;tgt=null;saveSoon()}dirty=1}
- if(homeOn()){const dt=Math.min(50,now-(panAt||now));cam.x+=dt*.0006;cam.y+=dt*.0003;dirty=1}panAt=now;
+ const dt=Math.min(50,now-(panAt||now));panAt=now;
+ if(tgt)camStep(dt/1000);
+ if(homeOn()){cam.x+=dt*.0006;cam.y+=dt*.0003;dirty=1}
  if(vel){panBy(vel.x*16,vel.y*16);vel.x*=.92;vel.y*=.92;if(Math.hypot(vel.x,vel.y)<.02)vel=null}
  // si diste toda la vuelta, la palabra elegida pasa a ser la copia más cercana: el globo apunta siempre a la que tenés cerca
  if(sel){const ox=N*Math.round((cam.x-sel.x)/N),oy=N*Math.round((cam.y-sel.y)/N);if(ox||oy){sel.x+=ox;sel.y+=oy;tgt=null;lastKey='';texts()}}
@@ -1094,12 +1196,19 @@ seedIn.addEventListener('input',e=>{
  if(!e.inputType||e.inputType.startsWith('insert')){const v=seedIn.value.toLowerCase();for(const k in TRUCOS)if(v.endsWith(k)){seedIn.value=seedIn.value.slice(0,-k.length).trim()||seed0||SEED;trucoOff();TRUCOS[k]();break}}
  markSave();clearTimeout(seedT);seedT=setTimeout(()=>{if(seedOf()!==SEED)load(seedOf())},450)});
 seedIn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();play()}});
-$('dice').addEventListener('click',()=>{sfx('dice');seedIn.value=randSeed();markSave();const d=$('dice');d.classList.remove('roll');void d.offsetWidth;d.classList.add('roll');load(seedOf())});
+// el dado: cada tirada deja a la vista otra cara; mientras gira va pasando por caras al azar
+const PIPS=[[[12,12]],[[8.3,8.3],[15.7,15.7]],[[8.3,8.3],[12,12],[15.7,15.7]],[[8.3,8.3],[15.7,8.3],[8.3,15.7],[15.7,15.7]],[[8.3,8.3],[15.7,8.3],[12,12],[8.3,15.7],[15.7,15.7]],[[8.3,7.8],[8.3,12],[8.3,16.2],[15.7,7.8],[15.7,12],[15.7,16.2]]];
+let cara=3,caraT=0;
+const setCara=n=>{cara=n;$('pips').innerHTML=PIPS[n-1].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${n>5?1.55:1.7}"/>`).join('')},otraCara=()=>1+(cara+fl(Math.random()*5))%6;
+$('dice').addEventListener('click',()=>{sfx('dice');seedIn.value=randSeed();markSave();const d=$('dice');d.classList.remove('roll');void d.offsetWidth;d.classList.add('roll');load(seedOf());
+ // la cara que queda al final nunca es la que estaba antes de tirar
+ clearInterval(caraT);const fin=otraCara();if(reduce){setCara(fin);return}let k=0;setCara(otraCara());
+ caraT=setInterval(()=>{if(++k>=3){clearInterval(caraT);setCara(fin);return}let n;do n=otraCara();while(k===2&&n===fin);setCara(n)},95)});
 $('play').addEventListener('click',play);
 function play(){if(!homeOn())return;if(seedOf()!==SEED)load(seedOf());
  hideM(home);sfx('play');$('menu').hidden=false;vel=null;tgt=null;saveSoon();
- // la casilla del centro de la pantalla (o la blanca más cercana) queda elegida para arrancar
- const cx=fl(cam.x),cy=fl(cam.y);for(let i=0;i<Math.min(SPIRAL.length,900);i++){const [dx,dy]=SPIRAL[i];if(ready(cx+dx,cy+dy)&&setSel(cx+dx,cy+dy,0))break}
+ // la palabra del centro de la pantalla (o la más cercana) queda elegida para arrancar, con el cursor en su primera casilla que falta
+ if(pickNear(fl(cam.x),fl(cam.y),0))showWord(cur());
  try{ki.focus({preventScroll:true})}catch(_){}}
 // semillas guardadas, de la que tiene más palabras resueltas a la que menos
 const TRASH='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10.5 11v5.5M13.5 11v5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -1135,12 +1244,23 @@ function backHome(){if(homeOn())return;sfx('open');saveNow();sel=null;flash=null
  try{ki.blur()}catch(_){}listSaves();seedIn.value=SEED;$('menu').hidden=true;showM(home);$('play').focus({preventScroll:true})}
 {const m=$('menu');m.addEventListener('pointerdown',e=>e.preventDefault());m.addEventListener('click',backHome)}
 dragM(shop,closeShop);dragM(home,play);
+/* ventana de opciones: se abre encima del inicio desde el botoncito de «Jugar» */
+function optsDraw(){drawPrev($('oprev'),$('oprevB'),wear.bg,wear.skin)}
+function optsSync(){for(const [id,v,max] of [['oBlur',FND.b,12],['oDark',Math.round(FND.o*100),80]]){const e=$(id);e.value=v;e.style.setProperty('--v',v/max*100+'%');e.setAttribute('aria-valuetext',id==='oBlur'?(v?v+' de 12':'sin desenfoque'):v+' %')}}
+function openOpts(){if(optsOn())return;sfx('open');fxThumbs();opts.hidden=false;optsSync();showM(opts);optsDraw();$('oBlur').focus({preventScroll:true})}
+function closeOpts(){if(!optsOn())return;sfx('close');hideM(opts);$('optB').focus({preventScroll:true})}
+$('optB').addEventListener('click',openOpts);$('optsX').addEventListener('click',closeOpts);$('optsOk').addEventListener('click',closeOpts);
+opts.addEventListener('click',e=>{if(e.target===opts)closeOpts()});
+for(const [id,k,f,max] of [['oBlur','b',1,12],['oDark','o',.01,80]])$(id).addEventListener('input',e=>{const v=+e.target.value;FND[k]=+(v*f).toFixed(2);try{localStorage.setItem('cruci-fondo',JSON.stringify(FND))}catch(_){}
+ sfx('tick',v/max);optsSync();fondo();optsDraw();if(shopOn())drawPrev()});
+opts.addEventListener('keydown',e=>{if(e.key==='Escape'){closeOpts();return}if(e.key==='Tab'){const f=[...opts.querySelectorAll('button,input')];const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){f[f.length-1].focus();e.preventDefault()}else if(!e.shiftKey&&i===f.length-1){f[0].focus();e.preventDefault()}}});
+dragM(opts,closeOpts);
 // al salir de la página (o mandarla al fondo en el celu) se guarda todo ya mismo; las estrellas que iban volando se acreditan
 {const leave=()=>{if(flying.length){setStars(stars+flying.length);flying.length=0}saveNow()};
  addEventListener('pagehide',leave);document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()})}
 
 /* ---------- Entrada ---------- */
-const pts=new Map();let drag=null,pinch=null,lastTap=-1e9;
+const pts=new Map();let drag=null,pinch=null,lastTap=-1e9,tap0=null;
 // algunos celulares solo abren el teclado si el foco llega en el click
 cv.addEventListener('click',()=>{if(sel&&performance.now()-lastTap<600&&document.activeElement!==ki)try{ki.focus({preventScroll:true})}catch(_){}});
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}
@@ -1154,8 +1274,10 @@ cv.addEventListener('pointermove',e=>{
  panBy(dx,dy);drag.vx=dx/dt;drag.vy=dy/dt;drag.x=e.offsetX;drag.y=e.offsetY;drag.t=now});
 const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(pts.size<2)pinch=null;
  if(pts.size===0&&drag){cv.classList.remove('drag');
-  if(!drag.moved&&e.type==='pointerup'){const [x,y]=toW(drag.sx,drag.sy),cx=fl(x),cy=fl(y);
-   if(sel&&cx===sel.x&&cy===sel.y)toggleDir();else if(setSel(cx,cy,sel?sel.d:0)){sfx('tap');tabTrail.length=0}
+  if(!drag.moved&&e.type==='pointerup'){const [x,y]=toW(drag.sx,drag.sy),t=performance.now();let cx=fl(x),cy=fl(y);
+   // dos toques seguidos en el mismo lugar valen para la misma casilla, aunque el tablero se haya corrido un poco entre uno y otro
+   if(tap0&&t-tap0.t<500&&Math.hypot(drag.sx-tap0.sx,drag.sy-tap0.sy)<Math.max(14,cam.z*.45)){cx=tap0.cx;cy=tap0.cy}
+   tap0={t,sx:drag.sx,sy:drag.sy,cx,cy};pickCell(cx,cy);
    // en el celu, tocar una casilla abre el teclado
    if(sel){lastTap=performance.now();try{ki.focus({preventScroll:true})}catch(_){}}}
   else if(drag.moved&&performance.now()-drag.t<60&&Math.hypot(drag.vx,drag.vy)>.15)vel={x:drag.vx,y:drag.vy};
@@ -1193,16 +1315,16 @@ new ResizeObserver(resize).observe($('stage'));
  u.addEventListener('click',()=>{const kb=document.activeElement===ki;undo();if(kb)try{ki.focus({preventScroll:true})}catch(_){}})}
 // cuando sale el teclado del celu, el tablero ocupa solo lo que queda visible y la palabra elegida no se tapa
 if(window.visualViewport){const vv=visualViewport,r=document.documentElement.style;let vt=0;
- const fit=()=>{r.setProperty('--vvh',vv.height+'px');r.setProperty('--vvt',vv.offsetTop+'px');document.documentElement.classList.toggle('kb',vv.height<innerHeight-120);clearTimeout(vt);vt=setTimeout(()=>{const k=cur();if(k)showWord(k)},120)};
+ const fit=()=>{r.setProperty('--vvh',vv.height+'px');r.setProperty('--vvt',vv.offsetTop+'px');document.documentElement.classList.toggle('kb',vv.height<innerHeight-120);clearTimeout(vt);vt=setTimeout(()=>showWord(cur(),true),120)};
  vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);document.documentElement.classList.add('vv');fit()}
 // tocar el globo lleva la palabra elegida al centro de la pantalla
-ptxt.addEventListener('click',()=>{const k=cur();if(!k)return;tgt={x:k.sx+(k.o.d?.5:k.o.L/2),y:k.sy+(k.o.d?k.o.L/2:.5)};vel=null;dirty=1;try{ki.focus({preventScroll:true})}catch(_){}});
+ptxt.addEventListener('click',()=>{const k=cur();if(!k)return;vel=null;glideTo(k.sx+(k.o.d?.5:k.o.L/2),k.sy+(k.o.d?k.o.L/2:.5),k.key,true);try{ki.focus({preventScroll:true})}catch(_){}});
 if(document.fonts)document.fonts.ready.then(refreshPop);
 
 resize();cam.z=Math.round(Math.max(24,Math.min(42,Math.min(bw,bh)/15)));
 // se puede acercar un poco y alejar un poco, no más
 ZMIN=Math.round(cam.z*.65);ZMAX=Math.round(cam.z*1.25);Z0=cam.z;
-apply('bg',wear.bg);apply('skin',wear.skin);
+apply('bg',wear.bg);apply('skin',wear.skin);fondo();
 openHome();
 requestAnimationFrame(loop);
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window&&!/claude|anthropic/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
