@@ -33,7 +33,7 @@ button{touch-action:manipulation}
 #cv.drag{cursor:grabbing}
 #ki{position:absolute;left:8px;top:8px;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0;pointer-events:none}
 #arm{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-#ptxt{position:absolute;left:0;top:0;color:var(--ink);display:flex;align-items:center;gap:8px;max-width:min(360px,calc(100vw - 72px));padding:9px 14px;line-height:1.3;cursor:pointer;will-change:transform}
+#ptxt{position:absolute;left:0;top:0;color:var(--ink);display:flex;align-items:center;gap:8px;max-width:min(360px,calc(100vw - 48px));padding:9px 14px;line-height:1.3;pointer-events:none;will-change:transform}
 #ptxt .tx{flex:0 1 auto}
 #ptxt .len{flex:none;color:var(--len);font-size:.88em;white-space:nowrap}
 #ptxt .none{color:var(--len);font-style:italic}
@@ -41,12 +41,11 @@ button{touch-action:manipulation}
 #ptxt .sk{display:inline-block;flex:none;width:9.5em;height:.95em;border-radius:3px;background:linear-gradient(100deg,color-mix(in srgb,var(--ink) 12%,var(--paper)) 30%,var(--paper) 50%,color-mix(in srgb,var(--ink) 12%,var(--paper)) 70%) 0 0/250% 100%;animation:sk 1.1s linear infinite}
 @keyframes sk{from{background-position:100% 0}to{background-position:-150% 0}}
 #boot{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;font:500 15px Outfit,sans-serif;color:#8a8a8a;pointer-events:none;transition:opacity .3s}
-/* abajo a la izquierda: el contador de estrellas (abre la tienda) y, a su derecha, el botón redondo de comprar una letra.
-   El de deshacer va abajo a la derecha, más a mano */
-#dock{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;gap:10px;pointer-events:none}
+/* arriba a la derecha: el contador de estrellas, que abre la tienda. Abajo a la derecha, en el celu, el de deshacer */
+#dock{position:fixed;right:calc(14px + env(safe-area-inset-right));top:calc(var(--vvt,0px) + 14px + env(safe-area-inset-top));z-index:5;display:flex;align-items:center;gap:10px;pointer-events:none}
 #dock>*{pointer-events:auto}
 /* en el celu, con el teclado abierto, los botones de abajo quedan justo arriba del teclado (también en iPhone) */
-.vv #dock,.vv #undo{bottom:auto;top:calc(var(--vvt,0px) + var(--vvh,100vh) - 58px - env(safe-area-inset-bottom))}
+.vv #undo{bottom:auto;top:calc(var(--vvt,0px) + var(--vvh,100vh) - 58px - env(safe-area-inset-bottom))}
 #pill{position:relative;display:flex;align-items:center;height:42px;border:2.5px solid #1a1a1a;border-radius:21px;background:var(--paper);box-shadow:0 3px 0 #1a1a1a;transform:rotate(-2deg)}
 #stars{display:flex;align-items:center;gap:7px;height:100%;padding:0 15px 0 11px;border:0;border-radius:18px;background:none;color:var(--ink);font:600 19px Fredoka,Outfit,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer}
 body.tienda #dock{z-index:11}
@@ -55,45 +54,51 @@ body.tienda #dock{z-index:11}
 /* deshacer en el celu (en la compu está Ctrl+Z) */
 #undo{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;width:46px;height:42px;display:none;align-items:center;justify-content:center;padding:0;border:2.5px solid #1a1a1a;border-radius:21px;background:var(--paper);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 #1a1a1a;transform:rotate(2deg)}
 #undo svg,#menu svg{width:22px;height:22px}
-/* comprar la letra de la casilla elegida: un círculo aparte, a la derecha del contador, con el precio en una etiqueta como las de la tienda.
-   Hay que mantenerlo apretado y se va llenando de color. Sin casilla elegida queda apagado, y con la tienda abierta se ve como debajo de la ventana (el contador sigue arriba) */
-#hint{--p:0;position:relative;flex:none;width:42px;height:42px;padding:0;display:flex;align-items:center;justify-content:center;border:2.5px solid #1a1a1a;border-radius:50%;background:linear-gradient(0deg,var(--fill,#ffc53d) calc(var(--p)*100%),var(--paper) calc(var(--p)*100%));color:var(--ink);cursor:pointer;box-shadow:0 3px 0 #1a1a1a;transform:rotate(3deg);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;transition:filter .3s ease}
-#hint>svg{width:23px;height:23px;flex:none;display:block}#hico{display:flex}
-#hint .tag{right:-21px;bottom:-9px}
-#hint.hold{transform:rotate(3deg) scale(.93)}#hint.poor>svg{opacity:.4}
-#hint.idle{cursor:default}#hint.idle>svg{opacity:.28}#hint.idle .tag{display:none}
-body.tienda #hint{filter:brightness(.4);pointer-events:none}
+/* comprar una letra: el botón es el globo de la pista. #hint es un botón invisible del tamaño exacto del globo (placePop lo mueve con él)
+   que va debajo del texto y lleva colgada la etiqueta del precio, igual a las de la tienda. Hay que mantenerlo apretado: se va llenando
+   de izquierda a derecha con el color del tema puesto. Sin palabra elegida, no está */
+#hint{--p:0;position:absolute;left:0;top:0;margin:0;padding:0;border:0;border-radius:12px;background:linear-gradient(90deg,var(--fill,#ffc53d) calc(var(--p)*100%),transparent calc(var(--p)*100%));color:inherit;font:inherit;text-align:left;cursor:pointer;will-change:transform;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+/* la etiqueta, sobre el tablero, va con la tinta y el papel del tema (en la tienda es negra con letras blancas, que es lo mismo con el tema de fábrica) */
+#hint .tag{right:-14px;bottom:-10px;background:var(--ink);color:var(--paper);transition:background-color .2s,transform .12s}#hint .tag svg path{fill:currentColor}#hico{display:flex}
+@media (hover:hover){#hint:hover .tag{transform:rotate(-7deg) scale(1.1)}}
+#hint.poor .tag{background:var(--len);background:color-mix(in srgb,var(--ink) 72%,var(--paper))}
+#hint[hidden]{display:none}
+/* donde el color ya tapó el globo, las letras pasan al tono que mejor se lee encima (--fillT). Son dos capas del mismo texto, en el mismo lugar:
+   la de siempre (#ptxt), recortada a la parte que falta llenar, y una copia (#hcp, adentro del botón), recortada a la parte ya llena */
+#hcp{position:absolute;inset:0;display:none;align-items:center;gap:8px;padding:9px 14px;line-height:1.3;color:var(--fillT,var(--ink));pointer-events:none;-webkit-clip-path:inset(0 calc(100% - var(--p)*100%) 0 0);clip-path:inset(0 calc(100% - var(--p)*100%) 0 0)}
+#hint.hold #hcp{display:flex}#hcp .tx{flex:0 1 auto}#hcp .len{flex:none;font-size:.88em;white-space:nowrap}#hcp .none{font-style:italic}#hcp .sk{display:inline-block;flex:none;width:9.5em;height:.95em;visibility:hidden}
+#ptxt.hold{-webkit-clip-path:inset(0 0 0 calc(var(--p,0)*100%));clip-path:inset(0 0 0 calc(var(--p,0)*100%))}
+/* no alcanzan las estrellas: el globo entero dice que no (se sacude y se pone rojo un instante) */
+#hint.shake{animation:nopeT .35s,nofB .35s}#ptxt.shake,#arm.shake{animation:nopeT .35s}
+@keyframes nopeT{20%{translate:-6px 0}50%{translate:6px 0}80%{translate:-3px 0}}@keyframes nofB{30%{background:#d4202c}}
 /* avisos cortos (por ejemplo «mantené apretado»): entran desde abajo y se van solos.
-   En pantallas angostas o con el teclado del celu abierto entran desde arriba: abajo taparían el contador y el botón de comprar letra */
+   Con el teclado del celu abierto entran desde arriba */
 #toast{position:fixed;z-index:30;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));max-width:min(420px,calc(100vw - 150px));padding:10px 16px;border:2.5px solid #fffaf0;border-radius:16px;background:#1a1a1a;color:#fffaf0;font:600 15px/1.3 Fredoka,Outfit,sans-serif;text-align:center;pointer-events:none;box-shadow:0 4px 0 rgba(0,0,0,.35);transform:translate(-50%,calc(100% + 60px));transition:transform .32s cubic-bezier(.2,.9,.3,1.25)}
-@media (max-width:940px){#toast{bottom:auto;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,calc(-100% - 60px))}}
-.kb #toast{bottom:auto;top:calc(var(--vvt,0px) + 14px + env(safe-area-inset-top));transform:translate(-50%,calc(-100% - 60px))}
+/* con el teclado abierto sale de arriba, por debajo de la fila de botones */
+.kb #toast{bottom:auto;top:calc(var(--vvt,0px) + 66px + env(safe-area-inset-top));transform:translate(-50%,calc(-100% - 120px))}
 .kb #toast.on,#toast.on{transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
-#hint.shake{animation:nope .35s,nof .35s}#hint:focus-visible{outline:2px solid #fff;outline-offset:3px}
-#menu{position:fixed;left:calc(14px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));z-index:5;width:46px;height:42px;display:flex;align-items:center;justify-content:center;padding:0;border:2.5px solid #1a1a1a;border-radius:21px;background:var(--paper);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 #1a1a1a;transform:rotate(-2deg)}
+#hint:focus-visible{outline:3px dashed var(--ink);outline-offset:5px}
+#menu{position:fixed;left:calc(14px + env(safe-area-inset-left));top:calc(var(--vvt,0px) + 14px + env(safe-area-inset-top));z-index:5;width:46px;height:42px;display:flex;align-items:center;justify-content:center;padding:0;border:2.5px solid #1a1a1a;border-radius:21px;background:var(--paper);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 #1a1a1a;transform:rotate(-2deg)}
 #menu[hidden]{display:none}#menu:active{transform:rotate(-2deg) translateY(2px);box-shadow:0 1px 0 #1a1a1a}
-@media (pointer:coarse){#undo:not([hidden]){display:flex}}
+/* en el celu el de deshacer está siempre; apagado cuando no hay nada para deshacer */
+@media (pointer:coarse){#undo:not([hidden]){display:flex}}#undo.off{opacity:.42}
 /* llegada de cada estrella: el contador se sacude, su estrella gira y sale un +1 */
 #pill.arr{animation:shake .35s}@keyframes shake{20%{transform:rotate(-2deg) translateX(-4px) rotate(-3deg)}50%{transform:rotate(-2deg) translateX(4px) rotate(3deg)}80%{transform:rotate(-2deg) translateX(-2px)}}
 #pill.arr #stars svg{animation:spin .5s ease-out}@keyframes spin{50%{transform:scale(1.35) rotate(144deg)}100%{transform:rotate(360deg)}}
 .plus{position:fixed;z-index:6;font:700 16px Outfit,sans-serif;color:#fff;pointer-events:none;text-shadow:1.5px 0 #1a1a1a,-1.5px 0 #1a1a1a,0 1.5px #1a1a1a,0 -1.5px #1a1a1a,1px 1px #1a1a1a,-1px -1px #1a1a1a,1px -1px #1a1a1a,-1px 1px #1a1a1a;animation:up .7s ease-out forwards}
-@keyframes up{to{transform:translateY(-34px);opacity:0}}
+@keyframes up{to{transform:translateY(-34px);opacity:0}}.plus.dn{animation-name:dn}@keyframes dn{to{transform:translateY(30px);opacity:0}}
 .burst{position:fixed;inset:0;width:100%;height:100%;z-index:12;pointer-events:none}
 /* tienda: marco negro con el título en blanco, cuerpo crema y botones con borde grueso y sombra corrida */
-#shop{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(72px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:rgba(0,0,0,.6)}
+#shop{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:calc(72px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:rgba(0,0,0,.6)}
 #shop[hidden],#home[hidden],#opts[hidden]{display:none}
 /* pantalla de inicio: el título manda el ancho; el botón y la semilla miden lo mismo */
 #home{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.3)}
 #homeC{display:inline-grid;gap:14px;padding:26px 26px 28px;background:#fffaf0;border:3px solid #1a1a1a;border-radius:28px;box-shadow:0 8px 0 #1a1a1a}
 #homeT{margin:0;color:#1a1a1a;font:700 clamp(30px,9vw,66px)/1 Fredoka,Outfit,sans-serif;letter-spacing:.02em;text-align:center}
-/* el botón de opciones va adentro de «Jugar», a la derecha, como el dado adentro del campo de la semilla */
-#playW{position:relative;display:grid}
+#playW{display:grid}
 #play{height:clamp(54px,8vw,68px);border:0;border-radius:18px;background:#1a1a1a;color:#fffaf0;font:700 clamp(23px,4.4vw,32px)/1 Fredoka,Outfit,sans-serif;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.3);transition:transform .1s}
 #play:hover{background:#333}#play:active{transform:translateY(3px)}
-#optB{--s:clamp(44px,6.4vw,52px);position:absolute;left:clamp(6px,1.2vw,10px);top:50%;width:var(--s);height:var(--s);margin-top:calc(var(--s)/-2);display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:14px;background:none;color:#fffaf0;cursor:pointer;transition:transform .1s,background-color .12s}
-#optB svg{width:60%;height:60%;display:block}#optB:hover{background:rgba(255,250,240,.14)}#play:active+#optB{transform:translateY(3px)}#optB:active{transform:scale(.9)}
-#optB:focus-visible{outline:3px dashed #fffaf0;outline-offset:-3px}
 #seedW{position:relative}
 #seed{width:100%;height:56px;padding:0 52px;border:3px solid #1a1a1a;border-radius:16px;background:#fff;color:#1a1a1a;font:600 22px Fredoka,Outfit,sans-serif;text-align:center}
 #seed:focus{outline:3px dashed #1a1a1a;outline-offset:3px}
@@ -110,7 +115,7 @@ body.tienda #hint{filter:brightness(.4);pointer-events:none}
 #saves li{display:flex;align-items:center;gap:6px;height:40px;padding-right:4px;border-top:2px dotted #1a1a1a;border-radius:8px;overflow:hidden;transition:height .25s ease,opacity .2s ease,background .15s}#saves li.gone{height:0!important;opacity:0}#saves li:last-child{border-bottom:2px dotted #1a1a1a}
 #saves .pick{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:100%;padding:0 6px;border:0;background:none;color:#1a1a1a;font:600 16px Fredoka,Outfit,sans-serif;cursor:pointer;text-align:left}
 #saves .sd{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#saves .tot{flex:none;font-weight:500;color:#6b6457;font-variant-numeric:tabular-nums}
+#saves .tot{flex:none;font-weight:500;color:#6b6457;font-variant-numeric:tabular-nums}#saves .tot svg{width:15px;height:15px;margin-right:5px;vertical-align:-2px}#saves .tot b{font-weight:700;color:#1a1a1a}#saves li.on .tot b{color:#fffaf0}
 #saves li:hover:not(.on){background:#f2ece0}#saves li.on{background:#1a1a1a}#saves li.on .pick{color:#fffaf0}#saves li.on .tot{color:#cfc6b4}
 /* borrar: botón negro con el tachito blanco; hay que mantenerlo apretado y se llena de rojo */
 #saves .del{position:relative;isolation:isolate;overflow:hidden;flex:none;width:32px;height:28px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:14px;background:#1a1a1a;color:#fff;cursor:pointer;transform:rotate(-4deg);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none}
@@ -121,22 +126,34 @@ body.tienda #hint{filter:brightness(.4);pointer-events:none}
    Se pueden agarrar y revolear para cerrarlos; adentro de una lista que no entra entera (.scr.can) el dedo la desplaza */
 #shop,#home,#opts{transition:background-color .3s ease}
 #shop:not(.show),#home:not(.show),#opts:not(.show){background-color:rgba(0,0,0,0);pointer-events:none}
-#shopC,#homeC,#optsC{will-change:transform;cursor:grab;-webkit-user-select:none;user-select:none}
+#shopC,#homeC,#optsC{cursor:grab;-webkit-user-select:none;user-select:none}
 #shopC.grab,#homeC.grab,#optsC.grab,#shopC.grab *,#homeC.grab *,#optsC.grab *{cursor:grabbing}
 #shopC,#homeC,#optsC,.scr{touch-action:none}.scr.can{touch-action:pan-y}
 #seed{-webkit-user-select:text;user-select:text;cursor:text}
 #shopC,#optsC{width:min(700px,100%);max-height:100%;display:flex;flex-direction:column;padding:0 5px 5px;background:#1a1a1a;border-radius:24px;box-shadow:5px 7px 0 rgba(0,0,0,.55)}
-/* opciones: se abre encima del inicio, con el mismo marco que la tienda */
-#opts{position:fixed;inset:0;z-index:22;display:flex;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:rgba(0,0,0,.5)}
-#optsC{width:min(520px,100%)}
+/* opciones: una ventana chica, con el mismo marco que la tienda, que se abre encima de ella justo debajo de la vista previa
+   (--ot, a qué altura, lo calcula el código). No oscurece nada más: la vista previa sigue a la vista y va mostrando los cambios */
+#opts{position:fixed;inset:0;z-index:22;display:flex;align-items:flex-start;justify-content:center;padding:var(--ot,14px) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left))}
+#optsC{width:min(520px,100%)}#optsB .rng:first-child{margin-top:12px}
 #shopH,#optsH{display:flex;align-items:center;gap:12px;padding:11px 8px 11px 15px}
 #shopH h2,#optsH h2{flex:1;margin:0;color:#fffaf0;font:700 27px/1.2 Fredoka,Outfit,sans-serif}
 #shopX,#optsX{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:none;color:#fffaf0;cursor:pointer}#shopX svg,#optsX svg{width:26px;height:26px}#shopX:hover,#optsX:hover{background:rgba(255,255,255,.12)}
 #shopB,#optsB{display:flex;flex-direction:column;min-height:0;background:#fffaf0;color:#1a1a1a;border-radius:19px;overflow:hidden}
 /* vista previa hundida: borde negro y sombra hacia adentro, del ancho de las filas de abajo */
-#prevW,#oprevW{position:relative;flex:none;height:140px;margin:18px 20px 16px;border:3px solid #1a1a1a;border-radius:16px;overflow:hidden;background:#000}
-#prevW::after,#oprevW::after{content:"";position:absolute;inset:0;border-radius:13px;pointer-events:none;box-shadow:inset 0 7px 0 rgba(0,0,0,.42),inset 0 0 16px rgba(0,0,0,.45)}
-#prev,#oprev{position:relative;display:block;width:100%;height:100%}
+#prevW{position:relative;flex:none;height:140px;margin:18px 20px 16px;border:3px solid #1a1a1a;border-radius:16px;overflow:hidden;background:#000}
+#prevW::after{content:"";position:absolute;inset:0;border-radius:13px;pointer-events:none;box-shadow:inset 0 7px 0 rgba(0,0,0,.42),inset 0 0 16px rgba(0,0,0,.45)}
+#prev{position:relative;display:block;width:100%;height:100%}
+/* opciones del fondo: un botoncito abajo a la derecha de la vista previa, con el mismo aire que los botones que van sobre el tablero.
+   Abre los controles justo debajo, y la vista previa hace de muestra. Mientras están abiertos queda hundido y en negro */
+#optB{position:absolute;z-index:1;right:9px;bottom:10px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;padding:0;border:2.5px solid #1a1a1a;border-radius:50%;background:#fffaf0;color:#1a1a1a;cursor:pointer;box-shadow:0 3px 0 #1a1a1a;transition:transform .1s,box-shadow .1s,background-color .15s,color .15s}
+#optB::before{content:"";position:absolute;inset:-6px}
+#optB svg{width:22px;height:22px;display:block}
+#optB:hover{background:#fff}#optB:active{transform:translateY(2px);box-shadow:0 1px 0 #1a1a1a}
+#optB[aria-expanded=true]{background:#1a1a1a;color:#fffaf0;transform:translateY(3px);box-shadow:none}
+/* con las opciones abiertas, todo lo que está debajo de la vista previa queda detrás de un velo (--vt, dónde empieza, lo pone el código) */
+#shopB{position:relative}
+#shopB::after{content:"";position:absolute;left:0;right:0;bottom:0;top:var(--vt,0px);background:#1a1a1a;opacity:0;pointer-events:none;transition:opacity .25s ease}
+#shop.opc #shopB::after{opacity:.5}
 /* el fondo de la vista previa va en su propio lienzo, un poco más grande que el marco, para poder desenfocarlo sin que se vean los bordes */
 .pvb{position:absolute;left:-14px;top:-14px;width:calc(100% + 28px);height:calc(100% + 28px);display:block}
 #shopS{--sz:70px;--rg:18px;--vh0:781px;display:grid;overflow:auto;padding:6px 20px 12px;overscroll-behavior:contain}
@@ -169,13 +186,26 @@ body.tienda #hint{filter:brightness(.4);pointer-events:none}
 #shopOk,#optsOk{--p:0;position:relative;overflow:hidden;width:100%;height:56px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:16px;background:#1a1a1a;color:#fffaf0;font:700 19px Fredoka,Outfit,sans-serif;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 #shopOk:hover,#optsOk:hover{background:#333}
 /* controles deslizantes de las opciones: riel grueso con borde negro y perilla redonda, como los botones */
-.rng{display:grid;gap:6px;margin:0 20px 14px;color:#1a1a1a;font:600 17px/1.2 Fredoka,Outfit,sans-serif;cursor:default}
+/* cada uno en un renglón: el nombre a la izquierda y el riel a la derecha, para que la ventana entre debajo de la vista previa */
+.rng{display:grid;grid-template-columns:100px minmax(0,1fr);align-items:center;gap:12px;margin:0 20px 4px;color:#1a1a1a;font:600 17px/1.15 Fredoka,Outfit,sans-serif;cursor:default}
+.rng small{display:block;color:#6b6457;font:500 12px/1.2 Outfit,sans-serif;white-space:nowrap}.rng small[hidden]{display:none}
 .rng input{-webkit-appearance:none;appearance:none;width:100%;height:36px;margin:0;padding:0;background:none;cursor:pointer;touch-action:none}
 .rng input::-webkit-slider-runnable-track{box-sizing:border-box;height:16px;border:3px solid #1a1a1a;border-radius:9px;background:linear-gradient(90deg,#1a1a1a var(--v,0%),#fff var(--v,0%))}
 .rng input::-moz-range-track{box-sizing:border-box;height:16px;border:3px solid #1a1a1a;border-radius:9px;background:linear-gradient(90deg,#1a1a1a var(--v,0%),#fff var(--v,0%))}
 .rng input::-webkit-slider-thumb{-webkit-appearance:none;box-sizing:border-box;width:30px;height:30px;margin-top:-10px;border:3px solid #1a1a1a;border-radius:50%;background:#fffaf0;box-shadow:0 3px 0 #1a1a1a}
 .rng input::-moz-range-thumb{box-sizing:border-box;width:30px;height:30px;border:3px solid #1a1a1a;border-radius:50%;background:#fffaf0;box-shadow:0 3px 0 #1a1a1a}
 .rng input:focus-visible{outline:3px dashed #1a1a1a;outline-offset:2px;border-radius:12px}
+/* intensidad: el riel va del color casi pastel (--c0) al más chillón (--c4), con una marquita en el medio, que es como vienen */
+#oInt{--tr:linear-gradient(#1a1a1a,#1a1a1a) 50% 50%/3px 100% no-repeat,linear-gradient(90deg,var(--c0,#ccc),var(--c1,#bbb),var(--c2,#aaa),var(--c3,#999),var(--c4,#888))}
+#oInt::-webkit-slider-runnable-track{background:var(--tr)}#oInt::-moz-range-track{background:var(--tr)}
+/* tipos de línea: cuatro botones iguales, a la misma distancia uno del otro; cada ícono es un pedacito de tablero con esa línea. El elegido queda hundido, como las pestañas */
+#lins{margin:6px 20px 12px;color:#1a1a1a;font:600 17px/1.15 Fredoka,Outfit,sans-serif}#linsT{display:block;margin-bottom:7px}
+#linsG{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#linsG button{display:grid;justify-items:center;gap:8px;padding:0;border:0;border-radius:14px;background:none;color:#1a1a1a;font:600 13.5px/1.1 Fredoka,Outfit,sans-serif;cursor:pointer}
+#linsG i{width:100%;height:46px;display:flex;align-items:center;justify-content:center;border:3px solid #1a1a1a;border-radius:14px;background:#fff;box-shadow:0 4px 0 #1a1a1a;transition:transform .12s,box-shadow .12s}
+#linsG svg{width:31px;height:31px;display:block}
+#linsG button:active i{transform:translateY(2px);box-shadow:0 2px 0 #1a1a1a}
+#linsG button[aria-pressed=true] i{background:#1a1a1a;color:#fffaf0;transform:translateY(4px);box-shadow:none}
 /* desbloquear: se va llenando de izquierda a derecha mientras lo mantenés apretado */
 #shopOk.buy{background:linear-gradient(90deg,var(--fill,#ffc53d) calc(var(--p)*100%),#1a1a1a calc(var(--p)*100%))}
 #shopOk.buy .lbl,#shopOk.buy .sep,#shopOk.buy .cost{color:#fff;-webkit-text-stroke:4px #1a1a1a;paint-order:stroke fill}
@@ -187,11 +217,18 @@ body.tienda #hint{filter:brightness(.4);pointer-events:none}
 #shop button:focus-visible,#opts button:focus-visible{outline:3px dashed #1a1a1a;outline-offset:3px}
 #shopX:focus-visible,#optsX:focus-visible{outline-color:#fffaf0!important}
 #shop .on:focus-visible{outline-style:solid}
-@media (max-height:900px){#shopS{--sz:66px;--vh0:735px}#prevW,#oprevW{height:110px}}
-@media (max-height:820px){#shopS{--sz:62px;--rg:14px;--vh0:683px;padding-top:4px}#shopH,#optsH{padding-top:8px;padding-bottom:8px}#prevW,#oprevW{height:96px;margin:12px 20px 12px}#shopF{padding-top:4px}}
-@media (max-height:680px){#shopS{--sz:52px;--rg:10px;--vh0:627px}#prevW,#oprevW{height:84px}#tabs{margin-bottom:8px}}
-@media (max-width:420px){#shop{padding:10px 10px calc(68px + env(safe-area-inset-bottom))}#prevW,#oprevW,#tabs,.rng{margin-left:14px;margin-right:14px}#shopS{--rg:14px;padding:4px 14px 12px}#shopF{padding:6px 14px 14px}#optsF{padding:8px 14px 14px}}
+@media (max-height:900px){#shopS{--sz:66px;--vh0:735px}#prevW{height:110px}}
+@media (max-height:820px){#shopS{--sz:62px;--rg:14px;--vh0:683px;padding-top:4px}#shopH,#optsH{padding-top:8px;padding-bottom:8px}#prevW{height:96px;margin:12px 20px 12px}#shopF{padding-top:4px}}
+@media (max-height:680px){#shopS{--sz:52px;--rg:10px;--vh0:627px}#prevW{height:84px}#tabs{margin-bottom:8px}}
+@media (max-width:420px){#shop{padding:calc(68px + env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}#prevW,#tabs,.rng,#lins{margin-left:14px;margin-right:14px}#opts{padding-left:10px;padding-right:10px}#linsG{gap:10px}#linsG button{font-size:clamp(11px,3.1vw,13px)}#shopS{--rg:14px;padding:4px 14px 12px}#shopF{padding:6px 14px 14px}#optsF{padding:8px 14px 14px}}
 @media (max-width:420px) and (max-height:680px){#shopS{--rg:10px}}
+/* opciones en pantallas petisas: sin título; si además son anchas (el celu acostado), los tres rieles van en un renglón y las líneas con el botón en otro,
+   para no tapar la vista previa */
+@media (max-height:640px){#optsH{display:none}#optsC{padding-top:5px}#optsOk{height:48px}}
+@media (max-width:350px){.rng{grid-template-columns:86px minmax(0,1fr);gap:10px;font-size:15.5px}#linsG{gap:8px}}
+@media (max-height:560px) and (min-width:480px){#optsC{width:min(700px,100%)}#optsB{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:6px 20px;padding:9px 16px 15px}
+ #optsB .rng,#optsB .rng:first-child{grid-template-columns:minmax(0,1fr);gap:0;margin:0;font-size:15px}.rng input{height:32px}.rng small{display:inline;margin-left:7px}
+ #lins{grid-column:1/3;margin:0}#linsT,#linsG button span{display:none}#linsG i{height:36px}#linsG svg{width:26px;height:26px}#optsF{padding:0}#optsOk{height:40px}}
 </style>
 </head>
 <body>
@@ -202,17 +239,17 @@ body.tienda #hint{filter:brightness(.4);pointer-events:none}
 <canvas id="cv" aria-label="Tablero del crucigrama: tocá una casilla y escribí"></canvas>
 <input id="ki" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" inputmode="text" enterkeyhint="next" aria-label="Escribir letra" value=" ">
 <svg id="arm" aria-hidden="true"><g id="armK"></g><g id="armW"></g></svg>
+<button type="button" id="hint" hidden aria-label="Comprar una letra: elegí una palabra"><span id="hcp" aria-hidden="true"></span><span class="tag"><span id="hico" aria-hidden="true"></span><span id="hcost">5</span></span></button>
 <div id="ptxt" role="status" aria-live="polite"></div>
 <p id="boot">Armando el Infinitograma…</p>
 </main>
 <button type="button" id="menu" hidden aria-label="Volver al menú principal" title="Menú principal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4.5 20 11M6.5 9.5V19h11V9.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <button type="button" id="undo" hidden aria-label="Deshacer la última letra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4.5 9.5 9 14M5 9.5h9.5a5 5 0 0 1 0 10H11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-<div id="dock"><div id="pill"><button type="button" id="stars" aria-haspopup="dialog" aria-controls="shop"><span id="sicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.00 2.60 L15.64 7.98 L21.89 9.79 L17.90 14.92 L18.11 21.41 L12.00 19.20 L5.89 21.41 L6.10 14.92 L2.11 9.79 L8.36 7.98Z" fill="#ffc53d" stroke="#1a1a1a" stroke-width="2.2" stroke-linejoin="round" paint-order="stroke"/></svg></span><span id="scount" aria-live="polite">0</span></button></div>
-<button type="button" id="hint" class="idle" tabindex="-1" aria-label="Comprar una letra: elegí una casilla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 19 12 5l5.6 14M8.6 14.2h6.8" fill="none" stroke="currentColor" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tag"><span id="hico" aria-hidden="true"></span><span id="hcost">5</span></span></button></div>
+<div id="dock"><div id="pill"><button type="button" id="stars" aria-haspopup="dialog" aria-controls="shop"><span id="sicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.00 2.60 L15.64 7.98 L21.89 9.79 L17.90 14.92 L18.11 21.41 L12.00 19.20 L5.89 21.41 L6.10 14.92 L2.11 9.79 L8.36 7.98Z" fill="#ffc53d" stroke="#1a1a1a" stroke-width="2.2" stroke-linejoin="round" paint-order="stroke"/></svg></span><span id="scount" aria-live="polite">0</span></button></div></div>
 <div id="home" hidden role="dialog" aria-modal="true" aria-labelledby="homeT">
 <div id="homeC">
 <h2 id="homeT">INFINITOGRAMA</h2>
-<div id="playW"><button type="button" id="play">Jugar</button><button type="button" id="optB" aria-label="Opciones" title="Opciones" aria-haspopup="dialog" aria-controls="opts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.90 5.32L10.32 2.45L13.68 2.45L14.10 5.32L15.23 5.79L17.56 4.05L19.95 6.44L18.21 8.77L18.68 9.90L21.55 10.32L21.55 13.68L18.68 14.10L18.21 15.23L19.95 17.56L17.56 19.95L15.23 18.21L14.10 18.68L13.68 21.55L10.32 21.55L9.90 18.68L8.77 18.21L6.44 19.95L4.05 17.56L5.79 15.23L5.32 14.10L2.45 13.68L2.45 10.32L5.32 9.90L5.79 8.77L4.05 6.44L6.44 4.05L8.77 5.79ZM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></button></div>
+<div id="playW"><button type="button" id="play">Jugar</button></div>
 <div id="seedW"><label for="seed" id="seedL">Semilla</label><input id="seed" type="text" maxlength="24" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button type="button" id="dice" aria-label="Otra semilla al azar" title="Otra al azar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/><g id="pips" fill="currentColor"><circle cx="8.3" cy="8.3" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="15.7" cy="15.7" r="1.7"/></g></svg></button></div>
 <section id="best" aria-label="Mejores partidas"><div id="bestH" aria-hidden="true"><span>Semilla</span><span>Palabras</span></div><ol id="saves" class="scr"></ol></section>
 </div>
@@ -221,9 +258,10 @@ body.tienda #hint{filter:brightness(.4);pointer-events:none}
 <div id="optsC">
 <div id="optsH"><h2 id="optsT">Opciones</h2><button type="button" id="optsX" aria-label="Cerrar las opciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="5.2" stroke-linecap="round"/></svg></button></div>
 <div id="optsB">
-<div id="oprevW"><canvas id="oprevB" class="pvb" aria-hidden="true"></canvas><canvas id="oprev" aria-label="Vista previa del fondo"></canvas></div>
-<label class="rng"><span>Desenfocar el fondo</span><input type="range" id="oBlur" min="0" max="12" step="1" value="0"></label>
-<label class="rng"><span>Oscurecer el fondo</span><input type="range" id="oDark" min="0" max="80" step="5" value="0"></label>
+<label class="rng"><span>Desenfoque</span><input type="range" id="oBlur" min="0" max="12" step="1" value="0"></label>
+<label class="rng"><span>Oscuridad</span><input type="range" id="oDark" min="0" max="80" step="5" value="0"></label>
+<label class="rng"><span>Intensidad<small id="oIntN" hidden></small></span><input type="range" id="oInt" min="0" max="100" step="5" value="50"></label>
+<div id="lins" role="group" aria-labelledby="linsT"><span id="linsT">Líneas</span><div id="linsG"></div></div>
 <div id="optsF"><button type="button" id="optsOk">Listo</button></div>
 </div>
 </div>
@@ -232,7 +270,7 @@ body.tienda #hint{filter:brightness(.4);pointer-events:none}
 <div id="shopC">
 <div id="shopH"><h2 id="shopT">Tienda</h2><button type="button" id="shopX" aria-label="Cerrar la tienda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="5.2" stroke-linecap="round"/></svg></button></div>
 <div id="shopB">
-<div id="prevW"><canvas id="prevB" class="pvb" aria-hidden="true"></canvas><canvas id="prev" aria-label="Vista previa de cómo queda"></canvas></div>
+<div id="prevW"><canvas id="prevB" class="pvb" aria-hidden="true"></canvas><canvas id="prev" aria-label="Vista previa de cómo queda"></canvas><button type="button" id="optB" aria-label="Opciones del fondo" title="Opciones del fondo" aria-haspopup="dialog" aria-controls="opts" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.90 5.32L10.32 2.45L13.68 2.45L14.10 5.32L15.23 5.79L17.56 4.05L19.95 6.44L18.21 8.77L18.68 9.90L21.55 10.32L21.55 13.68L18.68 14.10L18.21 15.23L19.95 17.56L17.56 19.95L15.23 18.21L14.10 18.68L13.68 21.55L10.32 21.55L9.90 18.68L8.77 18.21L6.44 19.95L4.05 17.56L5.79 15.23L5.32 14.10L2.45 13.68L2.45 10.32L5.32 9.90L5.79 8.77L4.05 6.44L6.44 4.05L8.77 5.79ZM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></button></div>
 <div id="tabs" role="tablist" aria-label="Qué querés cambiar"><button type="button" role="tab" id="tBg" aria-controls="pBg" aria-selected="true">Colores</button><button type="button" role="tab" id="tIc" aria-controls="pIc" aria-selected="false" tabindex="-1">Íconos</button></div>
 <div id="shopS" class="scr">
 <div id="pBg" role="tabpanel" aria-labelledby="tBg"><div class="pal" id="cols" role="group" aria-label="Colores"></div><div class="pal" id="fxs" role="group" aria-label="Fondos especiales"></div></div>
@@ -322,6 +360,15 @@ function lettersOf(w){let t='';for(const [x,y] of wordCells(w)){const s=solAt(x,
 
 let sel=null,dirty=1,bw=0,bh=0,dpr=1,popW=0,popH=0,tgt=null,vel=null,lastKey='';
 const cam={x:6.5,y:6.5,z:40};let ZMIN=20,ZMAX=50;
+/* Todo el tablero se dibuja «encajado»: la casilla mide una cantidad entera de píxeles de la pantalla y cada borde y cada línea caen justo
+   sobre ellos. Así todas las líneas salen iguales con cualquier escala de pantalla (125 %, 150 %…) y también mientras el tablero se mueve.
+   PS es lo que mide un píxel de la pantalla en px de la página (lo calcula densidad). rs lleva una medida al píxel de pantalla más cercano;
+   snapZ deja el tamaño de la casilla en una cantidad entera de ellos */
+let PS=1;const rs=v=>Math.round(v/PS)*PS,snapZ=z=>Math.max(4*PS,Math.round(z/PS)*PS);
+// [puntos del lienzo por px de la página, lo que mide en la página un píxel entero de la pantalla]. Hasta ×2, un punto por píxel. En las pantallas de
+// escala entera (×3, ×4) alcanza con ×2: el navegador lo estira siempre igual. En las de escala con decimales (×2,625, ×2,75…) estirarlo dejaría unas
+// líneas distintas de otras, así que ahí va a la densidad completa
+function densidad(){const D=window.devicePixelRatio||1;if(D<=2)return [D,1/D];const f=D/2,ent=v=>Math.abs(v-Math.round(v))<.01;return ent(f)?[2,.5]:ent(2*f)?[2,1]:[D,1/D]}
 const cv=$('cv'),ctx=cv.getContext('2d'),ki=$('ki'),ptxt=$('ptxt'),armK=$('armK'),armW=$('armW');
 const grown=new Map(),A=new Map();
 const ready=(x,y)=>grown.has(cell(x,y))&&isWhite(solAt(x,y));
@@ -330,8 +377,8 @@ const toW=(sx,sy)=>[(sx-bw/2)/cam.z+cam.x,(sy-bh/2)/cam.z+cam.y];
 const toS=(x,y)=>[(x-cam.x)*cam.z+bw/2,(y-cam.y)*cam.z+bh/2];
 function panBy(dx,dy){cam.x-=dx/cam.z;cam.y-=dy/cam.z;dirty=1;saveSoon()}
 function zoomAt(sx,sy,f){tgt=null;const [x0,y0]=toW(sx,sy);cam.z=Math.min(ZMAX,Math.max(ZMIN,cam.z*f));const [x1,y1]=toW(sx,sy);cam.x+=x0-x1;cam.y+=y0-y1;dirty=1;
- // mientras dura el gesto se estiran los mosaicos; al terminar se redibujan con un tamaño entero de casilla
- zooming=true;clearTimeout(zoomT);zoomT=setTimeout(()=>{zooming=false;cam.z=Math.round(cam.z);dirty=1},160)}
+ // mientras dura el gesto se estiran los mosaicos; al terminar se redibujan con la casilla en una cantidad entera de píxeles de la pantalla
+ zooming=true;clearTimeout(zoomT);zoomT=setTimeout(()=>{zooming=false;cam.z=snapZ(cam.z);dirty=1},160)}
 /* ---------- La vista se acomoda sola, siempre despacio ----------
    tgt es a dónde tiene que llegar. Va como un resorte sin rebote: arranca suave, acelera y frena, y si el destino cambia
    a mitad de camino no pega saltos. Nunca se mueve de golpe. */
@@ -423,7 +470,7 @@ function histStep(from,to,back){
   checkSolved(x,y);if(sel&&!isOpen(sel.x,sel.y,sel.d))solvedNext(x,y,sel.d);
   saveSoon();dirty=1;return}}
 const undo=()=>{const n=redoS.length;histStep(undoS,redoS,true);updUndo();if(redoS.length>n)sfx('undo')},redo=()=>{const n=undoS.length;histStep(redoS,undoS,false);updUndo();if(undoS.length>n)sfx('redo')};
-function updUndo(){const u=$('undo');if(u)u.hidden=!undoS.some(h=>!locked.has(h.c))}
+function updUndo(){const u=$('undo'),hm=$('home');if(!u)return;const ok=undoS.some(h=>!locked.has(h.c));u.hidden=!!hm&&hm.classList.contains('show');u.classList.toggle('off',!ok);u.setAttribute('aria-disabled',String(!ok))}
 function type(ch){const k=cur();if(!k)return;tabTrail.length=0;wrapB=null;const cs=cellsOf(k);let i=k.i;
  // las letras fijas se saltean: si el cursor está sobre una, la letra va en la próxima casilla que se pueda escribir
  if(locked.has(cell(cs[i][0],cs[i][1]))){i=nextSpot(cs,i,true);if(i<0)return}
@@ -457,7 +504,7 @@ function truco(ch,h){trucoL=(trucoL+ch.toLowerCase()).slice(-16);trucoH.push(h);
  return false}
 // una letra tipeada: va al tablero y, de paso, cuenta para los trucos
 function tecla(ch){const top=undoS[undoS.length-1];type(ch);const h=undoS[undoS.length-1];truco(ch,h!==top?h:null)}
-/* lo jugado se guarda en el navegador, aparte para cada semilla: letras, palabras resueltas y dónde estabas */
+/* lo jugado se guarda en el navegador, aparte para cada semilla: letras, palabras resueltas y dónde estabas (el lugar y la palabra) */
 // versión del crucigrama guardado: cambia cuando cambia el mundo, así no se mezclan letras viejas con casillas nuevas
 const VER='v4';
 let saveT=0;const store=(k,v)=>{try{localStorage.setItem(k+'-'+VER+'-'+SEED,JSON.stringify(v))}catch(_){}},stored=k=>{try{return JSON.parse(localStorage.getItem(k+'-'+VER+'-'+SEED)||'null')}catch(_){return null}};
@@ -469,11 +516,20 @@ const games=()=>{const g={};try{for(let i=0;i<localStorage.length;i++){const k=l
  for(const [pre,words] of [['cruci-resueltas-'+VER+'-',1],['cruci-letras-'+VER+'-',0]]){if(!k.startsWith(pre))continue;const v=JSON.parse(localStorage.getItem(k)||'null'),sd=k.slice(pre.length);
   if(words){if(Array.isArray(v)&&v.length)g[sd]=v.length}else if(v&&Object.keys(v).length&&!(sd in g))g[sd]=0}}}catch(_){}return g};
 function saveSoon(){clearTimeout(saveT);saveT=setTimeout(saveNow,400)}
+/* Dónde estabas. De cada semilla se recuerda el punto del tablero que mirabas y la casilla del cursor (VW); mientras está el inicio, que
+   pasea el tablero de fondo, eso no cambia. Aparte queda anotado lo último que estabas haciendo (cruci-sesion): qué semilla, si estabas
+   jugando o en el inicio, el zoom y ese mismo lugar. Con eso, al volver a abrir la página se sigue exactamente donde se dejó.
+   pide es la casilla que hay que volver a elegir apenas el tablero la tenga dibujada ([x, y, sentido, y si hay que acomodar la vista]) */
+let VW=null,pide=null,sesK='',sesAt=0,deUna=false;
+const okC=c=>Array.isArray(c)&&c.length>=3&&c.slice(0,3).every(Number.isFinite)?[fl(c[0]),fl(c[1]),c[2]?1:0]:null;
+const vista=()=>({x:+(tgt?tgt.x:cam.x).toFixed(2),y:+(tgt?tgt.y:cam.y).toFixed(2),c:sel?[sel.x,sel.y,sel.d]:pide?pide.slice(0,3):null});
+function sesion(){if(!SEED)return;const j=homeOn()?0:1;if(j)VW=vista();const k=JSON.stringify({s:SEED,j,z:+cam.z.toFixed(3),...(VW||{})});
+ if(k===sesK)return;sesK=k;try{localStorage.setItem('cruci-sesion',k)}catch(_){}}
 // guarda ya mismo (antes de cambiar de semilla, volver al menú o salir de la página, para no perder lo último).
 // Una semilla que no se tocó no guarda nada: así no queda basura por cada semilla que solo se miró.
-function saveNow(){clearTimeout(saveT);saveT=0;if(!SEED)return;
+function saveNow(){clearTimeout(saveT);saveT=0;if(!SEED)return;sesion();
  if(!A.size&&!solved.size&&!pend.length){for(const k of KEYS)try{localStorage.removeItem(k+'-'+VER+'-'+SEED)}catch(_){}return}
- store('cruci-letras',Object.fromEntries(A));store('cruci-resueltas',[...solved]);store('cruci-compradas',[...bought]);store('cruci-vista',{x:+cam.x.toFixed(2),y:+cam.y.toFixed(2)});store('cruci-pendientes',pend.map(p=>p.c))}
+ store('cruci-letras',Object.fromEntries(A));store('cruci-resueltas',[...solved]);store('cruci-compradas',[...bought]);store('cruci-vista',VW||{x:+cam.x.toFixed(2),y:+cam.y.toFixed(2)});store('cruci-pendientes',pend.map(p=>p.c))}
 const norm=ch=>ch==='Ñ'?ch:ch.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 
 /* ---------- Estrellas: una por letra de cada palabra bien resuelta ----------
@@ -483,9 +539,15 @@ let stars=0;try{stars=+localStorage.getItem('cruci-estrellas')||0}catch(_){}
 const solved=new Set(),scount=$('scount'),starBox=$('stars'),pill=$('pill'),STAR=new Path2D(starBox.querySelector('path').getAttribute('d'));
 scount.textContent=stars;starBox.setAttribute('aria-label',`Tienda: ${stars} estrellas`);
 let pend=[];const flying=[],fxs=[];
-function checkSolved(x,y){
+function checkSolved(x,y){let nueva=0;
  for(const d of [0,1]){const w=wordAt(x,y,d);if(!w)continue;const id=cell(w.sx,w.sy)*2+d;if(solved.has(id))continue;const cs=wordCells(w);
-  if(cs.every(([a,b])=>{const s=solAt(a,b);return s&&s!=='#'&&A.get(cell(a,b))===s})){solved.add(id);lockWord(id);award(cs)}}}
+  if(cs.every(([a,b])=>{const s=solAt(a,b);return s&&s!=='#'&&A.get(cell(a,b))===s})){solved.add(id);lockWord(id);award(cs);nueva=1}}
+ if(nueva&&TOTW&&solved.size>=TOTW)fin()}
+/* ---------- Crucigrama completo ----------
+   TOTW es la cantidad de palabras del crucigrama entero. Al resolver la última: lluvia de estrellas, premio y, en la lista del inicio, una copa en esa semilla. */
+let TOTW=0,finT=0;const PREMIO=999;
+function contarPalabras(){let n=0;for(let y=0;y<N;y++)for(let x=0;x<N;x++)for(const d of [0,1]){const w=wordAt(x,y,d);if(w&&!w.i)n++}return n}
+function fin(){if(finT)return;finT=setTimeout(()=>regalo(PREMIO,'¡Crucigrama completo!'),1100)}
 function award(cs){const now=performance.now();sfx('word');try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}cs.forEach(([x,y],i)=>pend.push({c:cell(x,y),t:now+i*90}));saveSoon();dirty=1;
  starBox.setAttribute('aria-label',`Palabra resuelta: ${cs.length} estrellas para juntar. Tenés ${stars}.`);if(reduce)pend.slice().forEach(collect)}
 const SPIN=320,HOLD=0,FLY=700,starSz=()=>cam.z*.8;
@@ -496,7 +558,10 @@ function collect(p){const now=performance.now(),[x,y]=starPos(p);pend=pend.filte
  fxs.push({k:'rays',x,y,t:now});flying.push({x,y,t:now,trail:[]});dirty=1}
 function arrive(){setStars(stars+1);sfx('arrive',aStep('ar'));
  pill.classList.remove('arr');void pill.offsetWidth;pill.classList.add('arr');
- const r=starBox.getBoundingClientRect(),el=document.createElement('div');el.className='plus';el.textContent='+1';el.style.left=(r.left+r.width/2-9)+'px';el.style.top=(r.top-24)+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),750)}
+ plusLbl('+1')}
+// cartelito que sale del contador (+1, −5…): para arriba si hay lugar, si no para abajo
+function plusLbl(txt,z){const b=starBox.getBoundingClientRect(),el=document.createElement('div'),dn=b.top<34;el.className=dn?'plus dn':'plus';el.textContent=txt;if(z)el.style.zIndex=z;
+ el.style.left=(b.left+b.width/2-4.5*txt.length)+'px';el.style.top=(dn?b.bottom+6:b.top-24)+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),750)}
 function drawStar(g,x,y,sc,rot,a){if(sc<=0)return;g.save();g.globalAlpha=a??1;g.translate(x,y);if(rot)g.rotate(rot);const S=sc*starSz();
  if(!skinPath&&skinImg&&skinImg.complete&&skinImg.naturalWidth){g.drawImage(skinImg,-S/2,-S/2,S,S)}else{const k=S/24,P=skinPath||STAR;g.scale(k,k);g.translate(-12,-12);if(skinPath){g.fillStyle='#fff';g.fill(skinBk)}g.lineJoin='round';g.lineWidth=skinPath?2.4:2.2;g.strokeStyle=edgeOf(THM.fl);g.stroke(P);g.fillStyle=`rgb(${THM.fl})`;g.fill(P)}g.restore()}
 // dibujo de estrellas y efectos, encima del tablero; devuelve true si algo se sigue moviendo
@@ -516,14 +581,14 @@ function drawStars(g,now){let busy=false;
 
 // se gastaron estrellas: el contador se sacude y sale un «−N»
 function minus(p,z){pill.classList.remove('arr');void pill.offsetWidth;pill.classList.add('arr');
- const b=starBox.getBoundingClientRect(),el=document.createElement('div');el.className='plus';el.textContent='−'+p;if(z)el.style.zIndex=z;el.style.left=(b.left+b.width/2-14)+'px';el.style.top=(b.top-24)+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),750)}
+ plusLbl('−'+p,z)}
 
 /* regalo de un truco: los íconos saltan desde el centro de la pantalla y vuelan al contador, que va sumando de a poco.
    Las estrellas se guardan en el acto; «owed» es lo que el contador todavía no mostró */
 let owed=0;
-function regalo(n){setStars(stars+n);toast('Truco activado');sfx('truco');try{navigator.vibrate&&navigator.vibrate([30,50,30])}catch(_){}
+function regalo(n,msg){setStars(stars+n);toast(msg||'Truco activado');sfx('truco');try{navigator.vibrate&&navigator.vibrate([30,50,30])}catch(_){}
  const bump=()=>{pill.classList.remove('arr');void pill.offsetWidth;pill.classList.add('arr')};
- const plus=()=>{const b=starBox.getBoundingClientRect(),el=document.createElement('div');el.className='plus';el.textContent='+'+n;el.style.zIndex=26;el.style.left=(b.left+b.width/2-18)+'px';el.style.top=(b.top-24)+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),750)};
+ const plus=()=>plusLbl('+'+n,26);
  if(reduce){bump();plus();return}
  owed+=n;scount.textContent=stars-owed;
  const d=Math.min(devicePixelRatio||1,2),W=innerWidth,H=innerHeight,vv=window.visualViewport,vh=vv?vv.height:H,x0=W/2,y0=(vv?vv.offsetTop:0)+vh/2,R=Math.min(W,vh),M=44,t0=performance.now();
@@ -548,15 +613,15 @@ function regalo(n){setStars(stars+n);toast('Truco activado');sfx('truco');try{na
   if(got<M||s<1.55)requestAnimationFrame(f);else c.remove()})(t0)}
 
 /* ---------- Comprar una letra ----------
-   El botón de al lado del contador pone la letra correcta en la casilla elegida (o en la siguiente libre de la palabra) y la deja fija.
-   La primera de cada palabra sale 5 estrellas, la segunda 10, la tercera 15… Hay que mantenerlo apretado, como en la tienda. */
+   Mantener apretado el globo de la pista pone la letra correcta en la casilla elegida (o en la siguiente libre de la palabra) y la deja fija.
+   La primera de cada palabra sale 5 estrellas, la segunda 10, la tercera 15… El precio va en la etiqueta colgada del globo. */
 const hint=$('hint'),HINT=5;
 function hintInfo(){const k=cur();if(!k)return null;const cs=wordCells({sx:k.sx,sy:k.sy,d:k.o.d,L:k.o.L});let n=0;for(const [x,y] of cs)if(bought.has(cell(x,y)))n++;
  for(let t=0;t<k.o.L;t++){const i=(k.i+t)%k.o.L,[x,y]=cs[i];if(!locked.has(cell(x,y)))return {x,y,i,k,p:HINT*(n+1)}}return null}
-function updHint(){const h=!homeOn()?hintInfo():null;hint.classList.toggle('idle',!h);hint.tabIndex=h&&!shopOn()?0:-1;
- if(!h){hint.classList.remove('poor');hint.setAttribute('aria-label','Comprar una letra: elegí una casilla');hint.title='';return}
+function updHint(){const h=!homeOn()?hintInfo():null;hint.hidden=!h;hint.tabIndex=h&&!shopOn()?0:-1;
+ if(!h){hint.classList.remove('poor');return}
  if($('hcost').textContent!==String(h.p))$('hcost').textContent=h.p;hint.classList.toggle('poor',h.p>stars);
- hint.setAttribute('aria-label',`Comprar la letra de esta casilla: ${h.p} estrellas. Mantené apretado.`);hint.title=`Comprar esta letra (${h.p})`}
+ hint.setAttribute('aria-label',`Comprar una letra de esta palabra: ${h.p} estrellas. Mantené apretado.`);hint.title=`Mantené apretado para comprar una letra (${h.p})`}
 function buyLetter(){const h=hintInfo();if(!h||h.p>stars)return;const c=cell(h.x,h.y),k=h.k,[fx,fy]=toS(h.x+.5,h.y+.5);
  put(c,solAt(h.x,h.y),false);bought.add(c);locked.add(c);tabTrail.length=0;fxs.push({k:'rays',x:fx,y:fy,t:performance.now()});
  setStars(stars-h.p);minus(h.p);sfx('hint');try{navigator.vibrate&&navigator.vibrate(20)}catch(_){}
@@ -567,18 +632,25 @@ function buyLetter(){const h=hintInfo();if(!h||h.p>stars)return;const c=cell(h.x
  updUndo();saveSoon();lastKey='';texts();dirty=1}
 function toast(txt){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t);void t.offsetWidth}
  t.textContent=txt;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)}
-{let hh=null;const stop=e=>{if(!hh)return;cancelAnimationFrame(hh.raf);hh=null;hint.classList.remove('hold');hint.style.setProperty('--p',0);if(e)toast('Mantené apretado para comprar la letra')};
- const start=e=>{if(hh)return;e.preventDefault();const h=hintInfo();if(!h)return;
-  if(h.p>stars){hint.classList.remove('shake');void hint.offsetWidth;hint.classList.add('shake');sfx('nope');return}
-  const t0=performance.now();hint.classList.add('hold');let tk=0;
-  const step=now=>{if(!hh)return;const q=Math.min(1,(now-t0)/450);hint.style.setProperty('--p',q);if(now-t0>=tk&&q<1){sfx('tick',q);tk+=90}
-   if(q<1){hh.raf=requestAnimationFrame(step);return}stop();buyLetter()};// stop() sin evento: no muestra el cartelito
+// tocar el globo lleva la palabra elegida al centro de la pantalla
+function centrar(){const k=cur();if(!k)return;vel=null;glideTo(k.sx+(k.o.d?.5:k.o.L/2),k.sy+(k.o.d?k.o.L/2:.5),k.key,true);try{ki.focus({preventScroll:true})}catch(_){}}
+{let hh=null,sinClick=false;const arm=$('arm'),lleno=q=>{hint.style.setProperty('--p',q);ptxt.style.setProperty('--p',q)};
+ // soltar antes de tiempo: el color se va y un cartelito avisa cómo se compra
+ const stop=e=>{if(!hh)return;cancelAnimationFrame(hh.raf);hh=null;hint.classList.remove('hold');ptxt.classList.remove('hold');lleno(0);
+  if(e){toast('Mantené apretada la pista para comprar una letra');if(e.type==='keyup')centrar()}};
+ const start=e=>{if(hh)return;e.preventDefault();sinClick=false;const h=hintInfo();if(!h)return;
+  if(h.p>stars){for(const el of [hint,ptxt,arm]){el.classList.remove('shake');void el.getBoundingClientRect();el.classList.add('shake')}sfx('nope');return}
+  const t0=performance.now();$('hcp').innerHTML=ptxt.innerHTML;hint.classList.add('hold');ptxt.classList.add('hold');let tk=0;
+  const step=now=>{if(!hh)return;const q=Math.min(1,(now-t0)/450);lleno(q);if(now-t0>=tk&&q<1){sfx('tick',q);tk+=90}
+   if(q<1){hh.raf=requestAnimationFrame(step);return}stop();sinClick=true;buyLetter()};// stop() sin evento: no muestra el cartelito
   hh={raf:requestAnimationFrame(step)}};
  // en el celu no tiene que cerrarse el teclado al tocarlo
  hint.addEventListener('pointerdown',e=>{if(!e.button)start(e)});hint.addEventListener('mousedown',e=>e.preventDefault());
  for(const ev of ['pointerup','pointerleave','pointercancel'])hint.addEventListener(ev,stop);
+ // el toque corto, además, centra la palabra (el click que llega al soltar después de una compra no cuenta)
+ hint.addEventListener('click',()=>{if(sinClick){sinClick=false;return}centrar()});
  hint.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)start(e)}});
- hint.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' ')stop()});hint.addEventListener('contextmenu',e=>e.preventDefault())}
+ hint.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();stop(e)}});hint.addEventListener('contextmenu',e=>e.preventDefault())}
 
 // Íconos minimalistas que reemplazan a las estrellas: siluetas de 24×24 pintadas del color del fondo, con un bordecito.
 const f1=v=>+v.toFixed(2);
@@ -806,12 +878,13 @@ const FXVERT='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 /* Paredes de los pozos, píxel por píxel: desde cada punto del piso se camina hacia afuera del centro de la pantalla
    y se busca la casilla blanca más cercana. Más cerca del borde, más color de pared. Así en cada punto se ve
    solo la pared que está más arriba: no hay paredes que se pisen ni esquinas con líneas raras. */
-const FXWALL=`uniform sampler2D u_mask;uniform vec4 u_m;uniform vec4 u_v;uniform vec4 u_w;vec4 fxOut;
+const FXWALL=`uniform sampler2D u_mask;uniform vec4 u_m;uniform vec4 u_v;uniform vec4 u_w;uniform vec2 u_s;vec4 fxOut;
+vec3 tin(vec3 c){float l=dot(c,vec3(.299,.587,.114)),q=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b));vec3 w=l+(c-l)*u_s.x;return clamp(w+(1.-w)*u_s.y*(1.-l*l)*smoothstep(0.,.3,q),0.,1.);}
 float wallD(){vec2 p=vec2(gl_FragCoord.x/u_v.z,u_v.y-gl_FragCoord.y/u_v.z),C=.5*u_v.xy;float prev=0.;
  for(int i=0;i<=24;i++){float t=float(i)/24.;vec2 q=C+(p-C)/(1.-u_v.w*t);float v=texture2D(u_mask,(q+u_m.x)*u_m.y/u_m.zw).r;
   if(v>.2){if(i==0)return 1.;return 1.-(float(i)-1.+clamp((.2-prev)/max(v-prev,.001),0.,1.))/24.;}prev=v;}
  return 0.;}
-void main(){fxMain();float d=u_w.a>0.?wallD():0.;gl_FragColor=vec4(mix(fxOut.rgb,u_w.rgb,d*d*(3.-2.*d)*u_w.a),1.);}`;
+void main(){fxMain();float d=u_w.a>0.?wallD():0.;gl_FragColor=vec4(mix(tin(clamp(fxOut.rgb,0.,1.)),u_w.rgb,d*d*(3.-2.*d)*u_w.a),1.);}`;
 // un lienzo de WebGL que dibuja cualquiera de los fondos (y las paredes encima); compila cada shader la primera vez que se usa
 function makeGL(canvas,opaque){const gl=canvas.getContext('webgl',{antialias:false,alpha:!opaque,premultipliedAlpha:false});if(!gl)return null;
  // fwidth (el ancho de un píxel, para suavizar bordes) es una extensión en WebGL 1; si faltara, se usa un ancho fijo
@@ -823,37 +896,52 @@ function makeGL(canvas,opaque){const gl=canvas.getContext('webgl',{antialias:fal
  function prog(b){if(progs.has(b))return progs.get(b);const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x};
   const src=(FXBODY[b].includes('fwidth')?DER:'')+FXHEAD+FXWALL.split('void main()')[0]+FXBODY[b].replace(/gl_FragColor/g,'fxOut').replace('void main()','void fxMain()')+'\n'+FXWALL.slice(FXWALL.indexOf('void main()'));
   const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,FXVERT));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,src));gl.linkProgram(p);
-  const ok=gl.getProgramParameter(p,gl.LINK_STATUS);const u={};for(const k of ['u_res','u_time','u_pan','u_c','u_k','u_seed','u_px','u_zoom','u_mask','u_m','u_v','u_w'])u[k]=gl.getUniformLocation(p,k);
+  const ok=gl.getProgramParameter(p,gl.LINK_STATUS);const u={};for(const k of ['u_res','u_time','u_pan','u_c','u_k','u_seed','u_px','u_zoom','u_mask','u_m','u_v','u_w','u_s'])u[k]=gl.getUniformLocation(p,k);
   const P=ok?{p,u,a:gl.getAttribLocation(p,'a')}:null;progs.set(b,P);return P}
- // W (opcional): máscara de casillas blancas y datos de la pared
- function draw(o,t,pan,px,zoom,W){const P=prog(o.fx||'flat');if(!P)return false;gl.useProgram(P.p);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.enableVertexAttribArray(P.a);gl.vertexAttribPointer(P.a,2,gl.FLOAT,false,0,0);
+ // W (opcional): máscara de casillas blancas y datos de la pared. puro: sin aplicar la intensidad de los colores (los lisos ya vienen con ella)
+ function draw(o,t,pan,px,zoom,W,puro){const P=prog(o.fx||'flat');if(!P)return false;gl.useProgram(P.p);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.enableVertexAttribArray(P.a);gl.vertexAttribPointer(P.a,2,gl.FLOAT,false,0,0);
   gl.uniform2f(P.u.u_res,gl.drawingBufferWidth,gl.drawingBufferHeight);gl.uniform1f(P.u.u_time,t*(o.ts||1));gl.uniform2f(P.u.u_pan,pan[0],pan[1]);gl.uniform3fv(P.u.u_c,new Float32Array(o.c.flat()));
-  const k=o.k||[1,0,1,0];gl.uniform4f(P.u.u_k,k[0],k[1],k[2],k[3]);gl.uniform1f(P.u.u_seed,o.seed||0);gl.uniform1f(P.u.u_px,px);gl.uniform1f(P.u.u_zoom,zoom||1);
+  const k=o.k||[1,0,1,0];gl.uniform4f(P.u.u_k,k[0],k[1],k[2],k[3]);gl.uniform1f(P.u.u_seed,o.seed||0);gl.uniform1f(P.u.u_px,px);gl.uniform1f(P.u.u_zoom,zoom||1);{const T=puro||!o.fx||o.fx==='flat'?[1,0]:TIN;gl.uniform2f(P.u.u_s,T[0],T[1])}
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(P.u.u_mask,0);
   if(W){if(W.up)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,W.mask);gl.uniform4f(P.u.u_m,W.mg,W.q,W.mask.width,W.mask.height);gl.uniform4f(P.u.u_v,W.w,W.h,px,W.s);gl.uniform4f(P.u.u_w,W.col[0]/255,W.col[1]/255,W.col[2]/255,W.k)}
   else gl.uniform4f(P.u.u_w,0,0,0,0);
   gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);gl.drawArrays(gl.TRIANGLES,0,3);return true}
  return {gl,draw}}
 
+/* ---------- Opciones (quedan guardadas para todas las semillas) ----------
+   b: cuánto se desenfoca el fondo que se ve por los pozos (en píxeles) · o: cuánto se oscurece (0 a 0.8) · l: tipo de línea del tablero ·
+   c: intensidad de los colores (0 a 100; 50 es como vienen).
+   Tipos de línea: n es el nombre, c el nombre corto que va debajo del ícono, w el grosor en px de la página (se lleva a píxeles enteros de la pantalla), t cuánta tinta se mezcla con el papel, d si va en guiones */
+const LINS={fina:{n:'Encajadas',w:1,t:.88},suave:{n:'Encajadas suaves',c:'Suaves',w:1,t:.34},guion:{n:'Guiones',w:1,t:.88,d:1},cuadri:{n:'Cuadriculado',w:2,t:.22}};
+let FND={b:0,o:0,l:'suave',c:50};try{const v=JSON.parse(localStorage.getItem('cruci-fondo')||'null');if(v)FND={b:cl(+v.b||0,0,12),o:cl(+v.o||0,0,.8),l:LINS[v.l]?v.l:'suave',c:isFinite(v.c)&&v.c!==null?cl(+v.c,0,100):50}}catch(_){}
+let LIN=LINS[FND.l];
+/* Intensidad: k es cuánto se aleja cada color de su gris (más de 1, más chillón; menos de 1, más apagado) y h cuánto se aclara (hacia el pastel;
+   los oscuros más que los claros, y los grises nada: por eso Negro y Blanco no cambian). tinte es la cuenta para un color [r,g,b];
+   los fondos especiales hacen la misma en el shader (tin) */
+const tinDe=c=>{const q=(c-50)/50;return q>=0?[1+q*.85,0]:[1+q*.38,-q*.55]};let TIN=tinDe(FND.c);
+function tinte(c,[k,h]=TIN){const l=(.299*c[0]+.587*c[1]+.114*c[2])/255,q=cl((Math.max(...c)-Math.min(...c))/76.5,0,1),a=h*(1-l*l)*q*q*(3-2*q);return c.map(v=>{const w=l+(v/255-l)*k;return Math.round(255*cl(w+(1-w)*a,0,1))})}
 /* ---------- Tienda: colores, fondos especiales e íconos ---------- */
 /* cada fondo es un tema entero: color del pozo (fl), papel de las casillas, tinta de letras, líneas y bordes */
+/* los ocho colores están bajados un cambio a propósito (28 % menos de croma que el color puro): llenan media pantalla y a pleno encandilaban */
 const TEMAS=[
  {id:'clasico',n:'Negro',fl:[12,12,12],paper:'#ffffff',ink:'#1a1a1a'},
  {id:'blanco',n:'Blanco',fl:[242,242,236],paper:'#161616',ink:'#f4f4ef',dark:1},
- {id:'fuego',n:'Rojo fuego',fl:[236,28,40],paper:'#fff2ef',ink:'#7d0b10'},
- {id:'naranja',n:'Naranja',fl:[255,120,0],paper:'#fff6ea',ink:'#6b2c00'},
- {id:'amarillo',n:'Amarillo',fl:[255,200,0],paper:'#fffbe6',ink:'#5a4100'},
- {id:'lima',n:'Verde lima',fl:[56,206,40],paper:'#f1ffec',ink:'#174d0a'},
- {id:'turquesa',n:'Turquesa',fl:[0,196,212],paper:'#ebfdff',ink:'#00505a'},
- {id:'electrico',n:'Azul eléctrico',fl:[20,64,255],paper:'#eef3ff',ink:'#0a1d80'},
- {id:'violeta',n:'Violeta',fl:[140,40,255],paper:'#f6efff',ink:'#3e0b82'},
- {id:'chicle',n:'Rosa chicle',fl:[255,46,158],paper:'#fff0f7',ink:'#7a0a47'}];
+ {id:'fuego',n:'Rojo fuego',fl:[210,78,72],paper:'#fff2ef',ink:'#7d0b10'},
+ {id:'naranja',n:'Naranja',fl:[232,136,80],paper:'#fff6ea',ink:'#6b2c00'},
+ {id:'amarillo',n:'Amarillo',fl:[242,204,104],paper:'#fffbe6',ink:'#5a4100'},
+ {id:'lima',n:'Verde lima',fl:[104,198,94],paper:'#f1ffec',ink:'#174d0a'},
+ {id:'turquesa',n:'Turquesa',fl:[94,190,201],paper:'#ebfdff',ink:'#00505a'},
+ {id:'electrico',n:'Azul eléctrico',fl:[42,86,212],paper:'#eef3ff',ink:'#0a1d80'},
+ {id:'violeta',n:'Violeta',fl:[131,79,217],paper:'#f6efff',ink:'#3e0b82'},
+ {id:'chicle',n:'Rosa chicle',fl:[230,92,156],paper:'#fff0f7',ink:'#7a0a47'}];
 const hexC=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 // los fondos especiales van después de los 10 colores
 TEMAS.push(...FX);
-// paredes: cerca del borde, el color del pozo aclarado (más en las caras que reciben luz); abajo se pierde en el pozo
-function tema(t){if(t.line)return t;const P=hexC(t.paper),I=hexC(t.ink);
- return Object.assign(t,{line:rgbC(mixC(P,I,t.dark?.3:.88)),hlw:rgbC(mixC(P,I,t.dark?.12:.07)),hlc:rgbC(mixC(P,I,t.dark?.26:.18)),len:rgbC(mixC(P,I,.55)),
+// Lo que se deriva de cada tema; se rehace cuando cambia el tipo de línea o la intensidad. fl0 es el color como viene; fl, con la intensidad elegida.
+// línea: papel mezclado con tinta según el tipo elegido (en el tema oscuro, mucho menos). lineS es la de adentro de la palabra elegida: la misma,
+// pero nunca tan clara que se pierda sobre el resaltado. Paredes: cerca del borde, el color del pozo aclarado (más en las caras que reciben luz)
+function tema(t){t.fl=tinte(t.fl0=t.fl0||t.fl);const P=hexC(t.paper),I=hexC(t.ink),lt=LIN.t*(t.dark?.3/.88:1);
+ return Object.assign(t,{line:rgbC(mixC(P,I,lt)),lineS:rgbC(mixC(P,I,Math.max(lt,(t.dark?.26:.18)+.14))),hlw:rgbC(mixC(P,I,t.dark?.12:.07)),hlc:rgbC(mixC(P,I,t.dark?.26:.18)),len:rgbC(mixC(P,I,.55)),
   wall:WLIT.map(k=>mixC(t.fl,lum(t.fl)>.6?[0,0,0]:[255,255,255],k*(t.dark?.8:1)))})}
 TEMAS.forEach(tema);
 // precios en estrellas: lo primero de cada lista viene de regalo
@@ -868,23 +956,23 @@ const LIST={bg:COLORS,skin:ICONS},find=(k,id)=>LIST[k].find(i=>i.id===id)||LIST[
  try{localStorage.setItem('cruci-compras-skin',JSON.stringify(own.skin));localStorage.setItem('cruci-estrellas',String(stars))}catch(_){}}}
 // cada ícono se pinta con el color del tema; para el tablero se guarda una imagen por ícono y tema
 const imgs=new Map();
-function iconImg(ic,T){const key=ic.id+'|'+T.id;let i=imgs.get(key);if(!i){i=new Image();i.onload=()=>{dirty=1;if(shopOn())drawPrev();if(optsOn())optsDraw()};i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(iconSvg(ic,T.fl,96));imgs.set(key,i)}return i}
+function iconImg(ic,T){const key=ic.id+'|'+T.fl;let i=imgs.get(key);if(!i){i=new Image();i.onload=()=>{dirty=1;if(shopOn())drawPrev()};i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(iconSvg(ic,T.fl,96));imgs.set(key,i)}return i}
 const curIcon=()=>iconSvg(find('skin',wear.skin),THM.fl);
-function apply(k,id){wear[k]=find(k,id).id;try{localStorage.setItem('cruci-usa-'+k,wear[k])}catch(_){}
- if(k==='bg'){THM=find('bg',wear.bg);FL=THM.fl;const r=document.documentElement.style;r.setProperty('--paper',THM.paper);r.setProperty('--ink',THM.ink);r.setProperty('--len',THM.len);r.setProperty('--floor',rgbC(THM.fl));tiles.clear();lastArm='';dirty=1}
- $('sicon').innerHTML=curIcon();$('hico').innerHTML=mono();hint.style.setProperty('--fill',lum(THM.fl)<.02?'#ffc53d':rgbC(THM.fl));skinImg=iconImg(find('skin',wear.skin),THM);
- // si el ícono puesto es animado, loop() le va cambiando la silueta en el contador, en el botón de comprar letra y en el tablero
+// mismas: las casillas quedan igual (solo cambió el color de los pozos), así que no se rehacen los mosaicos
+function apply(k,id,mismas){wear[k]=find(k,id).id;try{localStorage.setItem('cruci-usa-'+k,wear[k])}catch(_){}
+ if(k==='bg'){THM=find('bg',wear.bg);FL=THM.fl;const r=document.documentElement.style;r.setProperty('--paper',THM.paper);r.setProperty('--ink',THM.ink);r.setProperty('--len',THM.len);r.setProperty('--floor',rgbC(THM.fl));if(!mismas)tiles.clear();lastArm='';dirty=1}
+ $('sicon').innerHTML=curIcon();$('hico').innerHTML=mono();{const F=THM.id==='clasico'?[255,197,61]:THM.fl,cr=h=>{const a=lum(hexC(h)),b=lum(F);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)};const t0=cr(THM.paper)>cr(THM.ink)?THM.paper:THM.ink,t1=cr('#1a1a1a')>cr('#ffffff')?'#1a1a1a':'#ffffff';hint.style.setProperty('--fill',rgbC(F));hint.style.setProperty('--fillT',cr(t0)>=4.5||cr(t0)>=cr(t1)?t0:t1)}skinImg=iconImg(find('skin',wear.skin),THM);
+ // si el ícono puesto es animado, loop() le va cambiando la silueta en el contador, en la etiqueta del precio de la pista y en el tablero
  {const ic=find('skin',wear.skin);skinF=ic.f&&!reduce?ic.f:null;skinPath=skinBk=null;icoS=$('sicon').querySelectorAll('path');icoH=$('hico').querySelectorAll('path')}dirty=1}
 const shop=$('shop'),home=$('home'),opts=$('opts'),shopOn=()=>shop.classList.contains('show'),homeOn=()=>home.classList.contains('show'),optsOn=()=>opts.classList.contains('show');
-/* Opciones: el fondo que se ve por los pozos se puede desenfocar (b, en píxeles) y oscurecer (o, de 0 a 0.8). Queda guardado para todas las semillas */
-let FND={b:0,o:0};try{const v=JSON.parse(localStorage.getItem('cruci-fondo')||'null');if(v)FND={b:cl(+v.b||0,0,12),o:cl(+v.o||0,0,.8)}}catch(_){}
 // con WebGL el fondo es un lienzo aparte: se lo desenfoca con un filtro y se lo oscurece con un velo negro encima. Sin WebGL los pozos se pintan
 // en el mismo lienzo del tablero: ahí solo se pueden oscurecer (lo hace walls)
 function fondo(){$('bgl').style.filter=FND.b?`blur(${FND.b}px)`:'';$('osc').style.opacity=glOn()?FND.o:0;dirty=1}
 /* Abrir y cerrar modales: la tarjeta cae desde arriba hasta el centro y rebota apenas; al cerrarse pega un saltito y se va cayendo
    desde donde esté. También se la puede agarrar con el dedo o el mouse, aunque sea arriba de un botón, y revolearla para cerrarla. */
 const mst=new WeakMap(),stOf=m=>{let s=mst.get(m);if(!s)mst.set(m,s={x:0,y:0,r:0,vx:0,vy:0,vr:0,raf:0,mode:'',toss:null});return s};
-function paintM(m){const s=stOf(m);m.firstElementChild.style.transform=s.x||s.y||s.r?`translate(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px) rotate(${s.r.toFixed(2)}deg)`:''}
+// la tarjeta tiene capa propia solo mientras se mueve: quieta, el navegador acomoda lo de adentro en píxeles enteros y las líneas de la vista previa salen nítidas
+function paintM(m){const s=stOf(m),c=m.firstElementChild.style;c.willChange=s.mode?'transform':'';c.transform=s.x||s.y||s.r?`translate(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px) rotate(${s.r.toFixed(2)}deg)`:''}
 function runM(m){const s=stOf(m);cancelAnimationFrame(s.raf);let last=performance.now();
  const step=now=>{const dt=Math.min(.032,(now-last)/1000);last=now;
   if(s.mode==='in'){// un resorte la lleva al centro
@@ -928,23 +1016,35 @@ function setStars(n){stars=n;try{localStorage.setItem('cruci-estrellas',String(s
 const PV=['..#...#....#..','.....##..#....','#..#.....#...#','...##...#.....','.#.....#...#..'],PVW='SOLER';
 let pv={bg:'clasico',skin:'estrella'},pick=null,hold=null;
 function drawPrev(c=$('prev'),cb=$('prevB'),bgId=pv.bg,skId=pv.skin){
- const d=Math.min(devicePixelRatio||1,2),w=c.clientWidth,h=c.clientHeight,M=14;if(w<=0)return;c.width=Math.round(w*d);c.height=Math.round(h*d);cb.width=Math.round((w+2*M)*d);cb.height=Math.round((h+2*M)*d);
- const g=c.getContext('2d'),gb=cb.getContext('2d');g.setTransform(d,0,0,d,0,0);gb.setTransform(d,0,0,d,M*d,M*d);const T0=find('bg',bgId),z=Math.ceil(h/4.4),cols=Math.ceil(w/z)+1,ox=(w-cols*z)/2,oy=(h-5*z)/2;
- const isW=(x,y)=>y>=0&&y<5&&PV[y][((x%14)+14)%14]!=='#',X=x=>ox+x*z,Y=y=>oy+y*z;
+ const [d,ps]=densidad(),box=c.parentNode,w=box.clientWidth,h=box.clientHeight,M=14;if(w<=0)return;
+ // igual que el tablero: un punto del lienzo por cada píxel de la pantalla y todo medido en píxeles enteros (ps: lo que mide uno, en px de la página)
+ const r2=v=>Math.round(v/ps)*ps;
+ c.width=Math.round(w*d);c.height=Math.round(h*d);c.style.width=c.width/d+'px';c.style.height=c.height/d+'px';cb.width=Math.round((w+2*M)*d);cb.height=Math.round((h+2*M)*d);
+ const g=c.getContext('2d'),gb=cb.getContext('2d');g.setTransform(d,0,0,d,0,0);gb.setTransform(d,0,0,d,M*d,M*d);const T0=find('bg',bgId),z=r2(Math.ceil(h/4.4)),cols=Math.ceil(w/z)+1,ox=r2((w-cols*z)/2),oy=r2((h-5*z)/2);
+ // un pedacito de tablero, con una palabra de cinco casillas en el medio
+ const wx=Math.max(1,Math.floor(cols/2)-2),isW=(x,y)=>y>=0&&y<5&&(PV[y][((x%14)+14)%14]!=='#'||(y===2&&x>=wx&&x<wx+5)),X=x=>ox+x*z,Y=y=>oy+y*z;
  // el fondo y los pozos van en el lienzo de atrás, con lo que digan las opciones (desenfoque y oscuridad); las casillas, en el de adelante
- if(T0.fx&&T0.img&&T0.img.complete&&T0.img.naturalWidth){const S=Math.max(w,h)+2*M;gb.drawImage(T0.img,(w-S)/2,(h-S)/2,S,S)}else{gb.fillStyle=rgbC(T0.fl);gb.fillRect(-M,-M,w+2*M,h+2*M)}
+ if(T0.fx&&T0.img&&T0.img.complete&&T0.img.naturalWidth){const S=Math.max(w,h)+2*M;gb.drawImage(fxImg(T0),(w-S)/2,(h-S)/2,S,S)}else{gb.fillStyle=rgbC(T0.fl);gb.fillRect(-M,-M,w+2*M,h+2*M)}
  paintWells(gb,T0,{z,W:isW,PX:X,PY:Y,x0:-2,x1:cols+1,y0:-2,y1:6,C0:w/2,C1:h/2});
  if(FND.o){gb.fillStyle=`rgba(0,0,0,${FND.o})`;gb.fillRect(-M,-M,w+2*M,h+2*M)}cb.style.filter=FND.b?`blur(${(FND.b*z/cam.z).toFixed(1)}px)`:'';
- g.fillStyle=T0.paper;g.strokeStyle=T0.line;g.lineWidth=1;for(let y=0;y<5;y++)for(let x=0;x<cols;x++)if(isW(x,y)){g.fillRect(X(x),Y(y),z,z);g.strokeRect(X(x)+.5,Y(y)+.5,z,z)}
- // una palabra resuelta con sus íconos encima
- const wx=Math.max(1,Math.floor(cols/2)-2),ic=find('skin',skId),img=iconImg(ic,T0),o=ic.f&&!reduce?ic.f(performance.now()/1000):null,pth=o&&new Path2D(o.d);
+ // casillas y, entre las que son vecinas, las líneas del tipo elegido: lo mismo que hace el tablero
+ g.clearRect(0,0,w+1,h+1);g.fillStyle=T0.paper;g.beginPath();for(let y=0;y<5;y++)for(let x=-1;x<=cols;x++)if(isW(x,y))g.rect(X(x),Y(y),z,z);g.fill();
+ g.fillStyle=T0.line;g.beginPath();for(let y=0;y<5;y++)for(let x=-1;x<=cols;x++){if(!isW(x,y))continue;if(isW(x+1,y))tramo(g,X(x+1),Y(y),z,true,ps);if(isW(x,y+1))tramo(g,X(x),Y(y+1),z,false,ps)}g.fill();
+ // la palabra del medio: resuelta, con sus íconos encima
+ const ic=find('skin',skId),o=ic.f&&!reduce?ic.f(performance.now()/1000):ic,pth=new Path2D(o.d),bk=o.bk&&new Path2D(o.bk);
  g.font=`700 ${z*.56}px Outfit, Arial, sans-serif`;g.textAlign='center';g.textBaseline='middle';
- for(let i=0;i<5;i++){const cx=X(wx+i)+z/2,cy=Y(2)+z/2;g.fillStyle=T0.paper;g.fillRect(X(wx+i),Y(2),z,z);g.strokeRect(X(wx+i)+.5,Y(2)+.5,z,z);g.fillStyle=T0.ink;g.fillText(PVW[i],cx,cy+z*.04);
-  if(i<3){const S=z*.8;if(pth){g.save();g.translate(cx-S/2,cy-S/2);g.scale(S/24,S/24);g.fillStyle='#fff';g.fill(new Path2D(o.bk));g.lineJoin='round';g.lineWidth=2.4;g.strokeStyle=edgeOf(T0.fl);g.stroke(pth);g.fillStyle=rgbC(T0.fl);g.fill(pth);g.restore()}else if(img.complete&&img.naturalWidth)g.drawImage(img,cx-S/2,cy-S/2,S,S)}}}
+ for(let i=0;i<5;i++){const cx=X(wx+i)+z/2,cy=Y(2)+z/2;g.fillStyle=T0.ink;g.fillText(PVW[i],cx,cy+z*.04);
+  if(i<3){const S=z*.8;g.save();g.translate(cx-S/2,cy-S/2);g.scale(S/24,S/24);if(bk){g.fillStyle='#fff';g.fill(bk)}g.lineJoin='round';g.lineWidth=2.4;g.strokeStyle=edgeOf(T0.fl);g.stroke(pth);g.fillStyle=rgbC(T0.fl);g.fill(pth,ic.rule||'nonzero');g.restore()}}}
+// la miniatura de un fondo especial con la intensidad elegida (la misma cuenta que tinte, punto por punto). Se rehace solo cuando cambia
+function fxImg(t){const n=t.img.naturalWidth;if(FND.c===50||!n)return t.img;if(t.imgC===FND.c)return t.imgA;const c=t.imgA||(t.imgA=document.createElement('canvas'));c.width=c.height=n;
+ const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(t.img,0,0,n,n);const D=g.getImageData(0,0,n,n),p=D.data,[k,h]=TIN;
+ for(let i=0;i<p.length;i+=4){const r=p[i],v=p[i+1],b=p[i+2],l=(.299*r+.587*v+.114*b)/255,q=Math.min(1,(Math.max(r,v,b)-Math.min(r,v,b))/76.5),a=h*(1-l*l)*q*q*(3-2*q);
+  for(let j=0;j<3;j++){const w=l+(p[i+j]/255-l)*k;p[i+j]=255*(w+(1-w)*a)}}   // el arreglo recorta solo a 0..255
+ g.putImageData(D,0,0);t.imgC=FND.c;return c}
 // miniaturas de los fondos especiales: se dibujan una sola vez, en un lienzo aparte, cuando se abre la tienda
 let fxThumbsDone=false;
 function fxThumbs(){if(fxThumbsDone)return;fxThumbsDone=true;const c=document.createElement('canvas');c.width=c.height=320;const T=makeGL(c,true);if(!T)return;
- for(const t of FX){if(!T.draw(t,6,[0,0],.8,1))continue;t.img=new Image();t.img.onload=()=>{if(optsOn())optsDraw();if(!shopOn())return;const b=$('fxs').querySelector(`[data-id="${t.id}"]`);if(b)b.style.backgroundImage=`url(${t.img.src})`;drawPrev()};t.img.src=c.toDataURL('image/jpeg',.88)}
+ for(const t of FX){if(!T.draw(t,6,[0,0],.8,1,null,true))continue;t.img=new Image();t.img.onload=()=>{if(!shopOn())return;const b=$('fxs').querySelector(`[data-id="${t.id}"]`);if(b&&FND.c===50)b.style.backgroundImage=`url(${t.img.src})`;drawPrev()};t.img.src=c.toDataURL('image/jpeg',.88)}
  const lose=T.gl.getExtension('WEBGL_lose_context');lose&&lose.loseContext()}
 // el ícono de las estrellas en blanco (con borde oscuro si va sobre colores)
 function mono(edge){const ic=find('skin',wear.skin);return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ic.d}" fill="#fff"${ic.rule?` fill-rule="${ic.rule}"`:''}${edge?' stroke="#1a1a1a" stroke-width="5" stroke-linejoin="round" paint-order="stroke"':''}/></svg>`}
@@ -955,7 +1055,7 @@ function shopList(){
  for(const [id,k,items] of [['cols','bg',COLORS.filter(t=>!t.fx)],['fxs','bg',COLORS.filter(t=>t.fx)],['icos','skin',ICONS.filter(t=>!t.f)],['icosA','skin',ICONS.filter(t=>t.f)]]){const box=$(id);box.innerHTML='';
   for(const it of items){const on=pv[k]===it.id,use=wear[k]===it.id,mine=own[k].includes(it.id),b=document.createElement('button');b.type='button';b.className=(k==='bg'?'sw':'ic')+(on?' on':'')+(use?' use':'');b.dataset.id=it.id;
    b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',it.n+(mine?'':`, cuesta ${it.p} estrellas`));b.title=it.n;
-   if(k==='bg'){b.style.backgroundColor=`rgb(${it.fl})`;b.style.color=edgeOf(it.fl);if(it.fx){b.classList.add('fx');if(it.img)b.style.backgroundImage=`url(${it.img.src})`}if(use)b.innerHTML=CHECK}
+   if(k==='bg'){b.style.backgroundColor=`rgb(${it.fl})`;b.style.color=edgeOf(it.fl);if(it.fx){b.classList.add('fx');if(it.img&&FND.c===50)b.style.backgroundImage=`url(${it.img.src})`}if(use)b.innerHTML=CHECK}
    else{b.style.background=THM.paper;b.innerHTML=iconSvg(it,THM.fl)+(use?`<i class="ok">${CHECK}</i>`:'')}
    if(k==='bg'&&it.fx){if(keep[it.id])b.prepend(keep[it.id]);else b.insertAdjacentHTML('afterbegin','<canvas class="anim" width="96" height="96" aria-hidden="true"></canvas>')}
    if(!mine)b.insertAdjacentHTML('beforeend',`<span class="tag">${mono()}${it.p}</span>`);
@@ -1011,7 +1111,7 @@ for(const [b,,k] of TABS){$(b).addEventListener('click',()=>{if(tab!==k){sfx('pi
  $(b).addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();sfx('pick');setTab(tab==='bg'?'skin':'bg',true)}})}
 function openShop(){sfx('open');fxThumbs();pv={...wear};pick=null;shop.hidden=false;setTab(tab);shopList();showM(shop);requestAnimationFrame(swAnim);document.body.classList.add('tienda');starBox.setAttribute('aria-expanded','true');updHint();
  const on=$(tab==='bg'?'pBg':'pIc').querySelector('.on');(on||ok).focus({preventScroll:true})}
-function closeShop(){if(!shopOn())return;sfx('close');holdEnd();hideM(shop);document.body.classList.remove('tienda');starBox.setAttribute('aria-expanded','false');pv={...wear};pick=null;updHint();starBox.focus()}
+function closeShop(){if(!shopOn())return;sfx('close');holdEnd();if(optsOn()){hideM(opts);optsOff()}hideM(shop);document.body.classList.remove('tienda');starBox.setAttribute('aria-expanded','false');pv={...wear};pick=null;updHint();starBox.focus()}
 starBox.addEventListener('click',()=>shopOn()?closeShop():openShop());$('shopX').addEventListener('click',closeShop);
 shop.addEventListener('click',e=>{if(e.target===shop)closeShop()});
 shop.addEventListener('keydown',e=>{if(e.key==='Escape'){closeShop();return}if(e.key==='Tab'){const f=[...shop.querySelectorAll('button:not(:disabled)')];if(!f.length)return;const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){f[f.length-1].focus();e.preventDefault()}else if(!e.shiftKey&&i===f.length-1){f[0].focus();e.preventDefault()}}});
@@ -1032,27 +1132,27 @@ function texts(){
  else{body='<span class="sk"></span>';label='cargando la pista'}
  ptxt.innerHTML=`${body}<span class="len">· ${k.o.L}</span>`;
  ptxt.setAttribute('aria-label',`${k.o.d?'Vertical':'Horizontal'}, ${k.o.L} letras: ${label}`);
- popW=ptxt.offsetWidth;popH=ptxt.offsetHeight}
+ popW=ptxt.offsetWidth;popH=ptxt.offsetHeight;{const r=ptxt.getBoundingClientRect();hint.style.width=r.width+'px';hint.style.height=r.height+'px'}}
 const TL=10,TH=8,RAD=12;
 function box(x,y,white){return white?`<rect x="${x}" y="${y}" width="${popW}" height="${popH}" rx="${RAD}" fill="${THM.paper}"/>`:`<rect x="${x}" y="${y}" width="${popW}" height="${popH}" rx="${RAD}" fill="${THM.ink}" stroke="${THM.ink}" stroke-width="4"/>`}
 let lastArm='',lastPos='';
-function setArm(k,w,pos){if(pos!==lastPos){lastPos=pos;ptxt.style.transform=pos}if(k+w!==lastArm){lastArm=k+w;armK.innerHTML=k;armW.innerHTML=w}}
+function setArm(k,w,pos){if(pos!==lastPos){lastPos=pos;ptxt.style.transform=hint.style.transform=pos}if(k+w!==lastArm){lastArm=k+w;armK.innerHTML=k;armW.innerHTML=w}}
 function placePop(k){
- if(!k||!popW){setArm('','','');ptxt.style.visibility='hidden';return}ptxt.style.visibility='';
+ if(!k||!popW){setArm('','','');ptxt.style.visibility=hint.style.visibility='hidden';return}ptxt.style.visibility=hint.style.visibility='';
  const z=cam.z,[wx,wy]=toS(k.sx,k.sy),ww=(k.o.d?1:k.o.L)*z,wh=(k.o.d?k.o.L:1)*z,M=TL+6;
  let bx=wx+ww/2-popW/2,by=wy-TL-popH;const onScreen=wx+ww>0&&wx<bw&&wy+wh>0&&wy<bh;
  if(onScreen&&by<M&&wy+wh+TL+popH<bh-M)by=wy+wh+TL;
- bx=Math.round(cl(bx,M,bw-popW-M));by=Math.round(cl(by,M,bh-popH-M-50));const pos=`translate(${bx}px,${by}px)`;
+ // de la esquina de abajo a la derecha del globo cuelga la etiqueta del precio: se le guarda lugar
+ const TG=hint.hidden?0:1;bx=Math.round(cl(bx,M,bw-popW-M-14*TG));by=Math.round(cl(by,M,bh-popH-M-50));const pos=`translate(${bx}px,${by}px)`;
  const cx=bx+popW/2,cy=by+popH/2,ax=cl(cx,wx+z*.2,wx+ww-z*.2),ay=cl(cy,wy+z*.2,wy+wh-z*.2),ox=ax-cl(ax,bx,bx+popW),oy=ay-cl(ay,by,by+popH);
  if(!ox&&!oy){setArm(box(bx,by),box(bx,by,true),pos);return}
  let ex,ey,nx,ny;
- if(Math.abs(oy)>=Math.abs(ox)){ny=oy>0?1:-1;nx=0;ey=oy>0?by+popH:by;ex=cl(ax,bx+RAD+TH,bx+popW-RAD-TH)}else{nx=ox>0?1:-1;ny=0;ex=ox>0?bx+popW:bx;ey=cl(ay,by+RAD+TH,by+popH-RAD-TH)}
+ if(Math.abs(oy)>=Math.abs(ox)){ny=oy>0?1:-1;nx=0;ey=oy>0?by+popH:by;ex=cl(ax,bx+RAD+TH,bx+popW-RAD-TH-(oy>0?24*TG:0))}else{nx=ox>0?1:-1;ny=0;ex=ox>0?bx+popW:bx;ey=cl(ay,by+RAD+TH,by+popH-RAD-TH)}
  let dx=ax-ex,dy=ay-ey,l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;const lim=Math.cos(55*Math.PI/180);
  if(dx*nx+dy*ny<lim){const tx=-ny,ty=nx,side=(dx*tx+dy*ty)>=0?1:-1,a=55*Math.PI/180;dx=nx*Math.cos(a)+tx*side*Math.sin(a);dy=ny*Math.cos(a)+ty*side*Math.sin(a)}
  const px=-ny,py=nx,b0x=ex-nx*3,b0y=ey-ny*3;
  const tri=`${(b0x+px*TH).toFixed(1)},${(b0y+py*TH).toFixed(1)} ${(ex+dx*TL).toFixed(1)},${(ey+dy*TL).toFixed(1)} ${(b0x-px*TH).toFixed(1)},${(b0y-py*TH).toFixed(1)}`;
  setArm(`<polygon points="${tri}" fill="${THM.ink}" stroke="${THM.ink}" stroke-width="4" stroke-linejoin="round"/>${box(bx,by)}`,`<polygon points="${tri}" fill="${THM.paper}"/>${box(bx,by,true)}`,pos)}
-
 /* ---------- Tablero: una sola estructura que crece desde el centro de la pantalla ---------- */
 const DUR=200,STEP=3;// STEP: ms por casilla blanca
 let animating=false,focus={x:0,y:0},sidx=0,growAcc=0,lastGrow=0,lastAuto=0;
@@ -1066,37 +1166,51 @@ function grow(now){
  refocus();
  const dt=Math.min(100,now-(lastGrow||now));lastGrow=now;
  const R=Math.ceil(Math.hypot(bw,bh)/2/cam.z)+2;spiral(Math.min(R,160));const R2=R*R;
- growAcc=reduce?1e6:Math.min(growAcc+dt/STEP,40);let skips=0;
+ // al retomar una partida (deUna) todo lo que entra en pantalla aparece ya, sin ir creciendo
+ growAcc=reduce||deUna?1e6:Math.min(growAcc+dt/STEP,40);let skips=0;
  while(sidx<SPIRAL.length){const [dx,dy,d2]=SPIRAL[sidx];if(d2>R2)break;
   const x=focus.x+dx,y=focus.y+dy,k=cell(x,y);
   if(grown.has(k)){sidx++;if(++skips>40000)break;continue}
   const ch=solAt(x,y);if(ch===undefined)break;
   if(ch==='#'){grown.set(k,now);sidx++;continue}
-  if(growAcc<1)break;growAcc-=1;grown.set(k,now);touch(x,y,now+DUR);sidx++;dirty=1}
- // elegir una palabra cerca del centro apenas haya alguna
- if(!sel&&!homeOn()&&now-lastAuto>250){lastAuto=now;if(pickNear(focus.x,focus.y,0))showWord(cur())}}
+  if(growAcc<1)break;growAcc-=1;grown.set(k,deUna?now-DUR:now);touch(x,y,deUna?now:now+DUR);sidx++;dirty=1}
+ const fin=sidx>=SPIRAL.length||SPIRAL[sidx][2]>R2;if(fin&&world.size)deUna=false;
+ // la palabra que tenías elegida antes de irte vuelve apenas su casilla está dibujada; si no había, se elige una cerca del centro apenas haya alguna
+ if(pide){if(!homeOn())retomar(fin)}
+ else if(!sel&&!homeOn()&&now-lastAuto>250){lastAuto=now;if(pickNear(focus.x,focus.y,0))showWord(cur())}}
+function retomar(fin){const p=pide,[x,y,d]=p,ch=solAt(x,y);if(ch===undefined)return;   // todavía no cargó el crucigrama
+ if(isWhite(ch)&&!ready(x,y)&&!fin)return;                                              // su casilla todavía no apareció
+ pide=null;if(isWhite(ch)&&isOpen(x,y,d)){sel={x,y,d};wrapB=null;texts();dirty=1}else pickNear(x,y,d,400);   // si ya no se puede elegir, la más cercana
+ if(p[3])showWord(cur())}
 /* ---------- Dibujo ----------
    El tablero se dibuja por tandas en mosaicos que se guardan: al moverte solo se copian, no se vuelven a pintar.
    Cada mosaico se rehace cuando cambia el zoom o cuando aparecen casillas nuevas en esa tanda. */
 const tiles=new Map(),chg=new Map(),GP=new Float32Array((K+1)*(K+1));let zooming=false,zoomT=0,frame=0;
 // una casilla terminó (o va a terminar) de aparecer: su tanda y las vecinas tienen que redibujarse
 function touch(x,y,tm){const cx=fl(x/K),cy=fl(y/K);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const k=md(cx+dx,WN)+','+md(cy+dy,WN);if((chg.get(k)||0)<tm)chg.set(k,tm)}}
+/* Líneas entre casillas. Cada tramo va de una esquina a la otra de una casilla y se agrega al camino P como rectángulos que caen justo sobre
+   píxeles de la pantalla: (x,y) es donde arranca, len lo que mide, vert si es vertical; ps, lo que mide un píxel de pantalla en ese lienzo.
+   El grosor es el del tipo elegido llevado a píxeles enteros (con más de uno queda centrada sobre el borde). En guiones van tres por casilla */
+function tramo(P,x,y,len,vert,ps=PS){const n=Math.max(1,Math.round(LIN.w/ps)),w=n*ps,o=Math.floor(n/2)*ps;
+ if(!LIN.d){vert?P.rect(x-o,y,w,len):P.rect(x,y-o,len,w);return}
+ for(const i of [1,5,9]){const a=Math.round(len*i/12/ps)*ps,b=Math.round(len*(i+2)/12/ps)*ps;vert?P.rect(x-o,y+a,w,b-a):P.rect(x+a,y-o,b-a,w)}}
 function renderTile(cx,cy,now){
- const z=cam.z,S=K*z,px=Math.ceil(S*dpr),key=cx+','+cy;let T=tiles.get(key);
+ const z=cam.z,S=K*z,px=Math.round(S*dpr),key=cx+','+cy;let T=tiles.get(key);
  const c=T?T.cv:document.createElement('canvas');if(c.width!==px){c.width=c.height=px}
  const t=c.getContext('2d');t.setTransform(dpr,0,0,dpr,0,0);t.clearRect(0,0,S,S);
  const x0=cx*K,y0=cy*K,full=(x,y)=>{const g0=grown.get(cell(x,y));return g0!==undefined&&g0+DUR<=now&&isWhite(solAt(x,y))},P=new Path2D(),F=new Uint8Array((K+3)*(K+3));
  for(let y=-1;y<=K+1;y++)for(let x=-1;x<=K+1;x++)if(full(x0+x,y0+y)){F[(y+1)*(K+3)+x+1]=1;if(y<=K&&x<=K)P.rect(x*z,y*z,z,z)}
  const at=(x,y)=>F[(y+1)*(K+3)+x+1];
  t.fillStyle=THM.paper;t.fill(P);
- // líneas finas solo entre casillas blancas vecinas
- if(z>=9){t.lineWidth=1;t.strokeStyle=THM.line;t.globalAlpha=Math.min(1,(z-8)/12);t.beginPath();
-  for(let y=-1;y<=K;y++)for(let x=-1;x<=K;x++){if(!at(x,y))continue;if(at(x+1,y)){t.moveTo((x+1)*z+.5,y*z);t.lineTo((x+1)*z+.5,(y+1)*z)}if(at(x,y+1)){t.moveTo(x*z,(y+1)*z+.5);t.lineTo((x+1)*z,(y+1)*z+.5)}}t.stroke();t.globalAlpha=1}
+ // líneas solo entre casillas blancas vecinas, todas en un mismo camino (así los cruces no quedan repasados)
+ if(z>=9){const L=new Path2D();
+  for(let y=-1;y<=K;y++)for(let x=-1;x<=K;x++){if(!at(x,y))continue;if(at(x+1,y))tramo(L,(x+1)*z,y*z,z,true);if(at(x,y+1))tramo(L,x*z,(y+1)*z,z,false)}
+  t.fillStyle=THM.line;t.globalAlpha=Math.min(1,(z-8)/12);t.fill(L);t.globalAlpha=1}
  T={cv:c,z,rt:now,used:frame};tiles.set(key,T);return T}
 /* paredes de los pozos (las dibuja paintWells): cada borde entre una casilla blanca y un pozo baja hacia el centro de la pantalla */
 function walls(g,now){
  const z=cam.z,w=bw,h=bh,x0=fl(cam.x-w/2/z)-1,x1=Math.ceil(cam.x+w/2/z),y0=fl(cam.y-h/2/z)-1,y1=Math.ceil(cam.y+h/2/z),nx=x1-x0+3;
- const PX=x=>Math.round((x-cam.x)*z+w/2),PY=y=>Math.round((y-cam.y)*z+h/2);
+ const ox=rs(w/2-cam.x*z),oy=rs(h/2-cam.y*z),PX=x=>ox+x*z,PY=y=>oy+y*z;
  // casillas blancas ya completas en pantalla
  const F=new Uint8Array(nx*(y1-y0+3));for(let y=y0-1;y<=y1+1;y++)for(let x=x0-1;x<=x1+1;x++){const t=grown.get(cell(x,y));if(t!==undefined&&t+DUR<=now&&isWhite(solAt(x,y)))F[(y-y0+1)*nx+(x-x0+1)]=1}
  const W=(x,y)=>F[(y-y0+1)*nx+(x-x0+1)];
@@ -1108,7 +1222,7 @@ function walls(g,now){
  m.fill();WL={mask:MASK,mg,q,w,h,s,col:mixC(THM.fl,THM.wall[1],.82),k:THM.fx?.75:1,up:true}}
 function render(now){
  const g=ctx,z=cam.z,w=bw,h=bh,S=K*z,k=cur();frame++;animating=false;
- const PX=x=>Math.round((x-cam.x)*z+w/2),PY=y=>Math.round((y-cam.y)*z+h/2);
+ const ox=rs(w/2-cam.x*z),oy=rs(h/2-cam.y*z),PX=x=>ox+x*z,PY=y=>oy+y*z;
  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);walls(g,now);
  const cx0=fl((cam.x-w/2/z)/K),cx1=fl((cam.x+w/2/z)/K),cy0=fl((cam.y-h/2/z)/K),cy1=fl((cam.y+h/2/z)/K);let budget=3;
  for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++){
@@ -1126,23 +1240,24 @@ function render(now){
    for(let y=0;y<K;y++)for(let x=0;x<K;x++){const p=GP[(y+1)*n+x+1];if(p<0||p===2)continue;
     const wx=cx*K+x,wy=cy*K+y,Xc=PX(wx),Yc=PY(wy),s0=PX(wx+1)-Xc,e=1-(1-p)**3,s1=s0*e;if(p<1)animating=true;
     g.globalAlpha=Math.min(1,p*1.6);g.fillRect(Xc+(s0-s1)/2,Yc+(s0-s1)/2,s1,s1)}
-   // las mismas líneas finas que después quedan en el mosaico, en el mismo lugar
+   // las mismas líneas que después quedan en el mosaico, en el mismo lugar
    if(z>=9){const la=Math.min(1,(z-8)/12);g.fillStyle=THM.line;
     for(let y=0;y<K;y++)for(let x=0;x<K;x++){const p=GP[(y+1)*n+x+1];if(p<0)continue;const l=GP[(y+1)*n+x],u=GP[y*n+x+1];
-     if(l>=0&&l+p<4){const a=Math.min(l,p,1);g.globalAlpha=la*a*a;g.fillRect(X+x*z,Y+y*z,1,z)}
-     if(u>=0&&u+p<4){const a=Math.min(u,p,1);g.globalAlpha=la*a*a;g.fillRect(X+x*z,Y+y*z,z,1)}}}
+     if(l>=0&&l+p<4){const a=Math.min(l,p,1);g.globalAlpha=la*a*a;g.beginPath();tramo(g,X+x*z,Y+y*z,z,true);g.fill()}
+     if(u>=0&&u+p<4){const a=Math.min(u,p,1);g.globalAlpha=la*a*a;g.beginPath();tramo(g,X+x*z,Y+y*z,z,false);g.fill()}}}
    g.globalAlpha=1}}
  const cap=Math.max(30,(cx1-cx0+1)*(cy1-cy0+1)+6);if(tiles.size>cap){const old=[...tiles.entries()].sort((a,b)=>a[1].used-b[1].used);for(let i=0;i<tiles.size-cap;i++)tiles.delete(old[i][0])}
  // palabra elegida: gris suave y borde negro grueso
  if(k){const ex=k.o.d?1:k.o.L,ey=k.o.d?k.o.L:1,X=PX(k.sx),Y=PY(k.sy),W=PX(k.sx+ex)-X,H=PY(k.sy+ey)-Y;
   g.fillStyle=THM.hlw;g.fillRect(X,Y,W,H);g.fillStyle=THM.hlc;g.fillRect(PX(sel.x),PY(sel.y),PX(sel.x+1)-PX(sel.x),PY(sel.y+1)-PY(sel.y));
-  g.lineWidth=1;g.strokeStyle=THM.line;g.beginPath();for(let i=1;i<k.o.L;i++){if(k.o.d){g.moveTo(X,PY(k.sy+i)+.5);g.lineTo(X+W,PY(k.sy+i)+.5)}else{g.moveTo(PX(k.sx+i)+.5,Y);g.lineTo(PX(k.sx+i)+.5,Y+H)}}g.stroke();
-  const lw=Math.max(3,Math.round(z*.09));g.strokeStyle=THM.ink;g.lineWidth=lw;g.strokeRect(X+lw/2,Y+lw/2,W-lw,H-lw)}
+  // las líneas de adentro, con el mismo dibujo que las del tablero; el borde grueso también mide píxeles enteros
+  g.fillStyle=THM.lineS;g.beginPath();for(let i=1;i<k.o.L;i++)k.o.d?tramo(g,X,PY(k.sy+i),z,false):tramo(g,PX(k.sx+i),Y,z,true);g.fill();
+  const lw=Math.max(PS,rs(Math.max(3,z*.09)));g.strokeStyle=THM.ink;g.lineWidth=lw;g.strokeRect(X+lw/2,Y+lw/2,W-lw,H-lw)}
  // letras escritas (en todas las copias que se vean)
  if(z>=13&&A.size){const x0=fl(cam.x-w/2/z)-1,x1=Math.ceil(cam.x+w/2/z),y0=fl(cam.y-h/2/z)-1,y1=Math.ceil(cam.y+h/2/z);
   g.textAlign='center';g.textBaseline='middle';g.fillStyle=THM.ink;const f5=`500 ${z*.56}px Outfit, Arial, sans-serif`,f7=`700 ${z*.56}px Outfit, Arial, sans-serif`;
   for(const [c,u] of A){const t=grown.get(c);if(t===undefined)continue;const p=reduce?1:cl((now-t)/DUR,0,1);if(p<1)animating=true;g.globalAlpha=p;const wx=c%N,wy=fl(c/N);g.font=locked.has(c)?f7:f5;for(let x=wx+N*Math.ceil((x0-wx)/N);x<=x1;x+=N)for(let y=wy+N*Math.ceil((y0-wy)/N);y<=y1;y+=N)g.fillText(u,PX(x)+z/2,PY(y)+z*.56)}g.globalAlpha=1}
- if(flash){const q=(now-flash.t)/650;if(q>=1)flash=null;else{const w=flash.w,X=PX(w.sx),Y=PY(w.sy),W2=PX(w.sx+(w.d?1:w.L))-X,H2=PY(w.sy+(w.d?w.L:1))-Y,lw=Math.max(3,Math.round(z*.09));
+ if(flash){const q=(now-flash.t)/650;if(q>=1)flash=null;else{const w=flash.w,X=PX(w.sx),Y=PY(w.sy),W2=PX(w.sx+(w.d?1:w.L))-X,H2=PY(w.sy+(w.d?w.L:1))-Y,lw=Math.max(PS,rs(Math.max(3,z*.09)));
   g.globalAlpha=Math.sin(q*Math.PI*3)**2*(1-q);g.fillStyle=THM.hlc;g.fillRect(X,Y,W2,H2);g.strokeStyle=THM.ink;g.lineWidth=lw;g.strokeRect(X+lw/2,Y+lw/2,W2-lw,H2-lw);g.globalAlpha=1;animating=true}}
  if(drawStars(g,now))animating=true;
  if(budget===0)animating=true}
@@ -1159,6 +1274,7 @@ function drawGL(now){if(!glOn()||!WL)return;const c=$('bgl');
 function loop(now){
  requestAnimationFrame(loop);
  const dt=Math.min(50,now-(panAt||now));panAt=now;
+ if(now-sesAt>1500){sesAt=now;sesion()}
  if(tgt)camStep(dt/1000);
  if(homeOn()){cam.x+=dt*.0006;cam.y+=dt*.0003;dirty=1}
  if(vel){panBy(vel.x*16,vel.y*16);vel.x*=.92;vel.y*=.92;if(Math.hypot(vel.x,vel.y)<.02)vel=null}
@@ -1173,7 +1289,8 @@ function loop(now){
 function useRows(rows){
  N=rows.length;WN=N/K;world.clear();
  for(let cy=0;cy<WN;cy++)for(let cx=0;cx<WN;cx++){const r=[];for(let y=0;y<K;y++)r.push(rows[cy*K+y].slice(cx*K,cx*K+K));world.set(cx+','+cy,{rows:r})}
- solved.forEach(lockWord);sidx=0;dirty=1;$('boot').style.opacity=0}
+ solved.forEach(lockWord);sidx=0;dirty=1;$('boot').style.opacity=0;
+ if(!TOTW){TOTW=contarPalabras();if(homeOn()){listSaves();markSave()}}}
 /* La semilla elige cómo se ve el crucigrama: desde dónde arranca y si está girado (las horizontales pasan a ser verticales).
    La semilla "1" es el crucigrama tal cual. Las letras, palabras resueltas y la vista se guardan por semilla. */
 const hashS=t=>{let h=2166136261;for(const ch of t)h=Math.imul(h^ch.codePointAt(0),16777619);return h>>>0};
@@ -1181,13 +1298,15 @@ function shapeRows(rows,seed){if(seed==='1')return rows;const h=hashS(seed),n=ro
  if(h&1)r=r[0].split('').map((_,x)=>r.map(row=>row[x]).join(''));
  const ox=(h>>>1)%n,oy=(h>>>11)%n;return r.slice(oy).concat(r.slice(0,oy)).map(row=>row.slice(ox)+row.slice(0,ox))}
 const WORLD=fetch('worlds/01.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>t.trim().split('\n'));let loadTok=0;
-function reset(){A.clear();solved.clear();locked.clear();bought.clear();pend=[];flying.length=0;fxs.length=0;grown.clear();tiles.clear();chg.clear();world.clear();
- sel=null;flash=null;tgt=null;vel=null;undoS.length=0;redoS.length=0;sidx=0;cam.x=cam.y=6.5;focus={x:6,y:6};texts();dirty=1}
-async function load(seed){const tok=++loadTok;if(saveT)saveNow();reset();SEED=seed;
+function reset(){clearTimeout(finT);finT=0;A.clear();solved.clear();locked.clear();bought.clear();pend=[];flying.length=0;fxs.length=0;grown.clear();tiles.clear();chg.clear();world.clear();
+ sel=null;pide=null;flash=null;tgt=null;vel=null;undoS.length=0;redoS.length=0;sidx=0;cam.x=cam.y=6.5;focus={x:6,y:6};texts();dirty=1}
+async function load(seed,ses){const tok=++loadTok;if(saveT)saveNow();reset();SEED=seed;VW=null;
  const L=stored('cruci-letras'),R=stored('cruci-resueltas'),V=stored('cruci-vista'),Pn=stored('cruci-pendientes');
  if(Array.isArray(Pn)){const now=performance.now()+600;pend=Pn.map((c,i)=>({c:+c,t:now+i*90}))}
  if(L)for(const c in L)A.set(+c,L[c]);if(R)R.forEach(i=>solved.add(i));
- const Bq=stored('cruci-compradas');if(Array.isArray(Bq))for(const c of Bq){bought.add(+c);locked.add(+c)}if(V&&isFinite(V.x)&&isFinite(V.y)){cam.x=V.x;cam.y=V.y;focus={x:fl(cam.x),y:fl(cam.y)}}
+ const Bq=stored('cruci-compradas');if(Array.isArray(Bq))for(const c of Bq){bought.add(+c);locked.add(+c)}if(V&&isFinite(V.x)&&isFinite(V.y)){cam.x=V.x;cam.y=V.y;focus={x:fl(cam.x),y:fl(cam.y)};VW={x:V.x,y:V.y,c:okC(V.c)}}
+ // al volver a abrir la página con una partida en curso manda lo anotado al salir: está más al día y vale también para una semilla sin nada escrito
+ if(ses&&isFinite(ses.x)&&isFinite(ses.y)){cam.x=+ses.x;cam.y=+ses.y;focus={x:fl(cam.x),y:fl(cam.y)};VW={x:cam.x,y:cam.y,c:okC(ses.c)};pide=VW.c}
  try{const rows=await WORLD;if(tok===loadTok)useRows(shapeRows(rows,seed))}
  catch(_){$('boot').textContent='No se pudo cargar el crucigrama. Recargá la página.'}}
 /* ---------- Pantalla de inicio ----------
@@ -1212,17 +1331,24 @@ const ponerCara=()=>{clearTimeout(caraT);if(caraFin){setCara(caraFin);caraFin=0}
 $('pips').addEventListener('transitionend',e=>{if(e.propertyName==='opacity'&&$('dice').classList.contains('sw'))ponerCara()});
 $('play').addEventListener('click',play);
 function play(){if(!homeOn())return;if(seedOf()!==SEED)load(seedOf());
- hideM(home);sfx('play');$('menu').hidden=false;vel=null;tgt=null;saveSoon();
- // la palabra del centro de la pantalla (o la más cercana) queda elegida para arrancar, con el cursor en su primera casilla que falta
- if(pickNear(fl(cam.x),fl(cam.y),0))showWord(cur());
+ hideM(home);sfx('play');$('menu').hidden=false;updUndo();vel=null;tgt=null;saveSoon();try{localStorage.setItem('cruci-ultima',SEED)}catch(_){}
+ // si en esta semilla ya venías jugando, vuelve la palabra donde estabas y la vista regresa hasta ella, despacio (el inicio pasea el tablero).
+ // Si no, queda elegida la palabra del centro de la pantalla (o la más cercana), con el cursor en su primera casilla que falta
+ const c=VW&&VW.c;
+ if(c&&!world.size)pide=[c[0],c[1],c[2],1];   // la semilla recién se está cargando: se elige apenas aparezca
+ else if(c&&ready(c[0],c[1])){if(isOpen(c[0],c[1],c[2])){sel={x:c[0],y:c[1],d:c[2]};wrapB=null;texts()}else pickNear(c[0],c[1],c[2],400);showWord(cur())}
+ else if(pickNear(fl(cam.x),fl(cam.y),0))showWord(cur());
  try{ki.focus({preventScroll:true})}catch(_){}}
 // semillas guardadas, de la que tiene más palabras resueltas a la que menos
 const TRASH='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10.5 11v5.5M13.5 11v5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const fmtN=n=>n.toLocaleString('es-AR');
+const COPA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10v4.2a5 5 0 0 1-10 0zM7 5H3.8v1.6A3.4 3.4 0 0 0 7.2 10M17 5h3.2v1.6a3.4 3.4 0 0 1-3.4 3.4M12 12.7v4M8 20.5h8l-.8-3.8H8.8z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/></svg>';
 function listSaves(){const all=Object.entries(games()).sort((a,b)=>b[1]-a[1]),ul=$('saves');ul.innerHTML='';
  for(const [sd,n] of all){const li=document.createElement('li'),b=document.createElement('button'),a=document.createElement('span'),c=document.createElement('span'),x=document.createElement('button');
-  b.type='button';b.className='pick';a.className='sd';a.textContent=sd;c.className='tot';c.textContent=fmtN(n);
-  b.setAttribute('aria-label',`Semilla ${sd}: ${n} ${n===1?'palabra resuelta':'palabras resueltas'}`);b.append(a,c);li.dataset.sd=sd;
+  b.type='button';b.className='pick';a.className='sd';a.textContent=sd;c.className='tot';const lleno=TOTW>0&&n>=TOTW;
+  // «7/2.198»: las que llevás en negrita y el total del crucigrama más claro; con todo resuelto, una copa adelante
+  c.innerHTML=(lleno?COPA:'')+`<b>${fmtN(n)}</b>`+(TOTW?'/'+fmtN(TOTW):'');
+  b.setAttribute('aria-label',`Semilla ${sd}: ${lleno?'crucigrama completo, ':''}${n}${TOTW?' de '+TOTW:''} ${n===1&&!TOTW?'palabra resuelta':'palabras resueltas'}`);b.append(a,c);li.dataset.sd=sd;
   b.onclick=()=>{sfx('pick');seedIn.value=sd;if(sd!==SEED)load(sd);markSave()};// si ya es la que está abierta, no se rearma nada
   b.addEventListener('keydown',e=>{if(e.key==='Delete'){e.preventDefault();dropSave(sd,li)}});
   // borrar: mantener apretado el tachito 0,8 s
@@ -1243,22 +1369,47 @@ function dropSave(sd,li){sfx('del');try{navigator.vibrate&&navigator.vibrate(30)
  if(sd===SEED){clearTimeout(saveT);saveT=0;load(SEED)}
  const nx=li.nextElementSibling||li.previousElementSibling;li.style.height=li.offsetHeight+'px';void li.offsetHeight;li.classList.add('gone');
  setTimeout(()=>{li.remove();markSave();const f=nx&&nx.querySelector('button');if(f&&document.activeElement===document.body)f.focus({preventScroll:true})},reduce?0:270)}
-function openHome(){$('menu').hidden=true;listSaves();seedIn.value=new URLSearchParams(location.search).get('semilla')||randSeed();load(seedOf());showM(home);$('play').focus({preventScroll:true})}
+// al abrir, la semilla es la del enlace, si no la última que jugaste, y si nunca jugaste una al azar
+function openHome(){$('menu').hidden=true;listSaves();let ult='';try{ult=localStorage.getItem('cruci-ultima')||''}catch(_){}
+ seedIn.value=new URLSearchParams(location.search).get('semilla')||ult||randSeed();load(seedOf());showM(home);updUndo();sesion();$('play').focus({preventScroll:true})}
+// volver a abrir la página con una partida en curso: directo al tablero, en el mismo lugar y con la misma palabra, sin pasar por el inicio
+function seguir(sd,S){seedIn.value=sd;$('menu').hidden=false;deUna=true;load(sd,S);updUndo();try{ki.focus({preventScroll:true})}catch(_){}}
 
-// volver al menú: guarda, suelta la palabra elegida y vuelve a mostrar el inicio con la misma semilla
+// volver al menú: guarda (también dónde estabas, para volver ahí con «Jugar»), suelta la palabra elegida y vuelve a mostrar el inicio con la misma semilla
 function backHome(){if(homeOn())return;sfx('open');saveNow();sel=null;flash=null;tgt=null;vel=null;texts();dirty=1;
- try{ki.blur()}catch(_){}listSaves();seedIn.value=SEED;$('menu').hidden=true;showM(home);$('play').focus({preventScroll:true})}
+ try{ki.blur()}catch(_){}pide=null;listSaves();seedIn.value=SEED;$('menu').hidden=true;showM(home);updUndo();sesion();$('play').focus({preventScroll:true})}
 {const m=$('menu');m.addEventListener('pointerdown',e=>e.preventDefault());m.addEventListener('click',backHome)}
 dragM(shop,closeShop);dragM(home,play);
-/* ventana de opciones: se abre encima del inicio desde el botoncito de «Jugar» */
-function optsDraw(){drawPrev($('oprev'),$('oprevB'),wear.bg,wear.skin)}
-function optsSync(){for(const [id,v,max] of [['oBlur',FND.b,12],['oDark',Math.round(FND.o*100),80]]){const e=$(id);e.value=v;e.style.setProperty('--v',v/max*100+'%');e.setAttribute('aria-valuetext',id==='oBlur'?(v?v+' de 12':'sin desenfoque'):v+' %')}}
-function openOpts(){if(optsOn())return;sfx('open');fxThumbs();opts.hidden=false;optsSync();showM(opts);optsDraw();$('oBlur').focus({preventScroll:true})}
-function closeOpts(){if(!optsOn())return;sfx('close');hideM(opts);$('optB').focus({preventScroll:true})}
+/* Opciones del fondo: se abren desde el botoncito de la vista previa de la tienda, en una ventana que cae justo debajo de ella.
+   La vista previa queda a la vista y hace de muestra: cada cambio se ve ahí al instante (y en el tablero de atrás) */
+// los íconos de las líneas: un pedacito de tablero de 3×3 con el borde de siempre y, adentro, la línea de cada tipo
+const LICO={fina:'stroke-width="1.5"',suave:'stroke-width="1.5" opacity=".45"',guion:'stroke-width="1.9" stroke-dasharray="3 3" stroke-dashoffset="-1.5"',cuadri:'stroke-width="3.1" opacity=".36"'};
+$('linsG').innerHTML=Object.keys(LINS).map(k=>`<button type="button" data-l="${k}" aria-label="${LINS[k].n}" title="${LINS[k].n}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M9 3v18M15 3v18M3 9h18M3 15h18" ${LICO[k]}/><rect x="3" y="3" width="18" height="18" rx="3.4" stroke-width="2.3"/></svg></i><span>${LINS[k].c||LINS[k].n}</span></button>`).join('');
+function optsSync(){const c=FND.c;
+ for(const [id,v,max,txt] of [['oBlur',FND.b,12,FND.b?FND.b+' de 12':'sin desenfoque'],['oDark',Math.round(FND.o*100),80,Math.round(FND.o*100)+' %'],['oInt',c,100,c===50?'como vienen':c>50?'más chillones, '+(c-50)*2+' %':'más pastel, '+(50-c)*2+' %']]){const e=$(id);e.value=v;e.style.setProperty('--v',v/max*100+'%');e.setAttribute('aria-valuetext',txt)}
+ for(const b of $('linsG').children)b.setAttribute('aria-pressed',String(b.dataset.l===FND.l));
+ // el riel de la intensidad se pinta con el color que se está mirando. Negro y Blanco no tienen color para subir ni bajar: se avisa, y el riel muestra el dorado de las pistas
+ const T=find('bg',pv.bg),f=T.fl0,gris=Math.max(...f)-Math.min(...f)<20;$('oIntN').hidden=!gris;$('oIntN').textContent=gris?`${T.n} no cambia`:'';
+ for(let i=0;i<5;i++)$('oInt').style.setProperty('--c'+i,rgbC(tinte(gris?[232,176,58]:f,tinDe(i*25))))}
+const guardaFnd=()=>{try{localStorage.setItem('cruci-fondo',JSON.stringify(FND))}catch(_){}};
+// otro tipo de línea: se rehacen los colores que dependen de él y se vuelve a dibujar todo
+function ponLinea(k){if(!LINS[k])return;FND.l=k;LIN=LINS[k];guardaFnd();TEMAS.forEach(tema);tiles.clear();dirty=1;optsSync();drawPrev()}
+$('linsG').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfx('pick');ponLinea(b.dataset.l)});
+// otra intensidad: cambian el tablero, el contador, los íconos y todas las muestras de la tienda (una vez por cuadro, aunque el dedo vaya más rápido)
+let intR=0;function ponInt(c){FND.c=c;TIN=tinDe(c);guardaFnd();cancelAnimationFrame(intR);intR=requestAnimationFrame(()=>{TEMAS.forEach(tema);apply('bg',wear.bg,true);shopList()})}
+// dónde va la ventana: pegada debajo de la vista previa. Si la pantalla es tan petisa que no entra ahí, sube lo que haga falta.
+// Se mide con la tienda en su lugar (sin el envión con que cae o el arrastre), y de paso se marca desde dónde baja el velo
+function optsPlace(){const c=shop.firstElementChild,t=c.style.transform;c.style.transform='';const r=$('prevW').getBoundingClientRect(),b=$('shopB').getBoundingClientRect();c.style.transform=t;
+ $('shopB').style.setProperty('--vt',Math.round(r.bottom-b.top+8)+'px');opts.style.setProperty('--ot','14px');
+ opts.style.setProperty('--ot',Math.round(Math.max(14,Math.min(r.bottom+10,opts.clientHeight-14-opts.firstElementChild.offsetHeight)))+'px')}
+function openOpts(){if(optsOn()||!shopOn())return;sfx('open');holdEnd(true);opts.hidden=false;optsSync();optsPlace();showM(opts);shop.classList.add('opc');$('optB').setAttribute('aria-expanded','true');$('oBlur').focus({preventScroll:true})}
+function optsOff(){shop.classList.remove('opc');$('optB').setAttribute('aria-expanded','false')}
+function closeOpts(){if(!optsOn())return;sfx('close');hideM(opts);optsOff();$('optB').focus({preventScroll:true})}
+addEventListener('resize',()=>{if(optsOn())optsPlace()});
 $('optB').addEventListener('click',openOpts);$('optsX').addEventListener('click',closeOpts);$('optsOk').addEventListener('click',closeOpts);
 opts.addEventListener('click',e=>{if(e.target===opts)closeOpts()});
-for(const [id,k,f,max] of [['oBlur','b',1,12],['oDark','o',.01,80]])$(id).addEventListener('input',e=>{const v=+e.target.value;FND[k]=+(v*f).toFixed(2);try{localStorage.setItem('cruci-fondo',JSON.stringify(FND))}catch(_){}
- sfx('tick',v/max);optsSync();fondo();optsDraw();if(shopOn())drawPrev()});
+for(const [id,k,f,max] of [['oBlur','b',1,12],['oDark','o',.01,80],['oInt','c',1,100]])$(id).addEventListener('input',e=>{const v=+e.target.value;sfx('tick',v/max);
+ if(k==='c'){ponInt(v);optsSync();return}FND[k]=+(v*f).toFixed(2);guardaFnd();optsSync();fondo();drawPrev()});
 opts.addEventListener('keydown',e=>{if(e.key==='Escape'){closeOpts();return}if(e.key==='Tab'){const f=[...opts.querySelectorAll('button,input')];const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){f[f.length-1].focus();e.preventDefault()}else if(!e.shiftKey&&i===f.length-1){f[0].focus();e.preventDefault()}}});
 dragM(opts,closeOpts);
 // al salir de la página (o mandarla al fondo en el celu) se guarda todo ya mismo; las estrellas que iban volando se acreditan
@@ -1314,24 +1465,37 @@ ki.addEventListener('input',e=>{
  else if(e.data===' '){toggleDir();trucoOff()}
  else{const ch=norm(((e.data||ki.value.trim()).slice(-1)||'').toUpperCase());if(/^[A-ZÑ]$/.test(ch))tecla(ch)}
  ki.value=' ';try{ki.setSelectionRange(1,1)}catch(_){}});
-function resize(){const b=$('stage');bw=b.clientWidth;bh=b.clientHeight;dpr=Math.min(window.devicePixelRatio||1,2);cv.width=Math.max(1,Math.round(bw*dpr));cv.height=Math.max(1,Math.round(bh*dpr));tiles.clear();dirty=1}
+function resize(){const b=$('stage');bw=b.clientWidth;bh=b.clientHeight;[dpr,PS]=densidad();
+ // el lienzo tiene un punto por píxel y su tamaño en la página se fija a mano: con escalas como 125 % el ancho de la ventana no siempre da
+ // una cantidad entera de píxeles, y si se lo dejara al 100 % el navegador lo estiraría un pelito y borronearía todas las líneas
+ // (el tamaño exacto sale del rectángulo con decimales: clientWidth viene redondeado y podía dar un punto de más)
+ {const r=b.getBoundingClientRect();cv.width=Math.max(1,Math.round((r.width||bw)*dpr));cv.height=Math.max(1,Math.round((r.height||bh)*dpr))}cv.style.width=cv.width/dpr+'px';cv.style.height=cv.height/dpr+'px';
+ cam.z=snapZ(cam.z);tiles.clear();dirty=1}
 new ResizeObserver(resize).observe($('stage'));
+// si la ventana pasa a una pantalla con otra escala puede no cambiar de tamaño: se rehace igual, así las líneas siguen cayendo en píxeles enteros
+{const oir=()=>{try{matchMedia(`(resolution:${window.devicePixelRatio||1}dppx)`).addEventListener('change',()=>{resize();if(shopOn())drawPrev();oir()},{once:true})}catch(_){}};oir()}
 // deshacer desde el celu sin que se cierre el teclado
 {const u=$('undo');u.addEventListener('pointerdown',e=>e.preventDefault());u.addEventListener('mousedown',e=>e.preventDefault());
  u.addEventListener('click',()=>{const kb=document.activeElement===ki;undo();if(kb)try{ki.focus({preventScroll:true})}catch(_){}})}
 // cuando sale el teclado del celu, el tablero ocupa solo lo que queda visible y la palabra elegida no se tapa
-if(window.visualViewport){const vv=visualViewport,r=document.documentElement.style;let vt=0;
- const fit=()=>{r.setProperty('--vvh',vv.height+'px');r.setProperty('--vvt',vv.offsetTop+'px');document.documentElement.classList.toggle('kb',vv.height<innerHeight-120);clearTimeout(vt);vt=setTimeout(()=>showWord(cur(),true),120)};
+if(window.visualViewport){const vv=visualViewport,r=document.documentElement.style;let vt=0,vk='';
+ // la vista se acomoda a la palabra cuando de verdad cambió lo que se ve; al cargar (y con los avisos repetidos de algunos celulares) no, así al retomar queda como estaba
+ const fit=()=>{const D=window.devicePixelRatio||1,R=v=>Math.round(v*D)/D+'px';r.setProperty('--vvh',R(vv.height));r.setProperty('--vvt',R(vv.offsetTop));   // en píxeles enteros de la pantalla, para no borronear el tablero
+  document.documentElement.classList.toggle('kb',vv.height<innerHeight-120);
+  const k=Math.round(vv.width)+'|'+Math.round(vv.height)+'|'+Math.round(vv.offsetTop),igual=!vk||k===vk;vk=k;if(igual)return;clearTimeout(vt);vt=setTimeout(()=>showWord(cur(),true),120)};
  vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);document.documentElement.classList.add('vv');fit()}
-// tocar el globo lleva la palabra elegida al centro de la pantalla
-ptxt.addEventListener('click',()=>{const k=cur();if(!k)return;vel=null;glideTo(k.sx+(k.o.d?.5:k.o.L/2),k.sy+(k.o.d?k.o.L/2:.5),k.key,true);try{ki.focus({preventScroll:true})}catch(_){}});
 if(document.fonts)document.fonts.ready.then(refreshPop);
 
-resize();cam.z=Math.round(Math.max(24,Math.min(42,Math.min(bw,bh)/15)));
+resize();cam.z=snapZ(Math.round(Math.max(24,Math.min(42,Math.min(bw,bh)/15))));
 // se puede acercar un poco y alejar un poco, no más
 ZMIN=Math.round(cam.z*.65);ZMAX=Math.round(cam.z*1.25);Z0=cam.z;
 apply('bg',wear.bg);apply('skin',wear.skin);fondo();
-openHome();
+// si la última vez saliste con una partida en curso, se sigue ahí mismo, con el zoom que tenías; si saliste desde el inicio
+// (o el enlace trae otra semilla), se abre el inicio
+{let S=null;try{S=JSON.parse(localStorage.getItem('cruci-sesion')||'null')}catch(_){}
+ const par=(new URLSearchParams(location.search).get('semilla')||'').trim().slice(0,24),sd=S&&typeof S.s==='string'?S.s.trim().slice(0,24):'';
+ if(S&&isFinite(S.z)&&S.z>0)cam.z=snapZ(cl(+S.z,ZMIN,ZMAX));
+ if(sd&&S.j&&(!par||par===sd))seguir(sd,S);else openHome()}
 requestAnimationFrame(loop);
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window&&!/claude|anthropic/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }

@@ -6,9 +6,10 @@ Un crucigrama que no se termina: crece desde el centro de la pantalla y da la vu
 
 - Tocá una casilla y escribí. Tocar de nuevo la misma casilla, o apretar **Espacio**, cambia entre horizontal y vertical.
 - **Tab** salta a la palabra sin resolver más cercana.
-- Cada palabra resuelta da una estrella por letra. Con las estrellas se compran colores, fondos especiales e íconos en la tienda (el botón con las estrellas, abajo a la derecha).
-- **Comprar letra** (el botón de al lado, manteniéndolo apretado): pone la letra correcta en la casilla elegida. La primera de una palabra sale 5 estrellas, la segunda 10, la tercera 15, y así.
+- Cada palabra resuelta da una estrella por letra. Con las estrellas se compran colores, fondos especiales e íconos en la tienda (el botón con las estrellas, arriba a la derecha). En la vista previa de la tienda, el botón del engranaje abre las opciones: desenfocar y oscurecer el fondo, la intensidad de los colores y el tipo de línea del tablero.
+- **Comprar letra**: mantené apretado el globo de la pista (lleva colgado el precio). Pone la letra correcta en la casilla elegida. La primera de una palabra sale 5 estrellas, la segunda 10, la tercera 15, y así.
 - Las ventanas del inicio y de la tienda se cierran también revoleándolas con el mouse o con el dedo.
+- Al volver a abrir la página se sigue donde se dejó: la misma semilla, el mismo lugar del tablero y la misma palabra. El botón de la casita lleva al inicio.
 
 ## Semillas
 
